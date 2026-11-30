@@ -12,6 +12,7 @@
  *   pnpm requisitions:setup                              # what it would do
  *   pnpm requisitions:setup --parent PSS_STOCK_MANAGEMENT --apply
  */
+import "dotenv/config";
 import { PrismaClient, type RequisitionStepName } from "../prisma/generated/prisma/client.js";
 
 const db = new PrismaClient();
