@@ -17,7 +17,9 @@ export const centralStockOrderReportQuerySchema = z.object({
 export const createCentralStockOrderSchema = z
   .object({
     itemId: uuidSchema,
-    orderType: z.enum(["internal", "b2b"]).default("internal"),
+    // B2B is no longer raised here: it has its own page, made from a quotation
+    // (see `b2b-orders`). The `b2b` orders already on record are untouched.
+    orderType: z.literal("internal", { error: "B2B orders are raised on the B2B Orders page" }).default("internal"),
     siteId: z.uuid().optional(),
     quantity: z.coerce.number().positive(),
     unitPrice: z.coerce.number().nonnegative(),

@@ -1,0 +1,90 @@
+import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { paginatedData } from "../../shared/pagination/index.js";
+import { forbidden } from "../../utils/errors.js";
+import type { B2BClientRepository } from "./b2b-client.repository.js";
+import type { B2BOrderRepository } from "./b2b-order.repository.js";
+import type { QuotationRepository } from "./quotation.repository.js";
+import type {
+  B2BClientInput,
+  B2BClientListQuery,
+  B2BOrderListQuery,
+  CreateB2BOrderInput,
+  QuotationInput,
+  QuotationListQuery,
+  QuotationStatusInput,
+} from "./b2b.schema.js";
+
+/**
+ * B2B is head office's business. A station sells at the pump and asks for its
+ * own fuel through requisitions; it never sells the depot's stock to another
+ * company, so a site-bound account is refused whatever role it was given.
+ */
+export function assertHeadOffice(actor: AuthUser) {
+  if (isSiteBound(actor)) throw forbidden("B2B orders are handled by head office");
+}
+
+export class B2BService {
+  constructor(
+    private clients: B2BClientRepository,
+    private quotations: QuotationRepository,
+    private orders: B2BOrderRepository,
+  ) {}
+
+  /* Clients */
+
+  async listClients(query: B2BClientListQuery, actor: AuthUser) {
+    assertHeadOffice(actor);
+    const [items, total] = await this.clients.list(query);
+    return paginatedData(items, total, query);
+  }
+  findClient(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.clients.find(id); }
+  createClient(input: B2BClientInput, actor: AuthUser) { assertHeadOffice(actor); return this.clients.create(input); }
+  updateClient(id: string, input: B2BClientInput, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.clients.update(id, input);
+  }
+  toggleClient(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.clients.toggleStatus(id); }
+
+  /* Quotations */
+
+  async listQuotations(query: QuotationListQuery, actor: AuthUser) {
+    assertHeadOffice(actor);
+    const [[items, total], counts] = await Promise.all([this.quotations.list(query), this.quotations.counts(query)]);
+    return { ...paginatedData(items, total, query), counts };
+  }
+  findQuotation(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.quotations.find(id); }
+  createQuotation(input: QuotationInput, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.quotations.create(input, actor.userId);
+  }
+  updateQuotation(id: string, input: QuotationInput, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.quotations.update(id, input);
+  }
+  quotationStatus(id: string, input: QuotationStatusInput, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.quotations.changeStatus(id, input);
+  }
+
+  /* Orders */
+
+  async listOrders(query: B2BOrderListQuery, actor: AuthUser) {
+    assertHeadOffice(actor);
+    const [[items, total], counts] = await Promise.all([this.orders.list(query), this.orders.counts(query)]);
+    return { ...paginatedData(items, total, query), counts };
+  }
+  findOrder(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.orders.find(id); }
+  createOrder(input: CreateB2BOrderInput, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.orders.create(input, actor.userId);
+  }
+  approveOrder(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.orders.approve(id, actor.userId); }
+  rejectOrder(id: string, comment: string, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.orders.decline(id, "rejected", comment, actor.userId);
+  }
+  cancelOrder(id: string, comment: string, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.orders.decline(id, "cancelled", comment, actor.userId);
+  }
+}

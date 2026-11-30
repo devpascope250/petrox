@@ -139,6 +139,14 @@ export const MODULE_TREE: ModuleNode[] = [
         ] },
       ] },
     ] },
+    // Fuel going out to other companies: TRANSFER and RE-EXPORT to B2B clients
+    // from an accepted quotation. Head office only. Approving draws the stock,
+    // so it is held apart from raising one.
+    { code: "B2B", name: "B2B", icon: "Handshake", children: [
+      { code: "B2B_CLIENTS", name: "B2B Clients", icon: "Building", prefix: "b2b.clients" },
+      { code: "QUOTATIONS", name: "Quotations", icon: "FileText", prefix: "quotations" },
+      { code: "B2B_ORDERS", name: "B2B Orders", icon: "ArrowRightLeft", prefix: "b2b.orders", extraActions: ["approve"] },
+    ] },
     { code: "SUPPLY_CHAIN_REPORT", name: "Supply Chain Report", icon: "ChartColumn", children: [
       { code: "ORDER_REPORT", name: "Order Report", icon: "ChartColumn", prefix: "order.report" },
       { code: "CENTRAL_STOCK_REPORT", name: "Central Stock Report", icon: "ChartLine", prefix: "central.stock.report" },

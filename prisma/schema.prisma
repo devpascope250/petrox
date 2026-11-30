@@ -157,6 +157,9 @@ model User {
   requisitionsRaised     Requisition[]              @relation("RequisitionRequestedBy")
   requisitionsDecided    Requisition[]              @relation("RequisitionDecidedBy")
   requisitionMoves       RequisitionTimeline[]      @relation("RequisitionTimelineActor")
+  quotationsCreated      Quotation[]                @relation("QuotationCreatedBy")
+  b2bOrdersCreated       B2BOrder[]                 @relation("B2BOrderCreatedBy")
+  b2bOrdersDecided       B2BOrder[]                 @relation("B2BOrderDecidedBy")
 
   @@index([roleId])
   @@index([siteId])
@@ -274,20 +277,24 @@ model Item {
   pumpIndexes         PumpIndex[]
   clearanceRequests   ClearanceRequest[]
   requisitionLines    RequisitionLine[]
+  quotationLines      QuotationLine[]
+  b2bOrderLines       B2BOrderLine[]
 
   @@index([id])
   @@index([parentId])
 }
 
 model Unit {
-  id         String     @id @default(uuid())
-  name       String
-  code       String
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
-  status     StatusType @default(active)
-  itemsUnits ItemUnit[]
-  items      Item[]
+  id             String          @id @default(uuid())
+  name           String
+  code           String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  status         StatusType      @default(active)
+  itemsUnits     ItemUnit[]
+  quotationLines QuotationLine[]
+  b2bOrderLines  B2BOrderLine[]
+  items          Item[]
 
   @@index([id])
 }
@@ -1226,6 +1233,10 @@ model CentralStockOrder {
   /// belong to no line either.
   requisitionLineId String?
   requisitionLine   RequisitionLine?         @relation(fields: [requisitionLineId], references: [id])
+  /// The B2B order line this draw serves, when it serves one. A B2B order
+  /// draws at approval, and one line may span several batches.
+  b2bOrderLineId    String?
+  b2bOrderLine      B2BOrderLine?            @relation(fields: [b2bOrderLineId], references: [id])
   loadedOrders      LoadedOrder[]
   events            CentralStockOrderEvent[]
   /// The stock movements this draw caused, so one can be corrected without
@@ -1235,6 +1246,7 @@ model CentralStockOrder {
   @@index([centralStockId])
   @@index([clearanceId])
   @@index([requisitionLineId])
+  @@index([b2bOrderLineId])
 }
 
 /// What happened to a stock request and who did it: asked to be changed,
@@ -2876,4 +2888,162 @@ model NumberSequence {
   updatedAt DateTime @updatedAt
 
   @@unique([name, period])
+}
+
+/// A company we sell fuel to in bond: a TRANSFER (sold to them) or a
+/// RE-EXPORT (it leaves the country). Not a `Client`, which is a fleet buying
+/// at our stations with cards and wallets, and not a `Supplier`, which is who
+/// we lend to and borrow from.
+model B2BClient {
+  id         String      @id @default(uuid())
+  name       String
+  /// Unique, so the same company cannot be entered twice under two spellings.
+  tinNumber  String      @unique
+  location   String
+  address    String?
+  phone      String?
+  status     StatusType  @default(active)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  quotations Quotation[]
+  orders     B2BOrder[]
+
+  @@index([name])
+}
+
+/// What we offered a B2B client, before they took it.
+///
+/// Accepting one is what makes the `B2BOrder`; the prices are **copied** onto
+/// the order then, so editing a quotation never rewrites an order made from it.
+model Quotation {
+  id           String          @id @default(uuid())
+  /// `QTN-2026-0001`, gap-free within the year. See `NumberSequence`.
+  quotationNo  String          @unique
+  clientId     String
+  client       B2BClient       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  /// The date the quotation was made out, as written on it.
+  dateDone     DateTime        @db.Date
+  /// One currency for the whole quotation, so its lines add up to one total.
+  /// Copied from the `Currency` catalogue by code, never referenced.
+  currencyCode String?
+  status       QuotationStatus @default(draft)
+  note         String?         @db.Text
+  createdBy    String
+  creator      User            @relation("QuotationCreatedBy", fields: [createdBy], references: [id])
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  lines        QuotationLine[]
+  order        B2BOrder?
+
+  @@index([clientId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// Append only: MySQL stores an enum by its index.
+enum QuotationStatus {
+  draft
+  sent
+  /// Taken by the client — a `B2BOrder` now exists for it.
+  accepted
+  rejected
+  cancelled
+}
+
+/// One product on a quotation. `totalPrice` is quantity × unit price, worked
+/// out on save and never typed; with no unit price there is no total.
+model QuotationLine {
+  id          String    @id @default(uuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  itemId      String
+  item        Item      @relation(fields: [itemId], references: [id])
+  unitId      String
+  unit        Unit      @relation(fields: [unitId], references: [id])
+  quantity    Decimal   @db.Decimal(18, 2)
+  unitPrice   Decimal?  @db.Decimal(18, 2)
+  totalPrice  Decimal?  @db.Decimal(18, 2)
+  createdAt   DateTime  @default(now())
+
+  @@index([quotationId])
+  @@index([itemId])
+}
+
+/// Fuel going out to another company — the B2B Orders page.
+///
+/// TRANSFER and RE-EXPORT are made from an accepted quotation and draw
+/// **uncleared** stock (in bond), the way a B2B sale always has. Nothing is
+/// drawn until the order is approved, so a pending or refused one holds no
+/// stock and has nothing to give back.
+model B2BOrder {
+  id                 String         @id @default(uuid())
+  /// `B2B-2026-0001`, gap-free within the year.
+  orderNo            String         @unique
+  type               B2BOrderType
+  clientId           String?
+  client             B2BClient?     @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  quotationId        String?        @unique
+  quotation          Quotation?     @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  /// Copied from the quotation.
+  currencyCode       String?
+  status             B2BOrderStatus @default(pending)
+  /// RE-EXPORT only: the truck as typed, since the client's truck is nobody's
+  /// rig on record here. Read together as `RAB123F/TR-884`.
+  truckPlate         String?
+  trailerPlate       String?
+  /// RE-EXPORT only: where it is going, and the customs exit document.
+  destinationCountry String?
+  customsDocumentNo  String?
+  note               String?        @db.Text
+  createdBy          String
+  creator            User           @relation("B2BOrderCreatedBy", fields: [createdBy], references: [id])
+  decidedBy          String?
+  decider            User?          @relation("B2BOrderDecidedBy", fields: [decidedBy], references: [id])
+  decidedAt          DateTime?
+  /// Why it was refused or cancelled.
+  decisionComment    String?        @db.Text
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  lines              B2BOrderLine[]
+
+  @@index([type, status])
+  @@index([clientId])
+  @@index([createdAt])
+}
+
+/// Out of our stock to another company. **Append only.** LEND and REPAY (with
+/// suppliers) come next; BORROW and RECOVERY are central stock receipts.
+enum B2BOrderType {
+  transfer
+  reExport
+}
+
+enum B2BOrderStatus {
+  pending
+  /// Stock drawn. Final: the fuel has left.
+  approved
+  rejected
+  cancelled
+}
+
+/// One product on a B2B order, with the quotation's figures copied. `quantity`
+/// is in `unit`; `baseQuantity` is the same in the item's base unit (litres),
+/// which is what is drawn from stock.
+model B2BOrderLine {
+  id           String              @id @default(uuid())
+  orderId      String
+  order        B2BOrder            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         Item                @relation(fields: [itemId], references: [id])
+  unitId       String
+  unit         Unit                @relation(fields: [unitId], references: [id])
+  quantity     Decimal             @db.Decimal(18, 2)
+  baseQuantity Decimal             @db.Decimal(18, 2)
+  unitPrice    Decimal?            @db.Decimal(18, 2)
+  totalPrice   Decimal?            @db.Decimal(18, 2)
+  draws        CentralStockOrder[]
+  createdAt    DateTime            @default(now())
+
+  @@index([orderId])
+  @@index([itemId])
 }
