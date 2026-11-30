@@ -225,6 +225,16 @@ export const createCentralStockSchema = z.object({
     .union([z.boolean(), z.enum(["true", "false", "1", "0", ""])])
     .optional()
     .transform((value) => value === true || value === "true" || value === "1"),
+  /**
+   * RECOVERY only: the LEND line this fuel comes back against. Its supplier
+   * and product must be the receipt's, and the litres at 20 °C may not exceed
+   * what is still out on it.
+   */
+  recoversLineId: z
+    .union([uuidSchema, z.literal("")])
+    .optional()
+    .nullable()
+    .transform((value) => value || null),
   status:  z.enum(CentralStockStatus).default("inStock").optional(),
   createdBy: uuidSchema,
   // `toleranceRate`, `lossQty` and `gainQty` are **no longer taken from the
@@ -276,7 +286,7 @@ export const createCentralStockSchema = z.object({
   .refine(
     (input) => input.t1ValidationId === null || !input.receiptType || input.receiptType === "import",
     {
-      message: "An imported receipt is an import; gain, transfer and borrow are for a local receipt",
+      message: "An imported receipt is an import; gain, transfer, borrow and recovery are for a local receipt",
       path: ["receiptType"],
     },
   )
@@ -288,7 +298,7 @@ export const createCentralStockSchema = z.object({
   .refine(
     (input) => input.t1ValidationId !== null || (!!input.receiptType && input.receiptType !== "import"),
     {
-      message: "Say how this stock came in: a gain, a transfer or a borrow",
+      message: "Say how this stock came in: a gain, a transfer, a borrow or a recovery",
       path: ["receiptType"],
     },
   )
@@ -346,6 +356,22 @@ export const createCentralStockSchema = z.object({
    * border decides, through a clearance request and its authorizers, so
    * accepting it here would be a way round them.
    */
+  /*
+   * A loan is counted per supplier, so one with nobody named could never be
+   * paid back or recovered: BORROW and RECOVERY must name the supplier.
+   */
+  .refine(
+    (input) => (input.receiptType !== "borrow" && input.receiptType !== "recovery") || input.supplierId !== null,
+    { message: "Name the supplier the loan is with", path: ["supplierId"] },
+  )
+  .refine(
+    (input) => input.receiptType !== "recovery" || input.recoversLineId !== null,
+    { message: "Choose the lend this fuel comes back against", path: ["recoversLineId"] },
+  )
+  .refine(
+    (input) => input.receiptType === "recovery" || input.recoversLineId === null,
+    { message: "Only a recovery names a lend", path: ["recoversLineId"] },
+  )
   .refine(
     (input) => input.t1ValidationId === null || !input.arrivesCleared,
     {

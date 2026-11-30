@@ -24,10 +24,11 @@ export class AuthorizerRepository {
 
   async update(id: string, data: AuthorizerSchema) {
     const current = await this.db.authorizers.findUnique({
-      where: { id }, select: { type: true, roleId: true, _count: { select: { approvals: true } } },
+      where: { id }, select: { type: true, roleId: true, _count: { select: { approvals: true, b2bApprovals: true } } },
     });
     if (!current) throw new NotFoundError("Authorizer");
-    if (current._count.approvals > 0 && (current.roleId !== data.roleId || current.type !== data.type)) {
+    const signed = current._count.approvals + current._count.b2bApprovals;
+    if (signed > 0 && (current.roleId !== data.roleId || current.type !== data.type)) {
       throw new BusinessError("400", "Role and type cannot change after this authorizer has approvals");
     }
     await this.validateRole(data.roleId);
@@ -45,10 +46,10 @@ export class AuthorizerRepository {
 
   async delete(id: string) {
     const authorizer = await this.db.authorizers.findUnique({
-      where: { id }, select: { _count: { select: { approvals: true } } },
+      where: { id }, select: { _count: { select: { approvals: true, b2bApprovals: true } } },
     });
     if (!authorizer) throw new NotFoundError("Authorizer");
-    if (authorizer._count.approvals > 0) {
+    if (authorizer._count.approvals + authorizer._count.b2bApprovals > 0) {
       throw new BusinessError("400", "An authorizer with approval history cannot be deleted; deactivate it instead");
     }
     return this.db.authorizers.delete({ where: { id } });

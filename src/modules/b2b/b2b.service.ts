@@ -4,11 +4,16 @@ import { forbidden } from "../../utils/errors.js";
 import type { B2BClientRepository } from "./b2b-client.repository.js";
 import type { B2BOrderRepository } from "./b2b-order.repository.js";
 import type { QuotationRepository } from "./quotation.repository.js";
+import { loanBalances, openBorrows, openLends } from "./fuel-loans.js";
+import { pendingForSigner, signOrder } from "./b2b-authorization.js";
 import type {
+  ApproveB2BOrderInput,
   B2BClientInput,
   B2BClientListQuery,
   B2BOrderListQuery,
   CreateB2BOrderInput,
+  CreateLoanOrderInput,
+  LoanFilter,
   QuotationInput,
   QuotationListQuery,
   QuotationStatusInput,
@@ -78,7 +83,44 @@ export class B2BService {
     assertHeadOffice(actor);
     return this.orders.create(input, actor.userId);
   }
-  approveOrder(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.orders.approve(id, actor.userId); }
+  /** A LEND or REPAY with a supplier — no quotation. */
+  createLoanOrder(input: CreateLoanOrderInput, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.orders.createLoan(input, actor.userId);
+  }
+
+  /* Fuel loans */
+
+  loanBalances(filter: LoanFilter, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return loanBalances(this.orders.db, filter);
+  }
+  openLends(filter: LoanFilter, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return openLends(this.orders.db, filter);
+  }
+  openBorrows(filter: LoanFilter, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return openBorrows(this.orders.db, filter);
+  }
+
+  /** Signs it as the actor's role, with the signature on their profile. */
+  signOrder(id: string, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return signOrder(this.orders.db, id, actor.roleId, actor.userId);
+  }
+  /** What is waiting for the actor's role to sign now. */
+  pendingSignatures(actor: AuthUser) {
+    assertHeadOffice(actor);
+    return pendingForSigner(this.orders.db, actor.roleId, actor.userId);
+  }
+
+  /** The receipts each line can be taken from, with their uncleared balances. */
+  orderStock(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.orders.stockFor(id); }
+  approveOrder(id: string, input: ApproveB2BOrderInput, actor: AuthUser) {
+    assertHeadOffice(actor);
+    return this.orders.approve(id, input, actor.userId);
+  }
   rejectOrder(id: string, comment: string, actor: AuthUser) {
     assertHeadOffice(actor);
     return this.orders.decline(id, "rejected", comment, actor.userId);

@@ -157,6 +157,7 @@ model User {
   requisitionsRaised     Requisition[]              @relation("RequisitionRequestedBy")
   requisitionsDecided    Requisition[]              @relation("RequisitionDecidedBy")
   requisitionMoves       RequisitionTimeline[]      @relation("RequisitionTimelineActor")
+  b2bOrderApprovals      B2BOrderAuthorizer[]
   quotationsCreated      Quotation[]                @relation("QuotationCreatedBy")
   b2bOrdersCreated       B2BOrder[]                 @relation("B2BOrderCreatedBy")
   b2bOrdersDecided       B2BOrder[]                 @relation("B2BOrderDecidedBy")
@@ -347,6 +348,8 @@ model Supplier {
   /// Receipts that name this supplier as where the fuel came from — local
   /// receipts only; an import's supplier is read through its order.
   centralStocks  CentralStock[]
+  /// LEND and REPAY orders with this supplier.
+  b2bOrders      B2BOrder[]
 
   @@index([id])
   @@index([supplierTypeId])
@@ -652,15 +655,21 @@ model LoadingOrderAuthorizer {
 }
 
 model Authorizers {
-  id        String                   @id @default(uuid())
-  type      AuthoriserType
-  levels    Int                      @default(1)
-  roleId    String
-  status    StatusType               @default(active)
-  createdAt DateTime                 @default(now())
-  updatedAt DateTime                 @updatedAt
-  role      Role                     @relation(fields: [roleId], references: [id])
-  approvals LoadingOrderAuthorizer[]
+  id           String                   @id @default(uuid())
+  type         AuthoriserType
+  levels       Int                      @default(1)
+  roleId       String
+  status       StatusType               @default(active)
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  role         Role                     @relation(fields: [roleId], references: [id])
+  approvals    LoadingOrderAuthorizer[]
+  /// B2B_ORDER only: which order types this role signs. A role may sign one,
+  /// both, or be left off one — a RE-EXPORT may need a customs officer's
+  /// signature that a TRANSFER does not.
+  forTransfer  Boolean                  @default(false)
+  forReExport  Boolean                  @default(false)
+  b2bApprovals B2BOrderAuthorizer[]
 
   @@unique([type, roleId])
   @@index([roleId])
@@ -668,6 +677,9 @@ model Authorizers {
 
 enum AuthoriserType {
   LOADING_ORDER
+  /// Signs B2B orders — TRANSFER, RE-EXPORT or both, per `forTransfer` and
+  /// `forReExport`. Append only.
+  B2B_ORDER
 }
 
 // moving to cargo
@@ -1078,6 +1090,11 @@ model CentralStock {
   /// deletable, and Prisma would otherwise default an optional relation to
   /// `SET NULL` and quietly forget who delivered a load.
   supplier           Supplier?                @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// RECOVERY only: the LEND line this receipt brings back.
+  recoversLineId     String?
+  recoversLine       B2BOrderLine?            @relation("RecoveredLend", fields: [recoversLineId], references: [id], onDelete: Restrict)
+  /// BORROW only: the REPAY lines that paid it back.
+  repayLines         B2BOrderLine[]           @relation("RepaidBorrow")
   status             CentralStockStatus       @default(inStock)
   toleranceRate      Decimal?                 @db.Decimal(12, 2)
   lossQty            Decimal?                 @db.Decimal(18, 2)
@@ -1098,6 +1115,7 @@ model CentralStock {
   @@index([status])
   @@index([receiptType])
   @@index([supplierId])
+  @@index([recoversLineId])
 }
 
 enum CentralStockStatus {
@@ -1117,6 +1135,9 @@ enum CentralStockReceiptType {
   transfer
   /// Taken on loan, to be given back.
   borrow
+  /// Fuel we lent coming back: names the LEND line it recovers
+  /// (`recoversLineId`). Append only.
+  recovery
 }
 
 model StockTransaction {
@@ -2976,38 +2997,53 @@ model QuotationLine {
 /// drawn until the order is approved, so a pending or refused one holds no
 /// stock and has nothing to give back.
 model B2BOrder {
-  id                 String         @id @default(uuid())
+  id                 String               @id @default(uuid())
   /// `B2B-2026-0001`, gap-free within the year.
-  orderNo            String         @unique
+  orderNo            String               @unique
+  /// The reference printed on the document: `TOO-01/30/11/26` for a TRANSFER,
+  /// `REEX-01/30/11/26` for a RE-EXPORT — its own sequence per type and year,
+  /// then the day it was raised. Null on LEND and REPAY, which print nothing.
+  documentNo         String?              @unique
   type               B2BOrderType
   clientId           String?
-  client             B2BClient?     @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  quotationId        String?        @unique
-  quotation          Quotation?     @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  client             B2BClient?           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  /// LEND and REPAY only: the supplier the loan is with.
+  supplierId         String?
+  supplier           Supplier?            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  quotationId        String?              @unique
+  quotation          Quotation?           @relation(fields: [quotationId], references: [id], onDelete: Restrict)
   /// Copied from the quotation.
   currencyCode       String?
-  status             B2BOrderStatus @default(pending)
+  status             B2BOrderStatus       @default(pending)
   /// RE-EXPORT only: the truck as typed, since the client's truck is nobody's
   /// rig on record here. Read together as `RAB123F/TR-884`.
   truckPlate         String?
   trailerPlate       String?
+  /// RE-EXPORT only, with the truck: who drives it, and how many seals it
+  /// leaves under — all printed on the loading order.
+  driverName         String?
+  driverPhone        String?
+  sealsCount         Int?
   /// RE-EXPORT only: where it is going, and the customs exit document.
   destinationCountry String?
   customsDocumentNo  String?
-  note               String?        @db.Text
+  note               String?              @db.Text
   createdBy          String
-  creator            User           @relation("B2BOrderCreatedBy", fields: [createdBy], references: [id])
+  creator            User                 @relation("B2BOrderCreatedBy", fields: [createdBy], references: [id])
   decidedBy          String?
-  decider            User?          @relation("B2BOrderDecidedBy", fields: [decidedBy], references: [id])
+  decider            User?                @relation("B2BOrderDecidedBy", fields: [decidedBy], references: [id])
   decidedAt          DateTime?
   /// Why it was refused or cancelled.
-  decisionComment    String?        @db.Text
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  decisionComment    String?              @db.Text
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
   lines              B2BOrderLine[]
+  /// The signatures given, one per authorizer level. TRANSFER and RE-EXPORT only.
+  authorizations     B2BOrderAuthorizer[]
 
   @@index([type, status])
   @@index([clientId])
+  @@index([supplierId])
   @@index([createdAt])
 }
 
@@ -3016,6 +3052,10 @@ model B2BOrder {
 enum B2BOrderType {
   transfer
   reExport
+  /// On loan to a supplier; comes back as a RECOVERY receipt.
+  lend
+  /// Giving back fuel we borrowed; each line names the BORROW receipt it settles.
+  repay
 }
 
 enum B2BOrderStatus {
@@ -3030,20 +3070,53 @@ enum B2BOrderStatus {
 /// is in `unit`; `baseQuantity` is the same in the item's base unit (litres),
 /// which is what is drawn from stock.
 model B2BOrderLine {
-  id           String              @id @default(uuid())
-  orderId      String
-  order        B2BOrder            @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  itemId       String
-  item         Item                @relation(fields: [itemId], references: [id])
-  unitId       String
-  unit         Unit                @relation(fields: [unitId], references: [id])
-  quantity     Decimal             @db.Decimal(18, 2)
-  baseQuantity Decimal             @db.Decimal(18, 2)
-  unitPrice    Decimal?            @db.Decimal(18, 2)
-  totalPrice   Decimal?            @db.Decimal(18, 2)
-  draws        CentralStockOrder[]
-  createdAt    DateTime            @default(now())
+  id               String              @id @default(uuid())
+  orderId          String
+  order            B2BOrder            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemId           String
+  item             Item                @relation(fields: [itemId], references: [id])
+  unitId           String
+  unit             Unit                @relation(fields: [unitId], references: [id])
+  quantity         Decimal             @db.Decimal(18, 2)
+  baseQuantity     Decimal             @db.Decimal(18, 2)
+  unitPrice        Decimal?            @db.Decimal(18, 2)
+  totalPrice       Decimal?            @db.Decimal(18, 2)
+  draws            CentralStockOrder[]
+  /// REPAY only: the BORROW receipt this line pays back.
+  settlesReceiptId String?
+  settlesReceipt   CentralStock?       @relation("RepaidBorrow", fields: [settlesReceiptId], references: [id], onDelete: Restrict)
+  /// LEND only: the RECOVERY receipts that brought it back.
+  recoveries       CentralStock[]      @relation("RecoveredLend")
+  createdAt        DateTime            @default(now())
 
   @@index([orderId])
   @@index([itemId])
+  @@index([settlesReceiptId])
+}
+
+/// One authorizer's signature on a B2B order — the B2B twin of
+/// `LoadingOrderAuthorizer`.
+///
+/// The signature, the name and the level are **copies** taken as it is
+/// signed: a document already signed must not change because someone later
+/// replaced their signature, changed their name, or the levels were reordered.
+model B2BOrderAuthorizer {
+  id           String      @id @default(uuid())
+  orderId      String
+  order        B2BOrder    @relation(fields: [orderId], references: [id])
+  userId       String
+  user         User        @relation(fields: [userId], references: [id])
+  authorizerId String
+  authorizer   Authorizers @relation(fields: [authorizerId], references: [id])
+  level        Int
+  roleName     String
+  signatureUrl String
+  signedName   String
+  createdAt    DateTime    @default(now())
+
+  @@unique([orderId, userId])
+  @@unique([orderId, authorizerId])
+  @@index([orderId])
+  @@index([userId])
+  @@index([authorizerId])
 }

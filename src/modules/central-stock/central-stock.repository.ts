@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient, StockTransaction } from "../../../prisma/generated/prisma/client.js";
+import type { CentralStockReceiptType, Prisma, PrismaClient, StockTransaction } from "../../../prisma/generated/prisma/client.js";
 import { toleranceColumns, toleranceForReceipt } from "./tolerance-rules.js";
 import { receiptWindow } from "./receipt-window.js";
 import { calculatingRemainStock, settleStockStatus } from "./stock-status.js";
@@ -6,6 +6,7 @@ import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { presentFees, reportFeeSelect, sumFeeTotals } from "../fees/fee.repository.js";
 import { releaseParkingForNomination } from "../vehicle-locations/vehicle-location.repository.js";
 import { recordStage } from "../nominations/nomination-stage.js";
+import { lendOutstanding } from "../b2b/fuel-loans.js";
 import {
   CentralStockReportQuerySchema,
   CreateCentralStockSchema,
@@ -170,7 +171,7 @@ export class CentralStockRepository {
         /** A local purchase's price and carrier. Null on an import. */
         unitPrice: number | null; currencyCode: string | null; truckNumber: string | null;
         sdReference: string | null;
-        receiptType: "import" | "gain" | "transfer" | "borrow" | null;
+        receiptType: CentralStockReceiptType | null;
         supplier: { id: string; name: string } | null;
         // What it cost to land this receipt: each charge, and the totals by
         // currency. Empty when no fee was charged against it.
@@ -351,6 +352,29 @@ export class CentralStockRepository {
         }
       }
 
+      /*
+       * A RECOVERY brings back fuel we lent, so it is held to that lend: the
+       * same supplier, the same product, and no more than is still out on it.
+       * Checked in the transaction that writes it, so two recoveries keyed at
+       * once cannot both take the last litres.
+       */
+      if (data.receiptType === "recovery") {
+        const lend = await lendOutstanding(tx, data.recoversLineId!);
+        if (lend.order.status !== "approved") {
+          throw new BusinessError("LEND_NOT_APPROVED", `${lend.order.orderNo} has not been approved, so nothing has gone out`);
+        }
+        if (lend.order.supplierId !== data.supplierId) {
+          throw new BusinessError("LEND_OTHER_SUPPLIER", `${lend.order.orderNo} was lent to another supplier`);
+        }
+        if (lend.itemId !== data.itemId) {
+          throw new BusinessError("LEND_OTHER_ITEM", `${lend.order.orderNo} lent a different product`);
+        }
+        if (data.quantityAt20C > lend.outstanding) {
+          throw new BusinessError("RECOVERY_TOO_MUCH",
+            `${lend.order.orderNo} has ${lend.outstanding.toLocaleString()} L still out; ${data.quantityAt20C.toLocaleString()} L was entered`);
+        }
+      }
+
       // What it cost to land the load, charged in the same write as the
       // receipt: a receipt recorded without the fees it was received with
       // would understate the landed cost until someone noticed.
@@ -406,6 +430,8 @@ export class CentralStockRepository {
         // Where it came from, on a local receipt. Null for a gain, which came
         // from nobody, and refused by the schema on an import.
         supplierId: data.supplierId ?? null,
+        // The lend a recovery brings back; refused by the schema on anything else.
+        recoversLineId: data.recoversLineId ?? null,
         transactions: { 
           create: { 
             quantity: data.quantityAt20C, 

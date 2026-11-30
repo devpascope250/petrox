@@ -4,13 +4,17 @@ import { idParamsSchema, parseInput } from "../../shared/validation/index.js";
 import { B2BClientRepository } from "./b2b-client.repository.js";
 import { B2BOrderRepository } from "./b2b-order.repository.js";
 import { QuotationRepository } from "./quotation.repository.js";
-import { B2BService } from "./b2b.service.js";
+import { B2BService, assertHeadOffice } from "./b2b.service.js";
+import { b2bOrderFileName, b2bOrderForDocument, documentCompany, renderB2BOrderPdf } from "./b2b-order-document.js";
 import {
+  approveB2BOrderSchema,
   b2bClientListQuerySchema,
   b2bClientSchema,
   b2bOrderListQuerySchema,
   b2bOrderReasonSchema,
   createB2BOrderSchema,
+  createLoanOrderSchema,
+  loanFilterSchema,
   quotationListQuerySchema,
   quotationSchema,
   quotationStatusSchema,
@@ -76,12 +80,58 @@ export const b2bOrderRoutes: FastifyPluginAsync = async (app) => {
     success(await service.listOrders(parseInput(b2bOrderListQuerySchema, request.query), request.contextUser!)));
   app.get("/:id", { preHandler: can("read") }, async (request) =>
     success(await service.findOrder(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
+  /**
+   * Fuel loans with suppliers. Static paths, so they are matched before `/:id`.
+   * `balances`: per supplier and product, both directions. `open-lends`: what a
+   * RECOVERY receipt may name. `open-borrows`: what a REPAY line may name.
+   */
+  app.get("/loans/balances", { preHandler: can("read") }, async (request) =>
+    success(await service.loanBalances(parseInput(loanFilterSchema, request.query), request.contextUser!)));
+  app.get("/loans/open-lends", { preHandler: [app.authenticate, app.authorize(
+    "b2b.orders.read", "b2b.orders.manage", "central.stock.create", "central.stock.manage")] }, async (request) =>
+    success(await service.openLends(parseInput(loanFilterSchema, request.query), request.contextUser!)));
+  app.get("/loans/open-borrows", { preHandler: can("read") }, async (request) =>
+    success(await service.openBorrows(parseInput(loanFilterSchema, request.query), request.contextUser!)));
+  /**
+   * What is waiting for the caller's role to sign now. Gated on being signed
+   * in only, like loading-order authorizations: who may sign is decided by the
+   * Authorizers set-up, not by a permission.
+   */
+  app.get("/authorizations/pending", { preHandler: [app.authenticate] }, async (request) =>
+    success(await service.pendingSignatures(request.contextUser!)));
+  /** Signs it as the caller's role, with the signature on their profile. */
+  app.patch("/:id/sign", { preHandler: [app.authenticate] }, async (request) =>
+    success(await service.signOrder(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
+  /** The Transfer or Re-Export order as a PDF, signatures included once all have signed. */
+  app.get("/:id/document", { preHandler: can("read") }, async (request, reply) => {
+    const id = parseInput(idParamsSchema, request.params).id;
+    assertHeadOffice(request.contextUser!);
+    const order = await b2bOrderForDocument(app.prisma, id);
+    const pdf = await renderB2BOrderPdf(order, await documentCompany(app.prisma, app.config.COMPANY_NAME));
+    return reply
+      .header("Content-Type", "application/pdf")
+      .header("Content-Disposition", `attachment; filename="${b2bOrderFileName(order)}"`)
+      .send(pdf);
+  });
+
+  /** A LEND or REPAY, made directly with a supplier. */
+  app.post("/loans", { preHandler: can("create") }, async (request, reply) =>
+    created(reply, await service.createLoanOrder(parseInput(createLoanOrderSchema, request.body), request.contextUser!)));
+
   /** From an open quotation, which becomes accepted. */
   app.post("/", { preHandler: can("create") }, async (request, reply) =>
     created(reply, await service.createOrder(parseInput(createB2BOrderSchema, request.body), request.contextUser!)));
-  /** Approving draws the fuel. Its own permission: deciding is not raising. */
+  /** Per line, the receipts with uncleared litres to pick from. */
+  app.get("/:id/stock", { preHandler: can("approve") }, async (request) =>
+    success(await service.orderStock(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
+  /**
+   * Approving draws the fuel from the receipts named in the body — nothing is
+   * picked automatically. Its own permission: deciding is not raising.
+   */
   app.patch("/:id/approve", { preHandler: can("approve") }, async (request) =>
-    success(await service.approveOrder(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
+    success(await service.approveOrder(
+      parseInput(idParamsSchema, request.params).id,
+      parseInput(approveB2BOrderSchema, request.body), request.contextUser!)));
   app.patch("/:id/reject", { preHandler: can("approve") }, async (request) =>
     success(await service.rejectOrder(
       parseInput(idParamsSchema, request.params).id,

@@ -23,7 +23,7 @@ const day = (value: Date | null | undefined) =>
     : "—";
 
 /** An uploaded file's place on disk, or null when it is not there to embed. */
-function uploadPath(stored: string | null | undefined) {
+export function uploadPath(stored: string | null | undefined) {
   if (!stored) return null;
   const name = path.basename(stored);
   const full = path.join(process.cwd(), "uploads", name);

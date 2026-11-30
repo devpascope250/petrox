@@ -38,6 +38,8 @@ const T1_ID = "44444444-4444-4444-8444-444444444444";
  */
 const IMPORTED = { ...LOCAL, source: "import" as const, t1ValidationId: T1_ID, receiptType: "import" as const };
 const FOREIGN_DEPOT = "55555555-5555-4555-8555-555555555555";
+const SUPPLIER = "66666666-6666-4666-8666-666666666666";
+const LEND_LINE = "77777777-7777-4777-8777-777777777777";
 
 function repoFor(options: {
   /** What `deport.findMany` answers with, i.e. the depots named on the input. */
@@ -185,17 +187,30 @@ describe("the shape a local purchase has to arrive in", () => {
    * `t1ValidationId`, so both directions are pinned shut.
    */
   describe("how the stock came in", () => {
-    it("takes each of the three local kinds", () => {
+    it("takes each of the local kinds", () => {
       for (const kind of ["gain", "transfer", "borrow"] as const) {
-        expect(createCentralStockSchema.parse({ ...LOCAL, receiptType: kind }).receiptType).toBe(kind);
+        expect(createCentralStockSchema.parse({ ...LOCAL, receiptType: kind, supplierId: SUPPLIER }).receiptType).toBe(kind);
       }
+      expect(createCentralStockSchema.parse({ ...LOCAL, receiptType: "recovery", supplierId: SUPPLIER, recoversLineId: LEND_LINE })
+        .recoversLineId).toBe(LEND_LINE);
+    });
+
+    it("makes a loan name its supplier, which its balance is counted against", () => {
+      expect(createCentralStockSchema.safeParse({ ...LOCAL, receiptType: "borrow" }).success).toBe(false);
+      expect(createCentralStockSchema.safeParse({ ...LOCAL, receiptType: "recovery", recoversLineId: LEND_LINE }).success).toBe(false);
+    });
+
+    it("ties a recovery, and only a recovery, to the lend it brings back", () => {
+      expect(createCentralStockSchema.safeParse({ ...LOCAL, receiptType: "recovery", supplierId: SUPPLIER }).success).toBe(false);
+      expect(createCentralStockSchema.safeParse({ ...LOCAL, receiptType: "borrow", supplierId: SUPPLIER, recoversLineId: LEND_LINE }).success)
+        .toBe(false);
     });
 
     it("insists a local receipt says which kind it is", () => {
       const { receiptType: _omitted, ...withoutKind } = LOCAL;
       const result = createCentralStockSchema.safeParse(withoutKind);
       expect(result.success).toBe(false);
-      expect(JSON.stringify(result.error?.issues)).toContain("a gain, a transfer or a borrow");
+      expect(JSON.stringify(result.error?.issues)).toContain("a gain, a transfer, a borrow or a recovery");
     });
 
     it("refuses calling a local receipt an import", () => {
@@ -203,7 +218,7 @@ describe("the shape a local purchase has to arrive in", () => {
       // it, which is the whole thing this column must never do.
       const result = createCentralStockSchema.safeParse({ ...LOCAL, receiptType: "import" });
       expect(result.success).toBe(false);
-      expect(JSON.stringify(result.error?.issues)).toContain("a gain, a transfer or a borrow");
+      expect(JSON.stringify(result.error?.issues)).toContain("a gain, a transfer, a borrow or a recovery");
     });
 
     it("refuses a local kind on an imported receipt", () => {
@@ -255,8 +270,8 @@ describe("writing a local purchase", () => {
 
   it("stores the kind the clerk chose", async () => {
     const { repo, create } = repoFor();
-    await repo.create(createCentralStockSchema.parse({ ...LOCAL, receiptType: "borrow" }));
-    expect(create.mock.calls[0]![0].data.receiptType).toBe("borrow");
+    await repo.create(createCentralStockSchema.parse({ ...LOCAL, receiptType: "transfer" }));
+    expect(create.mock.calls[0]![0].data.receiptType).toBe("transfer");
   });
 
   it("writes an import as an import even when it said nothing", async () => {

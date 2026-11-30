@@ -43,6 +43,16 @@ export async function nextDocumentNumber(
   tx: RawClient,
   { name, period, prefix, width = 4 }: DocumentNumberOptions,
 ): Promise<string> {
+  const value = await nextSequenceValue(tx, name, period);
+  return `${prefix}-${period}-${String(value).padStart(width, "0")}`;
+}
+
+/**
+ * The next value of a gap-free counter, for a number laid out some other way
+ * than `PREFIX-PERIOD-0001`. The same lock and the same rule: **call it inside
+ * the transaction that creates the document.**
+ */
+export async function nextSequenceValue(tx: RawClient, name: string, period: string): Promise<number> {
   await tx.$executeRaw(Prisma.sql`
     INSERT INTO \`NumberSequence\` (\`id\`, \`name\`, \`period\`, \`value\`, \`createdAt\`, \`updatedAt\`)
     VALUES (${randomUUID()}, ${name}, ${period}, 1, NOW(3), NOW(3))
@@ -53,8 +63,7 @@ export async function nextDocumentNumber(
   const rows = await tx.$queryRaw<{ value: number | bigint }[]>(Prisma.sql`
     SELECT \`value\` FROM \`NumberSequence\` WHERE \`name\` = ${name} AND \`period\` = ${period}
   `);
-  const value = Number(rows[0]?.value ?? 1);
-  return `${prefix}-${period}-${String(value).padStart(width, "0")}`;
+  return Number(rows[0]?.value ?? 1);
 }
 
 /** The year a document raised now belongs to, as the counter's period. */
