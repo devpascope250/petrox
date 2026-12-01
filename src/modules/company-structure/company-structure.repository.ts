@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
-import { NotFoundError } from "../../utils/errors.js";
+import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import type {
   CreateDepartmentSchema,
   CreateOfficeSchema,
@@ -32,8 +32,18 @@ const officeSelect = {
   },
   /// How many people sit in it. A closed office keeps its staff, so this is
   /// what the page shows instead of pretending it is empty.
-  _count: { select: { users: true } }
+  _count: { select: { users: true } },
+  /// The roles someone here may hold. Empty: not set up, so any role.
+  roles: {
+    orderBy: { role: { name: "asc" } },
+    select: { role: { select: { id: true, name: true, isActive: true } } }
+  }
 } satisfies Prisma.CompanyOfficeSelect;
+
+type OfficeRow = Prisma.CompanyOfficeGetPayload<{ select: typeof officeSelect }>;
+
+/** The office with its roles as a plain list rather than the join rows. */
+const officeOut = ({ roles, ...office }: OfficeRow) => ({ ...office, roles: roles.map((row) => row.role) });
 
 export class CompanyStructureRepository {
   constructor(private db: PrismaClient) {}
@@ -124,11 +134,52 @@ export class CompanyStructureRepository {
         select: officeSelect
       }),
       this.db.companyOffice.count({ where })
-    ]);
+    ]).then(([rows, total]) => [rows.map(officeOut), total] as const);
   }
 
-  findOffice(id: string) {
-    return this.db.companyOffice.findUnique({ where: { id }, select: officeSelect });
+  async findOffice(id: string) {
+    const office = await this.db.companyOffice.findUnique({ where: { id }, select: officeSelect });
+    return office ? officeOut(office) : null;
+  }
+
+  /**
+   * Sets the roles this office offers, replacing the list.
+   *
+   * A role still held by someone sitting in this office cannot be taken off
+   * the list — they would be left holding a role their office no longer
+   * offers. Move them to another role first.
+   */
+  setOfficeRoles(officeId: string, roleIds: string[]) {
+    return this.db.$transaction(async (tx) => {
+      const office = await tx.companyOffice.findUnique({ where: { id: officeId }, select: { id: true } });
+      if (!office) throw new NotFoundError("Office");
+      const roles = await tx.role.findMany({ where: { id: { in: roleIds } }, select: { id: true, name: true, isActive: true } });
+      if (roles.length !== roleIds.length) throw new NotFoundError("Role");
+      const current = await tx.companyOfficeRole.findMany({ where: { officeId }, select: { roleId: true } });
+      const removed = current.map((row) => row.roleId).filter((id) => !roleIds.includes(id));
+      // Only an empty list makes every role choosable again; anything else must
+      // still cover the people already here.
+      const held = await tx.user.findMany({
+        where: { officeId, roleId: roleIds.length === 0 ? { not: null } : { in: removed } },
+        select: { firstName: true, lastName: true, role: { select: { name: true } } },
+        take: 5
+      });
+      if (roleIds.length > 0 && held.length) {
+        const who = held.map((user) => `${user.firstName} ${user.lastName} (${user.role?.name})`).join(", ");
+        throw new BusinessError("ROLE_STILL_HELD",
+          `Still held by people in this office: ${who}. Give them another role first.`);
+      }
+      const inactive = roles.filter((role) => !role.isActive && !current.some((row) => row.roleId === role.id));
+      if (inactive.length) {
+        throw new BusinessError("ROLE_INACTIVE", `${inactive.map((role) => role.name).join(", ")} is inactive`);
+      }
+      await tx.companyOfficeRole.deleteMany({ where: { officeId, roleId: { notIn: roleIds } } });
+      await tx.companyOfficeRole.createMany({
+        data: roleIds.map((roleId) => ({ officeId, roleId })), skipDuplicates: true
+      });
+      const updated = await tx.companyOffice.findUniqueOrThrow({ where: { id: officeId }, select: officeSelect });
+      return officeOut(updated);
+    });
   }
 
   findOfficeByCode(officeCode: string, exceptId?: string) {
@@ -139,12 +190,12 @@ export class CompanyStructureRepository {
   }
 
   createOffice(data: CreateOfficeSchema) {
-    return this.db.companyOffice.create({ data, select: officeSelect });
+    return this.db.companyOffice.create({ data, select: officeSelect }).then(officeOut);
   }
 
   async updateOffice(id: string, data: CreateOfficeSchema) {
     if (!(await this.findOffice(id))) throw new NotFoundError("Office");
-    return this.db.companyOffice.update({ where: { id }, data, select: officeSelect });
+    return this.db.companyOffice.update({ where: { id }, data, select: officeSelect }).then(officeOut);
   }
 
   async changeOfficeStatus(id: string) {
@@ -154,7 +205,7 @@ export class CompanyStructureRepository {
       where: { id },
       data: { status: office.status === "active" ? "inactive" : "active" },
       select: officeSelect
-    });
+    }).then(officeOut);
   }
 
   private officesMatching(query: OfficeListQuery): Prisma.CompanyOfficeWhereInput {

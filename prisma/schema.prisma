@@ -10,15 +10,17 @@ datasource db {
 }
 
 model Role {
-  id          String           @id @default(uuid())
-  name        String           @unique
-  isFixed     Boolean          @default(false)
-  isActive    Boolean          @default(true)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id          String              @id @default(uuid())
+  name        String              @unique
+  isFixed     Boolean             @default(false)
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
   users       User[]
   permissions RolePermission[]
   authorizers Authorizers[]
+  /// The offices that offer this role.
+  offices     CompanyOfficeRole[]
 }
 
 /// The company's own details, printed on POS receipts. One row only.
@@ -139,28 +141,32 @@ model User {
   itemPrices                 ItemPrice[]
   generalTransactions        GeneralTransaction[]
 
-  backupsRequested       Backup[]                   @relation("BackupCreator")
-  backupsDownloaded      Backup[]                   @relation("BackupDownloader")
-  couponRedemptions      CouponRedemption[]         @relation("CouponRedeemer")
-  vehicleLocations       VehicleLocation[]
-  subsidies              Subsidy[]
-  createdBypumpIndexes   PumpIndex[]                @relation("pumpIndexCreatedBy")
-  confirmedByPumpIndexes PumpIndex[]                @relation("pumpIndexConfirmed")
-  attendedPumpIndexes    PumpIndex[]                @relation("pumpIndexAttendant")
-  pumpPlans              PumpAttendantPlan[]        @relation("pumpPlanAttendant")
-  toleranceShares        ToleranceReportShare[]
-  clearancesRaised       ClearanceRequest[]         @relation("clearanceRaisedBy")
-  clearancesPaid         ClearanceRequest[]         @relation("clearancePaidBy")
-  clearanceTaxes         TaxClearance[]
-  clearanceAuthorizer    ClearanceAuthorizerMember?
-  pumpPlansCreated       PumpAttendantPlan[]        @relation("pumpPlanCreatedBy")
-  requisitionsRaised     Requisition[]              @relation("RequisitionRequestedBy")
-  requisitionsDecided    Requisition[]              @relation("RequisitionDecidedBy")
-  requisitionMoves       RequisitionTimeline[]      @relation("RequisitionTimelineActor")
-  b2bOrderApprovals      B2BOrderAuthorizer[]
-  quotationsCreated      Quotation[]                @relation("QuotationCreatedBy")
-  b2bOrdersCreated       B2BOrder[]                 @relation("B2BOrderCreatedBy")
-  b2bOrdersDecided       B2BOrder[]                 @relation("B2BOrderDecidedBy")
+  backupsRequested           Backup[]                   @relation("BackupCreator")
+  backupsDownloaded          Backup[]                   @relation("BackupDownloader")
+  couponRedemptions          CouponRedemption[]         @relation("CouponRedeemer")
+  vehicleLocations           VehicleLocation[]
+  subsidies                  Subsidy[]
+  createdBypumpIndexes       PumpIndex[]                @relation("pumpIndexCreatedBy")
+  confirmedByPumpIndexes     PumpIndex[]                @relation("pumpIndexConfirmed")
+  attendedPumpIndexes        PumpIndex[]                @relation("pumpIndexAttendant")
+  pumpPlans                  PumpAttendantPlan[]        @relation("pumpPlanAttendant")
+  toleranceShares            ToleranceReportShare[]
+  clearancesRaised           ClearanceRequest[]         @relation("clearanceRaisedBy")
+  clearancesPaid             ClearanceRequest[]         @relation("clearancePaidBy")
+  clearanceTaxes             TaxClearance[]
+  clearanceAuthorizer        ClearanceAuthorizerMember?
+  pumpPlansCreated           PumpAttendantPlan[]        @relation("pumpPlanCreatedBy")
+  requisitionsRaised         Requisition[]              @relation("RequisitionRequestedBy")
+  requisitionsDecided        Requisition[]              @relation("RequisitionDecidedBy")
+  requisitionMoves           RequisitionTimeline[]      @relation("RequisitionTimelineActor")
+  b2bOrderApprovals          B2BOrderAuthorizer[]
+  quotationsCreated          Quotation[]                @relation("QuotationCreatedBy")
+  quotationsPaymentConfirmed Quotation[]                @relation("QuotationPaymentConfirmedBy")
+  quotationPaymentsRecorded  QuotationPayment[]         @relation("QuotationPaymentRecordedBy")
+  quotationPaymentsDecided   QuotationPayment[]         @relation("QuotationPaymentDecidedBy")
+  paymentModesCreated        PaymentMode[]
+  b2bOrdersCreated           B2BOrder[]                 @relation("B2BOrderCreatedBy")
+  b2bOrdersDecided           B2BOrder[]                 @relation("B2BOrderDecidedBy")
 
   @@index([roleId])
   @@index([siteId])
@@ -2736,19 +2742,39 @@ model CompanyDepartment {
 /// `officeId` and no `departmentId`: two paths to the same fact are two paths
 /// that can disagree.
 model CompanyOffice {
-  id           String            @id @default(uuid())
+  id           String              @id @default(uuid())
   officeName   String
   /// Unique company-wide rather than per department, for the same reason as
   /// `departmentCode`. An office moving department keeps its code.
-  officeCode   String            @unique
+  officeCode   String              @unique
   departmentId String
-  department   CompanyDepartment @relation(fields: [departmentId], references: [id])
-  status       StatusType        @default(active)
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  department   CompanyDepartment   @relation(fields: [departmentId], references: [id])
+  status       StatusType          @default(active)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
   users        User[]
+  /// The roles someone in this office may hold. Empty means not set up yet,
+  /// and then any role may be chosen, so nothing breaks before it is.
+  roles        CompanyOfficeRole[]
 
   @@index([departmentId])
+}
+
+/// A role an office offers.
+///
+/// Roles stay one shared catalogue of permission sets; an office lists which of
+/// them a person sitting in it may hold. A user's role must be one their office
+/// offers, so moving office means choosing a role the new office offers — the
+/// old one cannot quietly follow them.
+model CompanyOfficeRole {
+  officeId  String
+  office    CompanyOffice @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  roleId    String
+  role      Role          @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([officeId, roleId])
+  @@index([roleId])
 }
 
 /**
@@ -2937,24 +2963,30 @@ model B2BClient {
 /// Accepting one is what makes the `B2BOrder`; the prices are **copied** onto
 /// the order then, so editing a quotation never rewrites an order made from it.
 model Quotation {
-  id           String          @id @default(uuid())
+  id                 String             @id @default(uuid())
   /// `QTN-2026-0001`, gap-free within the year. See `NumberSequence`.
-  quotationNo  String          @unique
-  clientId     String
-  client       B2BClient       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  quotationNo        String             @unique
+  clientId           String
+  client             B2BClient          @relation(fields: [clientId], references: [id], onDelete: Restrict)
   /// The date the quotation was made out, as written on it.
-  dateDone     DateTime        @db.Date
+  dateDone           DateTime           @db.Date
   /// One currency for the whole quotation, so its lines add up to one total.
   /// Copied from the `Currency` catalogue by code, never referenced.
-  currencyCode String?
-  status       QuotationStatus @default(draft)
-  note         String?         @db.Text
-  createdBy    String
-  creator      User            @relation("QuotationCreatedBy", fields: [createdBy], references: [id])
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  lines        QuotationLine[]
-  order        B2BOrder?
+  currencyCode       String?
+  status             QuotationStatus    @default(draft)
+  note               String?            @db.Text
+  createdBy          String
+  creator            User               @relation("QuotationCreatedBy", fields: [createdBy], references: [id])
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  lines              QuotationLine[]
+  order              B2BOrder?
+  /// Money received, credit granted, and credit paid back, one row each.
+  payments           QuotationPayment[]
+  /// Who confirmed the total was covered, and when.
+  paymentConfirmedBy String?
+  paymentConfirmer   User?              @relation("QuotationPaymentConfirmedBy", fields: [paymentConfirmedBy], references: [id])
+  paymentConfirmedAt DateTime?
 
   @@index([clientId])
   @@index([status, createdAt])
@@ -2969,6 +3001,9 @@ enum QuotationStatus {
   accepted
   rejected
   cancelled
+  /// Paid and approved credit cover the total, and someone confirmed it. Only
+  /// now may the order be made. Append only: MySQL stores an enum by index.
+  paymentConfirmed
 }
 
 /// One product on a quotation. `totalPrice` is quantity × unit price, worked
@@ -3119,4 +3154,83 @@ model B2BOrderAuthorizer {
   @@index([orderId])
   @@index([userId])
   @@index([authorizerId])
+}
+
+/// How a client may pay a quotation — Bank transfer, Cheque, Mobile money,
+/// Swift… A list the company keeps, not a fixed set. CREDIT is not one of
+/// these: no money moves, so it is its own kind of entry.
+model PaymentMode {
+  id                String             @id @default(uuid())
+  name              String             @unique
+  description       String?
+  /// When on, a payment in this mode must carry its reference (bank ref,
+  /// cheque number, transaction id).
+  requiresReference Boolean            @default(true)
+  status            StatusType         @default(active)
+  createdBy         String
+  creator           User               @relation(fields: [createdBy], references: [id])
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  payments          QuotationPayment[]
+}
+
+/// What a row on a quotation's payments is. Append only.
+enum QuotationPaymentKind {
+  /// Money received, in a payment mode, with its proof.
+  payment
+  /// Part of the total the client owes, by a due date. Counts towards the
+  /// total only once a B2B authorizer has approved it.
+  credit
+  /// The client paying back credit, with its proof. Settles credit; does not
+  /// count towards the total a second time.
+  creditRepayment
+}
+
+enum QuotationPaymentStatus {
+  /// A payment or repayment as recorded.
+  recorded
+  /// Credit waiting for a B2B authorizer.
+  pendingApproval
+  approved
+  rejected
+  /// Withdrawn as a mistake, with a reason. Kept, never deleted.
+  cancelled
+}
+
+/// One money movement against a quotation. Rows are never edited: a mistake
+/// is cancelled with a reason and recorded again, so the trail stays whole.
+model QuotationPayment {
+  id              String                 @id @default(uuid())
+  quotationId     String
+  quotation       Quotation              @relation(fields: [quotationId], references: [id])
+  kind            QuotationPaymentKind
+  status          QuotationPaymentStatus
+  /// payment and creditRepayment only. The name is copied, so renaming a
+  /// mode never rewrites how something was paid.
+  modeId          String?
+  mode            PaymentMode?           @relation(fields: [modeId], references: [id])
+  modeName        String?
+  amount          Decimal                @db.Decimal(18, 2)
+  /// The quotation's currency, copied.
+  currencyCode    String?
+  /// When the money moved (payment, repayment) or was granted (credit).
+  paidOn          DateTime               @db.Date
+  reference       String?
+  /// The proof — bank slip, cheque copy, receipt. Required on payment and creditRepayment.
+  proofUrl        String?
+  /// credit only: when the client must have paid it back.
+  dueDate         DateTime?              @db.Date
+  note            String?                @db.Text
+  createdBy       String
+  recorder        User                   @relation("QuotationPaymentRecordedBy", fields: [createdBy], references: [id])
+  /// Who approved or refused a credit, or cancelled a row, and why.
+  decidedBy       String?
+  decider         User?                  @relation("QuotationPaymentDecidedBy", fields: [decidedBy], references: [id])
+  decidedAt       DateTime?
+  decisionComment String?                @db.Text
+  createdAt       DateTime               @default(now())
+
+  @@index([quotationId, kind, status])
+  @@index([modeId])
+  @@index([status])
 }

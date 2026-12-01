@@ -1,4 +1,6 @@
 import PDFDocument from "pdfkit";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { uploadPath, type DocumentCompany } from "../central stock Orders/loading-order-document.js";
@@ -7,7 +9,6 @@ import { SIGNED_TYPES, authorizationState } from "./b2b-authorization.js";
 type Doc = InstanceType<typeof PDFDocument>;
 
 const RED = "#ea2a46";
-const GREY = "#b3adad";
 const INK = "#111111";
 
 const litres = (value: unknown) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -25,12 +26,12 @@ const shortDate = (date: Date) => date.toLocaleDateString("en-GB", { day: "2-dig
 export async function documentCompany(db: PrismaClient, fallbackName: string): Promise<DocumentCompany> {
   const settings = await db.companySettings.findFirst({
     orderBy: { updatedAt: "desc" },
-    select: { companyName: true, address: true, phone: true, email: true, taxId: true, logoPath: true },
+    select: { companyName: true, address: true, phone: true, email: true, taxId: true, logoPath: true, website: true },
   });
   return {
     name: settings?.companyName || fallbackName,
     address: settings?.address ?? null, phone: settings?.phone ?? null, email: settings?.email ?? null,
-    taxId: settings?.taxId ?? null, logoPath: settings?.logoPath ?? null,
+    taxId: settings?.taxId ?? null, logoPath: settings?.logoPath ?? null, website: settings?.website ?? null,
   };
 }
 
@@ -106,36 +107,92 @@ function rowsOf(order: B2BOrderDocumentData) {
 /* Letterhead                                                                */
 /* ------------------------------------------------------------------------ */
 
-/** The logo, then the grey and red bars, as on the company's own forms. */
-function letterhead(doc: Doc, company: DocumentCompany) {
-  const left = doc.page.margins.left;
-  const right = doc.page.width - doc.page.margins.right;
-  const logo = uploadPath(company.logoPath);
-  let drawn = false;
-  if (logo) {
-    try { doc.image(logo, left, 24, { fit: [110, 80] }); drawn = true; } catch { /* printed without it */ }
-  }
-  if (!drawn) doc.font("Helvetica-Bold").fontSize(16).fillColor(RED).text(company.name, left, 60, { width: 220 });
-  const barY = 92;
-  const split = right - 150;
-  doc.save().polygon([left + 118, barY + 7], [left + 124, barY], [split, barY], [split - 6, barY + 7]).fill(GREY).restore();
-  doc.save().polygon([split, barY + 7], [split + 6, barY], [right, barY], [right, barY + 7]).fill(RED).restore();
+/** Where the body may run between: below the letterhead, above the footer. */
+const HEADER_BOTTOM = 112;
+const FOOTER_TOP_FROM_BOTTOM = 72;
+const footerTop = (doc: Doc) => doc.page.height - FOOTER_TOP_FROM_BOTTOM;
+
+/**
+ * The company's letterhead, taken from its own Word form
+ * (`FORMS- IMS -LOADING ORDER).docx`) by `scripts/extract-letterhead.py`: the
+ * logo, the red and grey bars, the footer's icon tiles and its contact lines,
+ * each at the position, size and colour Word gives it. x is from the left text
+ * margin; header y from the top of the page, footer y from the bottom.
+ */
+interface LetterheadItem {
+  kind: "image" | "shape" | "text";
+  x: number; y: number; w: number; h: number;
+  file?: string; fill?: string; paths?: string[]; lines?: string[];
+}
+interface LetterheadSpec {
+  contentWidth: number;
+  header: LetterheadItem[];
+  footer: LetterheadItem[];
+  text: { size: number; color: string };
 }
 
-/** The red and grey bars again, and the company's phone, email and address. */
-function footer(doc: Doc, company: DocumentCompany) {
+const LETTERHEAD_DIR = path.join(process.cwd(), "assets", "letterhead");
+let letterheadSpec: LetterheadSpec | null | undefined;
+
+/** Read once; null when the assets are missing, which falls back to a plain header. */
+function loadLetterhead(): LetterheadSpec | null {
+  if (letterheadSpec !== undefined) return letterheadSpec;
+  try {
+    letterheadSpec = JSON.parse(readFileSync(path.join(LETTERHEAD_DIR, "letterhead.json"), "utf8")) as LetterheadSpec;
+  } catch {
+    letterheadSpec = null;
+  }
+  return letterheadSpec;
+}
+
+/** The side margins that make the text width the Word form's, so nothing is stretched. */
+export function pageMargin() {
+  const spec = loadLetterhead();
+  return spec ? (595.28 - spec.contentWidth) / 2 : 56;
+}
+
+function drawItems(doc: Doc, spec: LetterheadSpec, items: LetterheadItem[], fromBottom: boolean) {
   const left = doc.page.margins.left;
-  const right = doc.page.width - doc.page.margins.right;
-  const width = right - left;
-  const y = doc.page.height - 78;
-  const split = left + width * 0.42;
-  doc.save().polygon([left, y], [split, y], [split - 6, y + 7], [left, y + 7]).fill(RED).restore();
-  doc.save().polygon([split + 2, y + 7], [split + 8, y], [right, y], [right, y + 7]).fill(GREY).restore();
-  const columns = [company.phone, company.email, company.address].map((value) => value ?? "");
-  doc.font("Helvetica").fontSize(8).fillColor("#666666");
-  columns.forEach((text, index) => {
-    if (text) doc.text(text, left + (width / 3) * index, y + 16, { width: width / 3 - 10, lineBreak: true });
-  });
+  for (const item of items) {
+    const x = left + item.x;
+    const y = fromBottom ? doc.page.height - item.y : item.y;
+    if (item.kind === "shape" && item.paths) {
+      doc.save().translate(x, y);
+      for (const d of item.paths) doc.path(d).fill(item.fill ?? "#000000");
+      doc.restore();
+    } else if (item.kind === "image" && item.file) {
+      try { doc.image(path.join(LETTERHEAD_DIR, item.file), x, y, { width: item.w, height: item.h }); } catch { /* without it */ }
+    } else if (item.kind === "text" && item.lines) {
+      doc.font("Helvetica").fontSize(spec.text.size).fillColor(spec.text.color);
+      item.lines.forEach((line, index) => {
+        doc.text(line, x, y + index * (spec.text.size + 2.5), { lineBreak: false });
+      });
+    }
+  }
+}
+
+/** The letterhead's top: the logo and the bars beside it. */
+function letterhead(doc: Doc, company: DocumentCompany) {
+  const spec = loadLetterhead();
+  if (spec) return drawItems(doc, spec, spec.header, false);
+  // Without the assets: the company's own logo or name, so the page still says who issued it.
+  const left = doc.page.margins.left;
+  const logo = uploadPath(company.logoPath);
+  if (logo) {
+    try { doc.image(logo, left, 16, { fit: [92, 92] }); return; } catch { /* name instead */ }
+  }
+  doc.font("Helvetica-Bold").fontSize(16).fillColor(RED).text(company.name, left, 64, { lineBreak: false });
+}
+
+/** The letterhead's foot: the bars, and the contact lines under their icons. */
+function footer(doc: Doc, company: DocumentCompany) {
+  const spec = loadLetterhead();
+  if (spec) return drawItems(doc, spec, spec.footer, true);
+  const left = doc.page.margins.left;
+  const contact = [company.phone, company.email, company.address].filter(Boolean).join("   ·   ");
+  if (contact) {
+    doc.font("Helvetica").fontSize(8).fillColor("#666666").text(contact, left, doc.page.height - 40, { lineBreak: false });
+  }
 }
 
 /* ------------------------------------------------------------------------ */
@@ -216,7 +273,7 @@ function renderTransfer(doc: Doc, order: B2BOrderDocumentData, company: Document
   // Title block, top right.
   const titleX = left + width * 0.6;
   doc.font("Helvetica-Bold").fontSize(17).fillColor(INK);
-  doc.text("PRODUCT\nTRANSFER", titleX, 118, { width: width * 0.4 });
+  doc.text("PRODUCT\nTRANSFER", titleX, HEADER_BOTTOM + 8, { width: width * 0.4 });
   doc.text(`Ref.\n${order.documentNo ?? order.orderNo}`, titleX, doc.y, { width: width * 0.4 });
   doc.text(`Date: ${longDate(order.createdAt)}`, titleX, doc.y, { width: width * 0.4 });
   if (order.status === "pending" && !auth.complete) {
@@ -270,7 +327,8 @@ function renderTransfer(doc: Doc, order: B2BOrderDocumentData, company: Document
   y += 40;
 
   // Who signs: the company's authorizers, level by level, and the consignee.
-  if (y > doc.page.height - 230) { doc.addPage(); letterhead(doc, company); footer(doc, company); y = 130; }
+  // One page: the signatures go where the table ends, never onto a page of their own.
+  y = Math.min(y, footerTop(doc) - 150);
   doc.font("Helvetica-Bold").fontSize(12).fillColor(INK).text(`${company.name.toUpperCase()}`, left, y, { width: width * 0.55 });
   doc.font("Times-Bold").fontSize(12.5).text("CONSIGNEE", left + width * 0.6, y);
   y += 26;
@@ -294,11 +352,13 @@ function renderReExport(doc: Doc, order: B2BOrderDocumentData, company: Document
   const width = right - left;
   const rows = rowsOf(order);
   const auth = order.authorization;
-  const boxTop = 130;
-  const boxBottom = doc.page.height - 100;
+  const boxTop = HEADER_BOTTOM + 14;
+  // Ends clear of the footer's bars, as on the paper form.
+  const boxBottom = footerTop(doc) - 6;
 
   doc.font("Times-Bold").fontSize(20).fillColor(INK).text("LOADING ORDER", left, boxTop + 8, { width, align: "center" });
-  doc.font("Helvetica-Bold").fontSize(9).text("Type: Re-export", left, doc.y, { width, align: "center" });
+  // The order's own number under the title, where the form had its type.
+  doc.font("Helvetica-Bold").fontSize(11).text(`Order No: ${order.documentNo ?? order.orderNo}`, left, doc.y + 2, { width, align: "center" });
   if (order.status === "pending" && !auth.complete) {
     doc.font("Helvetica").fontSize(8).fillColor("#b45309")
       .text(`Not yet authorized (${auth.signedCount}/${auth.requiredCount})`, left, doc.y + 2, { width, align: "center" });
@@ -329,7 +389,6 @@ function renderReExport(doc: Doc, order: B2BOrderDocumentData, company: Document
     factY += Math.max(18, doc.heightOfString(text, { width: valueW }) + 4);
   };
   fact("Date", shortDate(order.createdAt));
-  fact("Order No", order.documentNo ?? order.orderNo);
   fact("Loading depot", depots.length ? depots.join(", ") : "—");
   y = Math.max(leftEnd, factY) + 22;
 
@@ -372,11 +431,11 @@ function renderReExport(doc: Doc, order: B2BOrderDocumentData, company: Document
     const slotY = y + Math.floor(index / 2) * 100 + (onRight ? 50 : 0);
     signatureSlot(doc, left + 10 + (onRight ? half : 0), slotY, half - 20, slot, index, auth.complete, "reExport");
   });
-  const stampY = Math.min(boxBottom - 40, y + Math.ceil(auth.slots.length / 2) * 100 + 30);
+  const stampY = Math.min(boxBottom - 30, y + Math.ceil(auth.slots.length / 2) * 100 + 30);
   doc.font("Times-Bold").fontSize(12).fillColor(INK).text("Stamp", left + width * 0.27, stampY);
 
   // The frame around the whole order, as on the form.
-  doc.rect(left, boxTop, width, Math.max(boxBottom, stampY + 40) - boxTop).lineWidth(1.6).strokeColor("#000000").stroke();
+  doc.rect(left, boxTop, width, boxBottom - boxTop).lineWidth(1.6).strokeColor("#000000").stroke();
 }
 
 /**
@@ -385,7 +444,13 @@ function renderReExport(doc: Doc, order: B2BOrderDocumentData, company: Document
  * letterhead.
  */
 export function renderB2BOrderPdf(order: B2BOrderDocumentData, company: DocumentCompany): Promise<Buffer> {
-  const doc = new PDFDocument({ size: "A4", margin: 56 });
+  /*
+   * Top and bottom margins of 0: every position on the page is laid out here,
+   * so pdfkit must never decide on its own that text has run off the bottom
+   * and start a second page — which is what pushed the footer over before.
+   */
+  const side = pageMargin();
+  const doc = new PDFDocument({ size: "A4", margins: { top: 0, bottom: 0, left: side, right: side } });
   const chunks: Buffer[] = [];
   const done = new Promise<Buffer>((resolve, reject) => {
     doc.on("data", (chunk: Buffer) => chunks.push(chunk));

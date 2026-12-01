@@ -12,6 +12,7 @@ export interface DocumentCompany {
   email?: string | null;
   taxId?: string | null;
   logoPath?: string | null;
+  website?: string | null;
 }
 
 const money = (value: Prisma.Decimal | number | string) =>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Prisma } from "../prisma/generated/prisma/client.js";
 import type { AuthUser } from "../src/shared/auth/context-user.js";
 import { assertHeadOffice } from "../src/modules/b2b/b2b.service.js";
 import { createB2BOrderSchema, quotationSchema } from "../src/modules/b2b/b2b.schema.js";
@@ -92,5 +93,41 @@ describe("B2B authorizers", () => {
     const { authorizerSchema } = await import("../src/modules/central stock Orders/authorizer.schema.js");
     expect(authorizerSchema.parse({ roleId: ROLE, forTransfer: true }))
       .toMatchObject({ type: "LOADING_ORDER", forTransfer: false, forReExport: false });
+  });
+});
+
+describe("paying a quotation", () => {
+  const load = () => import("../src/modules/b2b/quotation-payments.js");
+  const line = (total: number | null) => ({ totalPrice: total === null ? null : new Prisma.Decimal(total) });
+  const row = (kind: string, status: string, amount: number) => ({ kind, status, amount: new Prisma.Decimal(amount) });
+
+  it("covers the total with payments and approved credit only", async () => {
+    const { paymentSummary } = await load();
+    const summary = paymentSummary([line(17700)], [
+      row("payment", "recorded", 10000), row("credit", "pendingApproval", 7700),
+      row("payment", "cancelled", 500), row("creditRepayment", "recorded", 0.01),
+    ]);
+    expect(summary).toMatchObject({ total: 17700, paid: 10000, creditPending: 7700, remaining: 7700, open: 0 });
+  });
+
+  it("counts a repayment against what is owed, never towards the total again", async () => {
+    const { paymentSummary } = await load();
+    const summary = paymentSummary([line(17700)], [
+      row("payment", "recorded", 10000), row("credit", "approved", 7700), row("creditRepayment", "recorded", 5000),
+    ]);
+    expect(summary).toMatchObject({ remaining: 0, owed: 2700, repaid: 5000 });
+  });
+
+  it("has no total while a line is unpriced", async () => {
+    const { paymentSummary } = await load();
+    expect(paymentSummary([line(100), line(null)], []).total).toBeNull();
+  });
+
+  it("asks a credit for its due date, and a payment for its mode", async () => {
+    const { quotationPaymentSchema } = await load();
+    expect(quotationPaymentSchema.safeParse({ kind: "credit", amount: 10, paidOn: "2026-12-01" }).success).toBe(false);
+    expect(quotationPaymentSchema.safeParse({ kind: "credit", amount: 10, paidOn: "2026-12-01", dueDate: "2026-11-01" }).success).toBe(false);
+    expect(quotationPaymentSchema.safeParse({ kind: "payment", amount: 10, paidOn: "2026-12-01" }).success).toBe(false);
+    expect(quotationPaymentSchema.safeParse({ kind: "payment", modeId: ID, amount: "10", paidOn: "2026-12-01", reference: "" }).success).toBe(true);
   });
 });

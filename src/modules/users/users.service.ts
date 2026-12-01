@@ -78,6 +78,7 @@ export class UsersService {
     }
 
     await this.assertOffice(input.officeId);
+    await this.assertRoleOffered(input.officeId ?? null, input.roleId ?? null, false);
 
     // The PIN entered on the form; without one, a generated PIN is shown once.
     const temporaryPin = input.pin ? undefined : generateTemporaryPin();
@@ -127,6 +128,14 @@ export class UsersService {
     }
 
     await this.assertOffice(profile.officeId);
+    // Checked only when the office or the role is being changed, so a user
+    // whose office was set up after they joined is left alone until edited.
+    if (profile.officeId !== undefined || profile.roleId !== undefined) {
+      const officeId = profile.officeId !== undefined ? profile.officeId : target.officeId;
+      const roleId = profile.roleId !== undefined ? profile.roleId : target.role?.id;
+      const movedOffice = profile.officeId !== undefined && profile.officeId !== target.officeId;
+      await this.assertRoleOffered(officeId ?? null, roleId ?? null, movedOffice && profile.roleId === undefined);
+    }
 
     return this.repo.update(id, {
       ...profile,
@@ -170,6 +179,27 @@ export class UsersService {
     if (office.status !== "active" || office.department.status !== "active") {
       throw new BusinessError("OFFICE_INACTIVE", "That office is closed. Choose an active one.");
     }
+  }
+
+  /**
+   * The role must be one the office offers. An office whose list is still
+   * empty offers every role, so nothing breaks before it is set up.
+   *
+   * `keptRole` is a move to another office that did not choose a new role:
+   * the old one is checked against the new office, and refused with a message
+   * that says to pick one there — it must not follow the person by default.
+   */
+  private async assertRoleOffered(officeId: string | null, roleId: string | null, keptRole: boolean) {
+    if (!officeId || !roleId) return;
+    const offered = await this.repo.officeRoles(officeId);
+    if (offered.roles.length === 0 || offered.roles.some((role) => role.id === roleId)) return;
+    const names = offered.roles.map((role) => role.name).join(", ");
+    throw new BusinessError(
+      "ROLE_NOT_IN_OFFICE",
+      keptRole
+        ? `${offered.officeName} does not offer their current role. Choose one it offers: ${names}.`
+        : `${offered.officeName} offers these roles: ${names}. Choose one of them.`
+    );
   }
 
   /** A client administrator may only reach users inside its own client. */

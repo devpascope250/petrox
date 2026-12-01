@@ -144,7 +144,10 @@ export const MODULE_TREE: ModuleNode[] = [
     // so it is held apart from raising one.
     { code: "B2B", name: "B2B", icon: "Handshake", children: [
       { code: "B2B_CLIENTS", name: "B2B Clients", icon: "Building", prefix: "b2b.clients" },
-      { code: "QUOTATIONS", name: "Quotations", icon: "FileText", prefix: "quotations" },
+      // `payment` records and confirms what the client paid — its own grant,
+      // apart from writing the quotation. Credit is approved by a B2B authorizer.
+      { code: "QUOTATIONS", name: "Quotations", icon: "FileText", prefix: "quotations", extraActions: ["payment"] },
+      { code: "PAYMENT_MODES", name: "Payment Modes", icon: "Wallet", prefix: "payment.modes" },
       { code: "B2B_ORDERS", name: "B2B Orders", icon: "ArrowRightLeft", prefix: "b2b.orders", extraActions: ["approve"] },
     ] },
     { code: "SUPPLY_CHAIN_REPORT", name: "Supply Chain Report", icon: "ChartColumn", children: [

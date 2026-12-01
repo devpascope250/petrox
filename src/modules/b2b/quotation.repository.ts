@@ -4,6 +4,7 @@ import { paginationArgs } from "../../shared/pagination/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { unitFactor } from "./unit-factor.js";
 import type { QuotationInput, QuotationListQuery, QuotationStatusInput } from "./b2b.schema.js";
+import { hasLivePayments, paymentSummary } from "./quotation-payments.js";
 
 const person = { select: { id: true, firstName: true, lastName: true } } as const;
 
@@ -13,6 +14,8 @@ export const quotationSelect = {
   client: { select: { id: true, name: true, tinNumber: true, location: true, address: true, phone: true } },
   creator: person,
   order: { select: { id: true, orderNo: true, type: true, status: true } },
+  paymentConfirmedAt: true,
+  payments: { select: { kind: true, status: true, amount: true } },
   lines: {
     orderBy: { createdAt: "asc" },
     select: {
@@ -22,6 +25,14 @@ export const quotationSelect = {
     },
   },
 } satisfies Prisma.QuotationSelect;
+
+/** The row with where its payment stands, in place of the raw payment rows. */
+function withPayment<T extends { lines: Array<{ totalPrice: Prisma.Decimal | null }>; payments: Array<{ kind: string; status: string; amount: Prisma.Decimal }> }>(
+  quotation: T,
+) {
+  const { payments, ...rest } = quotation;
+  return { ...rest, payment: paymentSummary(quotation.lines, payments) };
+}
 
 /** Only these may still be changed; once taken, refused or withdrawn it is history. */
 const OPEN = ["draft", "sent"] as const;
@@ -59,7 +70,7 @@ export class QuotationRepository {
         orderBy: [{ dateDone: "desc" }, { createdAt: "desc" }, { id: "asc" }],
       }),
       this.db.quotation.count({ where }),
-    ]);
+    ]).then(([rows, total]) => [rows.map(withPayment), total] as const);
   }
 
   /** How many sit in each status, over the whole filter, for the tabs. */
@@ -74,7 +85,7 @@ export class QuotationRepository {
   async find(id: string) {
     const quotation = await this.db.quotation.findUnique({ where: { id }, select: quotationSelect });
     if (!quotation) throw new NotFoundError("Quotation");
-    return quotation;
+    return withPayment(quotation);
   }
 
   create(input: QuotationInput, createdBy: string) {
@@ -91,7 +102,7 @@ export class QuotationRepository {
           lines: { create: lines },
         },
         select: quotationSelect,
-      });
+      }).then(withPayment);
     });
   }
 
@@ -103,6 +114,10 @@ export class QuotationRepository {
       if (!(OPEN as readonly string[]).includes(current.status)) {
         throw new BusinessError("QUOTATION_CLOSED", `A ${current.status} quotation can no longer be changed`);
       }
+      // Money was taken against these figures; changing them would leave it covering something else.
+      if (await hasLivePayments(tx, id)) {
+        throw new BusinessError("QUOTATION_HAS_PAYMENTS", "Payments are recorded against this quotation; cancel them before changing it");
+      }
       const lines = await this.prepare(tx, input);
       await tx.quotationLine.deleteMany({ where: { quotationId: id } });
       return tx.quotation.update({
@@ -113,7 +128,7 @@ export class QuotationRepository {
           lines: { create: lines },
         },
         select: quotationSelect,
-      });
+      }).then(withPayment);
     });
   }
 
@@ -123,13 +138,16 @@ export class QuotationRepository {
     if (!MOVES[input.status].includes(current.status)) {
       throw new BusinessError("QUOTATION_MOVE", `A ${current.status} quotation cannot be marked ${input.status}`);
     }
+    if (input.status !== "sent" && await hasLivePayments(this.db, id)) {
+      throw new BusinessError("QUOTATION_HAS_PAYMENTS", "Payments are recorded against this quotation; cancel them first");
+    }
     // The reason is kept on the note, below what was there, rather than lost.
     const note = input.comment
       ? [current.note, `${input.status}: ${input.comment}`].filter(Boolean).join("\n")
       : current.note;
     return this.db.quotation.update({
       where: { id }, data: { status: input.status, note }, select: quotationSelect,
-    });
+    }).then(withPayment);
   }
 
   /**

@@ -56,6 +56,10 @@ export class CompanyStructureService {
     return paginatedData(items, total, query);
   }
 
+  setOfficeRoles(id: string, roleIds: string[]) {
+    return this.repo.setOfficeRoles(id, roleIds);
+  }
+
   async findOffice(id: string) {
     const office = await this.repo.findOffice(id);
     if (!office) throw new NotFoundError("Office");

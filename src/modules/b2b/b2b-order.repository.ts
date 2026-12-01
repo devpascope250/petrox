@@ -22,6 +22,33 @@ import { assertAuthorized, authorizationState } from "./b2b-authorization.js";
 
 const person = { select: { id: true, firstName: true, lastName: true } } as const;
 
+/** A receipt as the order drawer shows it: the receipt, and for an import its paper trail. */
+const receiptDetailSelect = {
+  id: true, receiptNumber: true, receiptType: true, sdReference: true, offloadingDate: true, createdAt: true,
+  ambQuantity: true, quantityAt20C: true, truckNumber: true, supportingDocUrl: true, unitPrice: true, currencyCode: true,
+  deport: { select: { id: true, name: true } },
+  destination: { select: { id: true, name: true } },
+  supplier: { select: { id: true, name: true } },
+  item: { select: { id: true, name: true } },
+  t1Validation: {
+    select: {
+      id: true, sdReference: true, exportingCountry: true, loadingDate: true, supportingDocUrl: true, createdAt: true,
+      cargo: { select: { id: true, vesselName: true, blRef: true, receivedDate: true, supportingDocUrl: true } },
+      nomination: {
+        select: {
+          id: true, destination: true, expectedLoadingDate: true,
+          driverVehicle: {
+            select: {
+              driver: { select: { names: true, phone: true } },
+              vechile: { select: { platNumber: true, truckNumber: true, trailerNumber: true } },
+            },
+          },
+        },
+      },
+    },
+  },
+} satisfies Prisma.CentralStockSelect;
+
 const orderSelect = {
   id: true, orderNo: true, documentNo: true, type: true, status: true, currencyCode: true,
   truckPlate: true, trailerPlate: true, driverName: true, driverPhone: true, sealsCount: true,
@@ -41,11 +68,40 @@ const orderSelect = {
       // REPAY: the borrow it pays back. LEND: what has come back so far.
       settlesReceipt: { select: { id: true, receiptNumber: true } },
       recoveries: { select: { id: true, receiptNumber: true, quantityAt20C: true, offloadingDate: true } },
-      // The batches it was drawn from, once approved.
+      // The receipts it was drawn from, once approved.
       draws: {
         select: {
           id: true, quantity: true, status: true,
+          clearance: { select: { status: true } },
           centralStock: { select: { id: true, receiptNumber: true, deport: { select: { id: true, name: true } } } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.B2BOrderSelect;
+
+/** The single order, with each draw's full paper trail. The list keeps the light shape above. */
+const orderDetailSelect = {
+  ...orderSelect,
+  lines: {
+    ...orderSelect.lines,
+    select: {
+      ...orderSelect.lines.select,
+      // The receipts it was drawn from, once approved — with everything that
+      // travels with each: the receipt, its clearance, and for an import the
+      // T1, its trip and its cargo, so the drawer can show the whole paper trail.
+      draws: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true, quantity: true, status: true, unitPrice: true, approvedAt: true,
+          clearance: {
+            select: {
+              id: true, status: true, quantity: true, dmsReference: true,
+              supportingDocUrl: true, dmsDocUrl: true, assessmentDocUrl: true, createdAt: true,
+              agent: { select: { names: true } },
+            },
+          },
+          centralStock: { select: receiptDetailSelect },
         },
       },
     },
@@ -105,7 +161,7 @@ export class B2BOrderRepository {
 
   /** One order, with where its signatures stand. */
   async find(id: string) {
-    const order = await this.db.b2BOrder.findUnique({ where: { id }, select: orderSelect });
+    const order = await this.db.b2BOrder.findUnique({ where: { id }, select: orderDetailSelect });
     if (!order) throw new NotFoundError("B2B order");
     const { slots, others, signedCount, requiredCount, complete, signed } = await authorizationState(this.db, order);
     return {
@@ -138,8 +194,12 @@ export class B2BOrderRepository {
         },
       });
       if (!quotation) throw new NotFoundError("Quotation");
-      if (quotation.status !== "draft" && quotation.status !== "sent") {
-        throw new BusinessError("QUOTATION_CLOSED", `A ${quotation.status} quotation cannot become an order`);
+      // Paid for first: an order is made only once the total is confirmed covered.
+      if (quotation.status !== "paymentConfirmed") {
+        throw new BusinessError("PAYMENT_NOT_CONFIRMED",
+          quotation.status === "draft" || quotation.status === "sent"
+            ? "Confirm the quotation's payment before making the order"
+            : `A ${quotation.status} quotation cannot become an order`);
       }
       if (quotation.client.status !== "active") {
         throw new BusinessError("CLIENT_INACTIVE", "This B2B client is inactive");

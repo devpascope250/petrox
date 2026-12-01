@@ -43,3 +43,10 @@ export type CreateDepartmentSchema = z.infer<typeof createDepartmentSchema>;
 export type CreateOfficeSchema = z.infer<typeof createOfficeSchema>;
 export type DepartmentListQuery = z.infer<typeof departmentListQuerySchema>;
 export type OfficeListQuery = z.infer<typeof officeListQuerySchema>;
+
+/** The roles an office offers, replacing its list. Empty: any role may be chosen. */
+export const officeRolesSchema = z.object({
+  roleIds: z.array(uuidSchema).max(200)
+    .refine((ids) => new Set(ids).size === ids.length, "Each role may appear once"),
+});
+export type OfficeRolesSchema = z.infer<typeof officeRolesSchema>;

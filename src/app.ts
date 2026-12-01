@@ -20,7 +20,7 @@ import DeportsRoutes from "./modules/deports/deport.routes.js";
 import DepartmentRoutes from "./modules/company-structure/department.routes.js";
 import OfficeRoutes from "./modules/company-structure/office.routes.js";
 import RequisitionRoutes from "./modules/requisitions/requisition.routes.js";
-import { b2bClientRoutes, b2bOrderRoutes, quotationRoutes } from "./modules/b2b/b2b.routes.js";
+import { b2bClientRoutes, b2bOrderRoutes, paymentModeRoutes, quotationRoutes } from "./modules/b2b/b2b.routes.js";
 import TransporterRoutes from "./modules/transporters/transporter.routes.js";
 import VehiclesRoutes from "./modules/vehicles/vehicles.routes.js";
 import DriversRoutes from "./modules/drivers/driver.routes.js";
@@ -134,6 +134,7 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(b2bClientRoutes, { prefix: "/api/v1/b2b-clients" });
   await app.register(quotationRoutes, { prefix: "/api/v1/quotations" });
   await app.register(b2bOrderRoutes, { prefix: "/api/v1/b2b-orders" });
+  await app.register(paymentModeRoutes, { prefix: "/api/v1/payment-modes" });
   await app.register(TransporterRoutes, { prefix: "/api/v1/transporters" });
   await app.register(VehiclesRoutes, { prefix: "/api/v1/vehicles" });
   await app.register(DriversRoutes, { prefix: "/api/v1/drivers" });

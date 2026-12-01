@@ -96,6 +96,18 @@ export class UsersRepository {
     return this.db.user.findUnique({ where: { id }, select: publicUserSelect });
   }
 
+  /** The roles an office offers, by name. Empty when not set up. */
+  async officeRoles(officeId: string) {
+    const office = await this.db.companyOffice.findUnique({
+      where: { id: officeId },
+      select: {
+        officeName: true,
+        roles: { orderBy: { role: { name: "asc" } }, select: { role: { select: { id: true, name: true } } } }
+      }
+    });
+    return { officeName: office?.officeName ?? "This office", roles: office?.roles.map((row) => row.role) ?? [] };
+  }
+
   findSite(id: string) {
     return this.db.tblSite.findUnique({ where: { id }, select: { id: true } });
   }
@@ -163,7 +175,13 @@ export class UsersRepository {
           id: true,
           officeName: true,
           officeCode: true,
-          department: { select: { id: true, departmentName: true } }
+          department: { select: { id: true, departmentName: true } },
+          // What the form's Role select narrows to. Empty: any role.
+          roles: {
+            where: { role: { isActive: true } },
+            orderBy: { role: { name: "asc" } },
+            select: { role: { select: { id: true, name: true } } }
+          }
         }
       })
     ]);

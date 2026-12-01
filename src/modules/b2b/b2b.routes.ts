@@ -5,6 +5,23 @@ import { B2BClientRepository } from "./b2b-client.repository.js";
 import { B2BOrderRepository } from "./b2b-order.repository.js";
 import { QuotationRepository } from "./quotation.repository.js";
 import { B2BService, assertHeadOffice } from "./b2b.service.js";
+import { documentUrl } from "../../utils/static-url.js";
+import { paginatedData } from "../../shared/pagination/index.js";
+import {
+  PaymentModeRepository,
+  cancelPayment,
+  confirmPayment,
+  decideCredit,
+  paymentDecisionSchema,
+  paymentModeListQuerySchema,
+  paymentModeSchema,
+  paymentReasonSchema,
+  pendingCredits,
+  quotationPaymentSchema,
+  quotationPayments,
+  readPaymentForm,
+  recordPayment,
+} from "./quotation-payments.js";
 import { b2bOrderFileName, b2bOrderForDocument, documentCompany, renderB2BOrderPdf } from "./b2b-order-document.js";
 import {
   approveB2BOrderSchema,
@@ -64,6 +81,55 @@ export const quotationRoutes: FastifyPluginAsync = async (app) => {
   app.put("/:id", { preHandler: can("edit") }, async (request) =>
     success(await service.updateQuotation(
       parseInput(idParamsSchema, request.params).id, parseInput(quotationSchema, request.body), request.contextUser!)));
+  /* ---- payments: between sending it and making the order ---------------- */
+  const pay = [app.authenticate, app.authorize("quotations.payment", "quotations.manage")];
+  const docs = (row: { proofUrl: string | null }) => ({ ...row, proofUrl: documentUrl(app.config, row.proofUrl) });
+
+  /** Credit waiting for the caller to approve — only for a B2B authorizer's role. */
+  app.get("/payments/pending-credit", { preHandler: [app.authenticate] }, async (request) => {
+    assertHeadOffice(request.contextUser!);
+    return success((await pendingCredits(app.prisma, request.contextUser!)).map(docs));
+  });
+  /** Every payment, credit and repayment on it, with the figures. */
+  app.get("/:id/payments", { preHandler: can("read") }, async (request) => {
+    assertHeadOffice(request.contextUser!);
+    const result = await quotationPayments(app.prisma, parseInput(idParamsSchema, request.params).id);
+    return success({ ...result, payments: result.payments.map(docs) });
+  });
+  /**
+   * Records one row. Multipart with the proof as `proof` for a payment or a
+   * repayment; JSON is enough for a credit, which has no proof.
+   */
+  app.post("/:id/payments", { preHandler: pay }, async (request, reply) => {
+    assertHeadOffice(request.contextUser!);
+    const id = parseInput(idParamsSchema, request.params).id;
+    const { fields, proofUrl } = await readPaymentForm(request);
+    const row = await recordPayment(app.prisma, id, parseInput(quotationPaymentSchema, fields), proofUrl, request.contextUser!.userId);
+    return created(reply, docs(row));
+  });
+  /** Paid and approved credit cover the total exactly: the order may now be made. */
+  app.patch("/:id/confirm-payment", { preHandler: pay }, async (request) => {
+    assertHeadOffice(request.contextUser!);
+    return success(await confirmPayment(app.prisma, parseInput(idParamsSchema, request.params).id, request.contextUser!.userId));
+  });
+  /** A B2B authorizer's decision on a credit — never the requester's own. */
+  app.patch("/payments/:id/approve", { preHandler: [app.authenticate] }, async (request) => {
+    assertHeadOffice(request.contextUser!);
+    return success(docs(await decideCredit(app.prisma, parseInput(idParamsSchema, request.params).id, true,
+      parseInput(paymentDecisionSchema, request.body ?? {}).comment, request.contextUser!)));
+  });
+  app.patch("/payments/:id/reject", { preHandler: [app.authenticate] }, async (request) => {
+    assertHeadOffice(request.contextUser!);
+    return success(docs(await decideCredit(app.prisma, parseInput(idParamsSchema, request.params).id, false,
+      parseInput(paymentReasonSchema, request.body).comment, request.contextUser!)));
+  });
+  /** Withdrawn as a mistake, with a reason — kept, never deleted. */
+  app.patch("/payments/:id/cancel", { preHandler: pay }, async (request) => {
+    assertHeadOffice(request.contextUser!);
+    return success(docs(await cancelPayment(app.prisma, parseInput(idParamsSchema, request.params).id,
+      parseInput(paymentReasonSchema, request.body).comment, request.contextUser!.userId)));
+  });
+
   /** Sent, rejected or cancelled. Accepting is done by making the B2B order. */
   app.patch("/:id/status", { preHandler: can("edit") }, async (request) =>
     success(await service.quotationStatus(
@@ -140,4 +206,25 @@ export const b2bOrderRoutes: FastifyPluginAsync = async (app) => {
     success(await service.cancelOrder(
       parseInput(idParamsSchema, request.params).id,
       parseInput(b2bOrderReasonSchema, request.body).comment, request.contextUser!)));
+};
+
+/** `/api/v1/payment-modes` — how a client may pay a quotation. */
+export const paymentModeRoutes: FastifyPluginAsync = async (app) => {
+  const modes = new PaymentModeRepository(app.prisma);
+  const can = (...actions: string[]) =>
+    [app.authenticate, app.authorize(...actions.map((action) => `payment.modes.${action}`), "payment.modes.manage")];
+  // Reading is open to whoever records payments too: they pick from this list.
+  app.get("/", { preHandler: [app.authenticate, app.authorize("payment.modes.read", "payment.modes.manage", "quotations.payment", "quotations.manage")] },
+    async (request) => {
+      const query = parseInput(paymentModeListQuerySchema, request.query);
+      const [items, total] = await modes.list(query);
+      return success(paginatedData(items, total, query));
+    });
+  app.post("/", { preHandler: can("create") }, async (request, reply) =>
+    created(reply, await modes.create(parseInput(paymentModeSchema, request.body), request.contextUser!.userId)));
+  app.put("/:id", { preHandler: can("edit") }, async (request) =>
+    success(await modes.update(parseInput(idParamsSchema, request.params).id, parseInput(paymentModeSchema, request.body))));
+  /** Active ↔ inactive. No delete: payments made in it still name it. */
+  app.patch("/:id/status", { preHandler: can("edit") }, async (request) =>
+    success(await modes.toggle(parseInput(idParamsSchema, request.params).id)));
 };
