@@ -15,7 +15,8 @@ const routes: FastifyPluginAsync = async (app) => {
   // Static paths, registered before `/:id` reads them as an id.
   const catalogue = new ItemsCatalogue(app.prisma);
   const importer = new ItemsImporter(app.prisma);
-  app.get("/groups", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage")] }, async () =>
+  // Also the filters of the Item units and Item prices pages.
+  app.get("/groups", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage", "item.units.read", "item.price.read")] }, async () =>
     success(await catalogue.groups()));
   app.get("/catalogue", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage")] }, async (request) =>
     success(await catalogue.list(parseInput(itemCatalogueQuerySchema, request.query))));

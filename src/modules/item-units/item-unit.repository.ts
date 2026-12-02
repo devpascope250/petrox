@@ -1,21 +1,26 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
+import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
+import { itemPlaceSelect, itemUnder, pathOf } from "../items/items-catalogue.js";
+import type { ItemCatalogueQuery } from "../items/items.schema.js";
 import type { CreateItemUnit, UpdateItemUnit } from "./item-unit.schema.js";
 
 const unitSelect = { select: { id: true, name: true, code: true } } as const;
 
 const itemUnitSelect = {
   id: true, itemId: true, unitId: true, factorialValue: true, status: true, createdAt: true,
-  item: { select: { id: true, name: true, baseUnitId: true, baseUnit: unitSelect } },
+  item: { select: { id: true, name: true, baseUnitId: true, baseUnit: unitSelect, ...itemPlaceSelect } },
   unit: unitSelect,
   // The price in force, so the list shows what each unit sells for.
   itemPrices: { where: { status: "active" }, select: { id: true, price: true }, take: 1 },
   _count: { select: { itemPrices: true } },
 } satisfies Prisma.ItemUnitSelect;
 
-function present({ itemPrices, _count, item: { baseUnitId, ...item }, ...row }: Prisma.ItemUnitGetPayload<{ select: typeof itemUnitSelect }>) {
+function present({ itemPrices, _count, item: { baseUnitId, itemClass, ...item }, ...row }: Prisma.ItemUnitGetPayload<{ select: typeof itemUnitSelect }>) {
   return {
-    ...row, item,
+    ...row,
+    // `path` names it by its place: Fuel › PMS.
+    item: { ...item, path: pathOf({ name: item.name, itemClass }) },
     isBaseUnit: row.unitId === baseUnitId,
     currentPrice: itemPrices[0] ? Number(itemPrices[0].price) : null,
     priceCount: _count.itemPrices,
@@ -38,6 +43,36 @@ export class ItemUnitRepository {
     return rows.map(present);
   }
 
+  /** The Item units page: one page, under the chosen Class or Item. */
+  async page(query: ItemCatalogueQuery) {
+    const and: Prisma.ItemUnitWhereInput[] = [];
+    const under = itemUnder(query);
+    if (under) and.push({ item: under });
+    if (query.status) and.push({ status: query.status });
+    if (query.search) {
+      const contains = query.search;
+      and.push({
+        OR: [
+          { item: { name: { contains } } },
+          { item: { itemClass: { is: { name: { contains } } } } },
+          { unit: { name: { contains } } },
+          { unit: { code: { contains } } },
+        ],
+      });
+    }
+    const where: Prisma.ItemUnitWhereInput = { AND: and };
+    const [rows, total] = await this.db.$transaction([
+      this.db.itemUnit.findMany({
+        ...paginationArgs(query),
+        where,
+        select: itemUnitSelect,
+        orderBy: [{ item: { name: "asc" } }, { factorialValue: "asc" }],
+      }),
+      this.db.itemUnit.count({ where }),
+    ]);
+    return paginatedData(rows.map(present), total, query);
+  }
+
   async find(id: string) {
     const row = await this.db.itemUnit.findUnique({ where: { id }, select: itemUnitSelect });
     if (!row) throw new NotFoundError("Item unit");
@@ -48,13 +83,24 @@ export class ItemUnitRepository {
   async options() {
     const [items, units] = await Promise.all([
       this.db.item.findMany({
-        where: { status: "active" },
-        select: { id: true, name: true, baseUnit: unitSelect, itemClass: { select: { id: true, name: true } } },
+        // What is sold: not a Class, nothing under it.
+        where: { status: "active", parentId: { not: null }, items: { none: {} } },
+        select: {
+          id: true, name: true, baseUnit: unitSelect,
+          itemClass: { select: { id: true, name: true, itemClass: { select: { name: true } } } },
+        },
         orderBy: { name: "asc" },
       }),
       this.db.unit.findMany({ where: { status: "active" }, ...unitSelect, orderBy: { name: "asc" } }),
     ]);
-    return { items: items.map(({ itemClass, ...item }) => ({ ...item, parent: itemClass })), units };
+    return {
+      items: items.map(({ itemClass, ...item }) => ({
+        ...item,
+        parent: itemClass ? { id: itemClass.id, name: itemClass.name } : null,
+        path: pathOf({ name: item.name, itemClass }),
+      })),
+      units,
+    };
   }
 
   private async assertPair(itemId: string, unitId: string, exceptId?: string) {

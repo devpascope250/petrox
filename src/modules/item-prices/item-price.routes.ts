@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
 import { idParamsSchema, parseInput } from "../../shared/validation/index.js";
+import { itemCatalogueQuerySchema } from "../items/items.schema.js";
 import { ItemPriceService } from "./item-price.service.js";
 import { ItemPriceRepository } from "./item-price.repository.js";
 import { createItemPriceSchema, updateItemPriceSchema } from "./item-price.schema.js";
@@ -14,6 +15,10 @@ const routes: FastifyPluginAsync = async (app) => {
 
   app.get("/options", { preHandler: [app.authenticate, app.authorize("item.price.create", "item.price.edit")] }, async () =>
     success(await service.options()));
+  // The page's list: paged, under the chosen Class or Item. `GET /` stays whole
+  // for the forms that pick from every one.
+  app.get("/catalogue", { preHandler: [app.authenticate, app.authorize("item.price.read")] }, async (request) =>
+    success(await service.page(parseInput(itemCatalogueQuerySchema, request.query))));
   app.get("/", { preHandler: [app.authenticate, app.authorize("item.price.read")] }, async () =>
     success(await service.list()));
   app.get("/:id", { preHandler: [app.authenticate, app.authorize("item.price.read")] }, async (request) =>

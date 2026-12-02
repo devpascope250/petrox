@@ -1,5 +1,8 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
+import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
+import { itemPlaceSelect, itemUnder, pathOf } from "../items/items-catalogue.js";
+import type { ItemCatalogueQuery } from "../items/items.schema.js";
 import type { CreateItemPrice, UpdateItemPrice } from "./item-price.schema.js";
 
 const unitSelect = { select: { id: true, name: true, code: true } } as const;
@@ -9,15 +12,19 @@ const priceSelect = {
   itemUnit: {
     select: {
       id: true, factorialValue: true,
-      item: { select: { id: true, name: true, baseUnit: unitSelect } },
+      item: { select: { id: true, name: true, baseUnit: unitSelect, ...itemPlaceSelect } },
       unit: unitSelect,
     },
   },
   user: { select: { id: true, firstName: true, lastName: true } },
 } satisfies Prisma.ItemPriceSelect;
 
-function present(row: Prisma.ItemPriceGetPayload<{ select: typeof priceSelect }>) {
-  return { ...row, price: Number(row.price) };
+function present({ itemUnit: { item: { itemClass, ...item }, ...itemUnit }, ...row }: Prisma.ItemPriceGetPayload<{ select: typeof priceSelect }>) {
+  return {
+    ...row,
+    itemUnit: { ...itemUnit, item: { ...item, path: pathOf({ name: item.name, itemClass }) } },
+    price: Number(row.price),
+  };
 }
 
 type Tx = Prisma.TransactionClient;
@@ -39,6 +46,37 @@ export class ItemPriceRepository {
     return rows.map(present);
   }
 
+  /** The Item prices page: one page, under the chosen Class or Item. */
+  async page(query: ItemCatalogueQuery) {
+    const and: Prisma.ItemPriceWhereInput[] = [];
+    const under = itemUnder(query);
+    if (under) and.push({ itemUnit: { item: under } });
+    if (query.status) and.push({ status: query.status });
+    if (query.search) {
+      const contains = query.search;
+      and.push({
+        OR: [
+          { itemUnit: { item: { name: { contains } } } },
+          { itemUnit: { item: { itemClass: { is: { name: { contains } } } } } },
+          { itemUnit: { unit: { name: { contains } } } },
+          { itemUnit: { unit: { code: { contains } } } },
+        ],
+      });
+    }
+    const where: Prisma.ItemPriceWhereInput = { AND: and };
+    const [rows, total] = await this.db.$transaction([
+      this.db.itemPrice.findMany({
+        ...paginationArgs(query),
+        where,
+        select: priceSelect,
+        // The price in force sits above its history.
+        orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+      }),
+      this.db.itemPrice.count({ where }),
+    ]);
+    return paginatedData(rows.map(present), total, query);
+  }
+
   async find(id: string) {
     const row = await this.db.itemPrice.findUnique({ where: { id }, select: priceSelect });
     if (!row) throw new NotFoundError("Item price");
@@ -48,18 +86,21 @@ export class ItemPriceRepository {
   /** The item units a price can be set for: every active unit of every active item. */
   async options() {
     const itemUnits = await this.db.itemUnit.findMany({
-      where: { status: "active", item: { status: "active" } },
+      // Units of what is sold: not a Class, nothing under it.
+      where: { status: "active", item: { status: "active", parentId: { not: null }, items: { none: {} } } },
       select: {
         id: true, factorialValue: true,
-        item: { select: { id: true, name: true, baseUnit: unitSelect } },
+        item: { select: { id: true, name: true, baseUnit: unitSelect, ...itemPlaceSelect } },
         unit: unitSelect,
         itemPrices: { where: { status: "active" }, select: { id: true, price: true }, take: 1 },
       },
       orderBy: [{ item: { name: "asc" } }, { unit: { name: "asc" } }],
     });
     return {
-      itemUnits: itemUnits.map(({ itemPrices, ...itemUnit }) => ({
-        ...itemUnit, currentPrice: itemPrices[0] ? Number(itemPrices[0].price) : null,
+      itemUnits: itemUnits.map(({ itemPrices, item: { itemClass, ...item }, ...itemUnit }) => ({
+        ...itemUnit,
+        item: { ...item, path: pathOf({ name: item.name, itemClass }) },
+        currentPrice: itemPrices[0] ? Number(itemPrices[0].price) : null,
       })),
     };
   }

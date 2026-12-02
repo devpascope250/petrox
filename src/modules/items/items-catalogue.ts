@@ -204,3 +204,35 @@ export async function assertPlacement(
     throw new ConflictError("ITEM_NAME_TAKEN", `"${input.name.trim()}" already exists at that place`);
   }
 }
+
+/**
+ * Narrows anything that belongs to an item (its units, its prices) to the
+ * Class or Item chosen on the page — the record itself and whatever hangs
+ * under it. `undefined` when nothing is chosen.
+ */
+export function itemUnder(query: { classId?: string; itemId?: string }): Prisma.ItemWhereInput | undefined {
+  if (query.itemId) return { OR: [{ id: query.itemId }, { parentId: query.itemId }] };
+  if (query.classId) {
+    return {
+      OR: [
+        { id: query.classId },
+        { parentId: query.classId },
+        { itemClass: { is: { parentId: query.classId } } },
+      ],
+    };
+  }
+  return undefined;
+}
+
+/** What a list needs to name an item by its place: Fuel › PMS. */
+export const itemPlaceSelect = {
+  itemClass: { select: { name: true, itemClass: { select: { name: true } } } },
+} satisfies Prisma.ItemSelect;
+
+type Placed = { name: string; itemClass?: { name: string; itemClass?: { name: string } | null } | null };
+
+/** Class › Item › Category names, from the top down to `item`. */
+export function pathOf(item: Placed): string[] {
+  const parent = item.itemClass;
+  return [parent?.itemClass?.name, parent?.name, item.name].filter((name): name is string => Boolean(name));
+}

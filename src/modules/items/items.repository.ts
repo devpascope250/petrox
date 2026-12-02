@@ -41,8 +41,9 @@ export class ItemsRepository {
         itemUnits: {
           createMany: {
             // The base unit's own 1:1 entry is made with the item: it is what
-            // the item is priced and sold in, so without it nothing can be.
-            data: withBaseUnit(data.units ?? [], data.baseUnitId)
+            // the item is priced and sold in, so without it nothing can be. A
+            // Class is never sold, so it gets none.
+            data: withBaseUnit(data.units ?? [], data.parentId ? data.baseUnitId : null)
           }
         }
       }
@@ -56,7 +57,7 @@ export class ItemsRepository {
       await tx.item.update({ where: {id},data: {baseUnitId: data.baseUnitId, parentId: data.parentId, name: data.name, descriptions: data.descriptions}});
       // No `units` in the request means "leave the units alone" — they are
       // managed on their own page too, and an item edit must not wipe them.
-      await ensureBaseUnit(tx, id, data.baseUnitId);
+      if (data.parentId) await ensureBaseUnit(tx, id, data.baseUnitId);
       const units = data.units;
       if (!units) return [];
 

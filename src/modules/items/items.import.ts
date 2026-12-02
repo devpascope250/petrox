@@ -32,12 +32,17 @@ export class ItemsImporter {
     }
 
     /** Found or made under `parentId`; `made` says which. */
-    const place = async (name: string, parentId: string | null, baseUnitId: string) => {
+    const place = async (name: string, parentId: string | null, baseUnitId: string, traded = false) => {
       const found = await this.db.item.findFirst({ where: { parentId, name }, select: { id: true } });
       if (found) return { id: found.id, made: false };
       const made = await this.db.item.create({
-        // With its base unit's 1:1 entry, so it can be priced straight away.
-        data: { name, parentId, baseUnitId, itemUnits: { create: { unitId: baseUnitId, factorialValue: 1 } } },
+        // What the row is about gets its base unit's 1:1 entry, so it can be
+        // priced straight away. A Class or Item made only to hold it is not
+        // sold, so it is left without one.
+        data: {
+          name, parentId, baseUnitId,
+          ...(traded ? { itemUnits: { create: { unitId: baseUnitId, factorialValue: 1 } } } : {}),
+        },
         select: { id: true },
       });
       return { id: made.id, made: true };
@@ -72,8 +77,8 @@ export class ItemsImporter {
       if (categoryName ? category : item) throw new ConflictError("ITEM_EXISTS", `${path} is already on record`);
 
       const classId = (await place(className, null, baseUnitId)).id;
-      const itemId = (await place(itemName, classId, baseUnitId)).id;
-      const leafId = categoryName ? (await place(categoryName, itemId, baseUnitId)).id : itemId;
+      const itemId = (await place(itemName, classId, baseUnitId, !categoryName)).id;
+      const leafId = categoryName ? (await place(categoryName, itemId, baseUnitId, true)).id : itemId;
       const description = text(row.description);
       if (description) await this.db.item.update({ where: { id: leafId }, data: { descriptions: description } });
       return leafId;

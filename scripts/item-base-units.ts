@@ -5,7 +5,7 @@
  * unit — so an item created before that entry was made automatically could
  * not be priced or sold until someone added it by hand on the Item units page.
  *
- * Touches nothing else. An entry that is there but switched off, or whose
+ * Classes are skipped: they are never sold. Touches nothing else. An entry that is there but switched off, or whose
  * factor is not 1, is only reported: it may carry prices, and which figure is
  * right is for a person to decide.
  *
@@ -21,7 +21,8 @@ const say = (line: string) => console.log(`${apply ? "" : "[dry run] "}${line}`)
 
 async function main() {
   const items = await db.item.findMany({
-    where: { baseUnitId: { not: null } },
+    // A Class is never sold, so it needs no entry.
+    where: { baseUnitId: { not: null }, parentId: { not: null } },
     select: {
       id: true,
       name: true,

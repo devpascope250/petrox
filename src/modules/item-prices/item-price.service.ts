@@ -1,3 +1,4 @@
+import type { ItemCatalogueQuery } from "../items/items.schema.js";
 import { ItemPriceRepository } from "./item-price.repository.js";
 import type { CreateItemPrice, UpdateItemPrice } from "./item-price.schema.js";
 
@@ -5,6 +6,8 @@ export class ItemPriceService {
   constructor(private repo: ItemPriceRepository) {}
 
   list() { return this.repo.list(); }
+
+  page(query: ItemCatalogueQuery) { return this.repo.page(query); }
 
   find(id: string) { return this.repo.find(id); }
 

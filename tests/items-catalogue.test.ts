@@ -154,13 +154,20 @@ describe("an item's base unit entry", () => {
     expect(withBaseUnit([], null)).toEqual([]);
   });
 
-  it("is made with every item an import creates", async () => {
+  it("is made for what an imported row sells, not for the groups made to hold it", async () => {
     const db = fakeDb(tree());
-    await new ItemsImporter(db as never).run({ rows: [{ row: 2, class: "Bay", item: "Car wash", baseUnit: "PC" }] });
-    const made = db.rows.filter((row) => row.name === "Bay" || row.name === "Car wash");
-    expect(made).toHaveLength(2);
-    for (const row of made) {
-      expect((row as unknown as { itemUnits: unknown }).itemUnits).toEqual({ create: { unitId: "unit-pc", factorialValue: 1 } });
-    }
+    await new ItemsImporter(db as never).run({
+      rows: [
+        { row: 2, class: "Bay", item: "Car wash", baseUnit: "PC" },
+        { row: 3, class: "Bay", item: "Tyres", category: "13 inch", baseUnit: "PC" },
+      ],
+    });
+    const unitsOf = (name: string) =>
+      (db.rows.find((row) => row.name === name) as unknown as { itemUnits?: unknown }).itemUnits;
+    const base = { create: { unitId: "unit-pc", factorialValue: 1 } };
+    expect(unitsOf("Car wash")).toEqual(base);
+    expect(unitsOf("13 inch")).toEqual(base);
+    expect(unitsOf("Bay")).toBeUndefined();
+    expect(unitsOf("Tyres")).toBeUndefined();
   });
 });
