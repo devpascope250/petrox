@@ -2,8 +2,25 @@ import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/clie
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
 import { NotFoundError } from "../../utils/errors.js";
+import { assertPlacement } from "./items-catalogue.js";
 import { CreateItemSchema, CreateUnitSchema } from "./items.schema.js";
 
+
+/** The listed units plus the base unit at 1:1, never the base twice. */
+export function withBaseUnit(units: { unitId: string; factorialValue: number }[], baseUnitId?: string | null) {
+  const others = units.filter((unit) => unit.unitId !== baseUnitId);
+  return baseUnitId ? [{ unitId: baseUnitId, factorialValue: 1 }, ...others] : others;
+}
+
+/**
+ * Gives the item its base unit's 1:1 entry when it has none. One already
+ * there is left as it is — prices hang off it.
+ */
+export async function ensureBaseUnit(db: Prisma.TransactionClient | PrismaClient, itemId: string, baseUnitId?: string | null) {
+  if (!baseUnitId) return;
+  const found = await db.itemUnit.findUnique({ where: { unitId_itemId: { unitId: baseUnitId, itemId } }, select: { id: true } });
+  if (!found) await db.itemUnit.create({ data: { itemId, unitId: baseUnitId, factorialValue: 1 } });
+}
 
 export class ItemsRepository {
   constructor(private db: PrismaClient) {}
@@ -13,7 +30,8 @@ export class ItemsRepository {
      return items;
   }
 
-  create(data: CreateItemSchema) {
+  async create(data: CreateItemSchema) {
+    await assertPlacement(this.db, { name: data.name, parentId: data.parentId });
     return this.db.item.create({
       data: {
         name: data.name,
@@ -22,7 +40,9 @@ export class ItemsRepository {
         parentId: data.parentId,
         itemUnits: {
           createMany: {
-            data: data.units ?? []
+            // The base unit's own 1:1 entry is made with the item: it is what
+            // the item is priced and sold in, so without it nothing can be.
+            data: withBaseUnit(data.units ?? [], data.baseUnitId)
           }
         }
       }
@@ -31,14 +51,19 @@ export class ItemsRepository {
 
   async update(id: string, data: CreateItemSchema) {
     if(! await this.find(id)) throw new NotFoundError();
+    await assertPlacement(this.db, { id, name: data.name, parentId: data.parentId });
     return await this.db.$transaction(async(tx) => {
       await tx.item.update({ where: {id},data: {baseUnitId: data.baseUnitId, parentId: data.parentId, name: data.name, descriptions: data.descriptions}});
       // No `units` in the request means "leave the units alone" — they are
       // managed on their own page too, and an item edit must not wipe them.
+      await ensureBaseUnit(tx, id, data.baseUnitId);
       const units = data.units;
       if (!units) return [];
 
-      const dropped = { itemId: id, unitId: { notIn: units.map((unt) => unt.unitId) } };
+      // The base unit's own 1:1 entry is never in the form's list (it is the
+      // base, not another unit), yet prices hang off it — so it is kept.
+      const kept = [...units.map((unt) => unt.unitId), ...(data.baseUnitId ? [data.baseUnitId] : [])];
+      const dropped = { itemId: id, unitId: { notIn: kept } };
       // A unit with prices set is switched off, not deleted: its prices are history.
       await tx.itemUnit.updateMany({ where: { ...dropped, itemPrices: { some: {} } }, data: { status: "inactive" } });
       await tx.itemUnit.deleteMany({ where: { ...dropped, itemPrices: { none: {} } } });

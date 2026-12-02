@@ -3,12 +3,24 @@ import { created, success } from "../../shared/http/index.js";
 import { idParamsSchema, paginationQuerySchema, parseInput } from "../../shared/validation/index.js";
 import { ItemsService } from "./items.service.js";
 import { ItemsRepository } from "./items.repository.js";
-import { createItemSchema, createUnitSchema } from "./items.schema.js";
+import { createItemSchema, createUnitSchema, itemCatalogueQuerySchema } from "./items.schema.js";
+import { ItemsCatalogue } from "./items-catalogue.js";
+import { ItemsImporter } from "./items.import.js";
+import { sheetImportSchema } from "../../shared/import/sheet-import.js";
 
 const routes: FastifyPluginAsync = async (app) => {
   const service = new ItemsService(new ItemsRepository(app.prisma), app.config);
   app.get("/", { preHandler: [app.authenticate, app.authorize("items.read","stockout.orders.create", "items.manage")] }, async (request) =>
     success(await service.list()));
+  // Static paths, registered before `/:id` reads them as an id.
+  const catalogue = new ItemsCatalogue(app.prisma);
+  const importer = new ItemsImporter(app.prisma);
+  app.get("/groups", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage")] }, async () =>
+    success(await catalogue.groups()));
+  app.get("/catalogue", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage")] }, async (request) =>
+    success(await catalogue.list(parseInput(itemCatalogueQuerySchema, request.query))));
+  app.post("/import", { preHandler: [app.authenticate, app.authorize("items.create", "items.manage")] }, async (request) =>
+    success(await importer.run(parseInput(sheetImportSchema, request.body))));
   app.get("/:id", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage")] }, async (request) =>
     success(await service.find(parseInput(idParamsSchema, request.params).id)));
   app.post("/", { preHandler: [app.authenticate, app.authorize("items.create", "items.manage")] }, async (request, reply) =>

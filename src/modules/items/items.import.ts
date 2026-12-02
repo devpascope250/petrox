@@ -1,0 +1,82 @@
+import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import { importRows, text, type SheetImportInput, type SheetImportResult } from "../../shared/import/sheet-import.js";
+import { BusinessError, ConflictError } from "../../utils/errors.js";
+
+/**
+ * Items from the filled-in template, one row per thing that is traded.
+ *
+ * A row names its place by name — Class, Item and, when the Item is split,
+ * Category — and each name is found under its parent or created there. So a
+ * sheet can bring a whole new Class (Bay) with its Items in one go, and the
+ * rows after the first simply find the Class the first one made.
+ *
+ * The last name on the row is the record the row is about. When it is already
+ * there the row is refused, not updated: re-importing a corrected sheet must
+ * not touch what went in the first time, and an edit belongs on the form.
+ *
+ * The base unit is matched by code or name against the company's active
+ * units, and is never created from the sheet — a misspelt unit would
+ * otherwise become a second "Litre".
+ */
+export class ItemsImporter {
+  constructor(private db: PrismaClient) {}
+
+  async run(input: SheetImportInput): Promise<SheetImportResult> {
+    const units = new Map<string, string>();
+    for (const unit of await this.db.unit.findMany({
+      where: { status: "active" },
+      select: { id: true, code: true, name: true },
+    })) {
+      units.set(unit.code.trim().toLowerCase(), unit.id);
+      units.set(unit.name.trim().toLowerCase(), unit.id);
+    }
+
+    /** Found or made under `parentId`; `made` says which. */
+    const place = async (name: string, parentId: string | null, baseUnitId: string) => {
+      const found = await this.db.item.findFirst({ where: { parentId, name }, select: { id: true } });
+      if (found) return { id: found.id, made: false };
+      const made = await this.db.item.create({
+        // With its base unit's 1:1 entry, so it can be priced straight away.
+        data: { name, parentId, baseUnitId, itemUnits: { create: { unitId: baseUnitId, factorialValue: 1 } } },
+        select: { id: true },
+      });
+      return { id: made.id, made: true };
+    };
+
+    return importRows(input.rows, async (row) => {
+      const className = text(row.class);
+      const itemName = text(row.item);
+      const categoryName = text(row.category);
+      const unitName = text(row.baseUnit);
+      if (!className) throw new BusinessError("ITEM_CLASS_REQUIRED", "Class is required");
+      if (!itemName) throw new BusinessError("ITEM_NAME_REQUIRED", "Item is required");
+      if (!unitName) throw new BusinessError("ITEM_UNIT_REQUIRED", "Base unit is required");
+      for (const name of [className, itemName, categoryName]) {
+        if (name && name.length > 191) throw new BusinessError("ITEM_NAME_TOO_LONG", `"${name.slice(0, 40)}…" is too long`);
+      }
+      const baseUnitId = units.get(unitName.toLowerCase());
+      if (!baseUnitId) {
+        throw new BusinessError("ITEM_UNIT_UNKNOWN", `Base unit "${unitName}" does not exist — add it on the Units page first`);
+      }
+      const path = [className, itemName, categoryName].filter(Boolean).join(" › ");
+
+      // Checked before anything is created, so a refused row leaves no
+      // half-made Class or Item behind it.
+      const klass = await this.db.item.findFirst({ where: { parentId: null, name: className }, select: { id: true } });
+      const item = klass
+        ? await this.db.item.findFirst({ where: { parentId: klass.id, name: itemName }, select: { id: true } })
+        : null;
+      const category = item && categoryName
+        ? await this.db.item.findFirst({ where: { parentId: item.id, name: categoryName }, select: { id: true } })
+        : null;
+      if (categoryName ? category : item) throw new ConflictError("ITEM_EXISTS", `${path} is already on record`);
+
+      const classId = (await place(className, null, baseUnitId)).id;
+      const itemId = (await place(itemName, classId, baseUnitId)).id;
+      const leafId = categoryName ? (await place(categoryName, itemId, baseUnitId)).id : itemId;
+      const description = text(row.description);
+      if (description) await this.db.item.update({ where: { id: leafId }, data: { descriptions: description } });
+      return leafId;
+    });
+  }
+}

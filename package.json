@@ -22,6 +22,7 @@
         "discounts:check": "tsx scripts/discount-check.ts",
         "requisitions:setup": "tsx scripts/requisitions-setup.ts",
         "modules:setup": "tsx scripts/modules-setup.ts",
+        "items:base-units": "tsx scripts/item-base-units.ts",
         "rota:dates": "tsx --env-file=.env scripts/pump-rota-dates.ts",
         "stock:link-movements": "tsx --env-file=.env scripts/link-stock-movements.ts",
         "tolerance:recompute": "tsx --env-file=.env scripts/tolerance-recompute.ts",
