@@ -1,6 +1,7 @@
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { importRows, text, type SheetImportInput, type SheetImportResult } from "../../shared/import/sheet-import.js";
 import { BusinessError, ConflictError } from "../../utils/errors.js";
+import { assertItemCodeFree } from "./items.repository.js";
 
 /**
  * Items from the filled-in template, one row per thing that is traded.
@@ -21,6 +22,21 @@ import { BusinessError, ConflictError } from "../../utils/errors.js";
  * units, and is never created from the sheet — a misspelt unit would
  * otherwise become a second "Litre".
  */
+/**
+ * A sheet's expiry cell as a calendar day. Excel hands a date cell over as an
+ * ISO timestamp and a typed one as text; anything else is refused, not guessed.
+ */
+function dayFrom(value: unknown): Date | null {
+  const raw = text(value);
+  if (!raw) return null;
+  const day = raw.slice(0, 10);
+  const date = new Date(`${day}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
+    throw new BusinessError("ITEM_EXPIRY_INVALID", `Expiration date "${raw.slice(0, 20)}" is not a date like 2027-06-30`);
+  }
+  return date;
+}
+
 export class ItemsImporter {
   constructor(private db: PrismaClient) {}
 
@@ -67,6 +83,10 @@ export class ItemsImporter {
         throw new BusinessError("ITEM_UNIT_UNKNOWN", `Base unit "${unitName}" does not exist — add it on the Units page first`);
       }
       const path = [className, itemName, categoryName].filter(Boolean).join(" › ");
+      // The item's own code and expiry, both optional, on the record the row is about.
+      const itemCode = text(row.itemCode) || null;
+      if (itemCode && itemCode.length > 64) throw new BusinessError("ITEM_CODE_TOO_LONG", "An item code is at most 64 characters");
+      const expirationDate = dayFrom(row.expirationDate);
       // The code on the base-unit pack, when the sheet gives one.
       const barcode = text(row.barcode) || null;
       if (barcode && (barcode.length > 64 || !/^[\x21-\x7E]+$/.test(barcode))) {
@@ -83,6 +103,7 @@ export class ItemsImporter {
         ? await this.db.item.findFirst({ where: { parentId: item.id, name: categoryName }, select: { id: true } })
         : null;
       if (categoryName ? category : item) throw new ConflictError("ITEM_EXISTS", `${path} is already on record`);
+      await assertItemCodeFree(this.db, itemCode);
       if (barcode) {
         const taken = await this.db.itemUnit.findUnique({
           where: { barcode }, select: { item: { select: { name: true } } },
@@ -94,7 +115,12 @@ export class ItemsImporter {
       const itemId = (await place(itemName, classId, baseUnitId, !categoryName, categoryName ? null : barcode)).id;
       const leafId = categoryName ? (await place(categoryName, itemId, baseUnitId, true, barcode)).id : itemId;
       const description = text(row.description);
-      if (description) await this.db.item.update({ where: { id: leafId }, data: { descriptions: description } });
+      if (description || itemCode || expirationDate) {
+        await this.db.item.update({
+          where: { id: leafId },
+          data: { descriptions: description || undefined, itemCode, expirationDate },
+        });
+      }
       return leafId;
     });
   }

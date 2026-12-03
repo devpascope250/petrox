@@ -1,9 +1,24 @@
 import { z } from "zod";
 import { nonEmptyNameSchema, paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 
+/** The company's own code; blank means none. */
+export const itemCodeSchema = z.preprocess(
+  (v) => (typeof v === "string" ? v.trim() || null : v),
+  z.string().max(64, "An item code is at most 64 characters").nullable(),
+);
+
+/** A calendar day, `2027-06-30`; blank means none. */
+export const expirationDateSchema = z.preprocess(
+  (v) => (v === "" ? null : v),
+  z.iso.date("Use a date like 2027-06-30").transform((day) => new Date(`${day}T00:00:00.000Z`)).nullable(),
+);
+
 export const createItemSchema = z.object({
     name: nonEmptyNameSchema,
     descriptions: z.string().optional().nullable(),
+    // Both optional: left out keeps what is there, null clears it.
+    itemCode: itemCodeSchema.optional(),
+    expirationDate: expirationDateSchema.optional(),
     parentId: z.uuid().optional().nullable(),
     baseUnitId: z.uuid().optional().nullable(),
     units: z.array(

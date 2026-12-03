@@ -138,6 +138,17 @@ model User {
   cardTypes                  CardType[]
   provisioningKeys           SiteProvisioningKey[]    @relation("ProvisioningKeyCreator")
   siteItemsAdded             SiteItem[]               @relation("SiteItemCreator")
+  moduleApprovals            ModuleApprover[]         @relation("ModuleApproverUser")
+  moduleApproversAdded       ModuleApprover[]         @relation("ModuleApproverCreator")
+  lubBayReceiptsCreated      LubBayReceipt[]          @relation("LubBayReceiptCreator")
+  lubBayReceiptsApproved     LubBayReceipt[]          @relation("LubBayReceiptApprover")
+  lubBayTransfersCreated     LubBayTransfer[]         @relation("LubBayTransferCreator")
+  lubBayTransfersApproved    LubBayTransfer[]         @relation("LubBayTransferApprover")
+  lubBayTransfersReceived    LubBayTransfer[]         @relation("LubBayTransferReceiver")
+  lubBayTransfersCancelled   LubBayTransfer[]         @relation("LubBayTransferCanceller")
+  lubBayStockMoves           LubBayStockMove[]        @relation("LubBayStockMoveUser")
+  lubBayReceiptsDelivered    LubBayReceipt[]          @relation("LubBayReceiptDeliverer")
+  lubBayOrderPrices          LubBayOrderPrice[]       @relation("LubBayOrderPriceCreator")
   revokedDevices             SiteDevice[]             @relation("DeviceRevoker")
   itemPrices                 ItemPrice[]
   generalTransactions        GeneralTransaction[]
@@ -260,14 +271,18 @@ model PasswordResetToken {
 // phase 2 of impementing items
 
 model Item {
-  id           String     @id @default(uuid())
-  name         String
-  descriptions String?
-  parentId     String?
-  baseUnitId   String?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  status       StatusType @default(active)
+  id             String     @id @default(uuid())
+  name           String
+  descriptions   String?
+  /// The company's own code for the item, when it has one. Unique when set.
+  itemCode       String?    @unique @db.VarChar(64)
+  /// When the item stops being good to sell (a calendar day), when it has one.
+  expirationDate DateTime?  @db.Date
+  parentId       String?
+  baseUnitId     String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  status         StatusType @default(active)
 
   baseUnit  Unit?      @relation(fields: [baseUnitId], references: [id], onDelete: SetNull)
   itemUnits ItemUnit[]
@@ -288,6 +303,11 @@ model Item {
   quotationLines      QuotationLine[]
   b2bOrderLines       B2BOrderLine[]
   siteItems           SiteItem[]
+  lubBayReceiptLines  LubBayReceiptLine[]  @relation("LubBayReceiptLineItem")
+  lubBayBatches       LubBayBatch[]        @relation("LubBayBatchItem")
+  lubBaySiteStocks    LubBaySiteStock[]    @relation("LubBaySiteStockItem")
+  lubBayTransferLines LubBayTransferLine[] @relation("LubBayTransferLineItem")
+  lubBayStockMoves    LubBayStockMove[]    @relation("LubBayStockMoveItem")
 
   @@index([id])
   @@index([parentId])
@@ -320,9 +340,12 @@ model ItemUnit {
   updatedAt      DateTime   @updatedAt
   status         StatusType @default(active)
 
-  item       Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  unit       Unit        @relation(fields: [unitId], references: [id], onDelete: Cascade)
-  itemPrices ItemPrice[]
+  item                Item                 @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  unit                Unit                 @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  itemPrices          ItemPrice[]
+  lubBayReceiptLines  LubBayReceiptLine[]  @relation("LubBayReceiptLineUnit")
+  lubBayTransferLines LubBayTransferLine[] @relation("LubBayTransferLineUnit")
+  lubBayOrderPrices   LubBayOrderPrice[]   @relation("LubBayOrderPriceUnit")
 
   @@unique([unitId, itemId])
   @@index([id])
@@ -342,7 +365,7 @@ model ItemPrice {
 }
 
 model Supplier {
-  id             String         @id @default(uuid())
+  id             String          @id @default(uuid())
   name           String
   address        String?
   phone          String?
@@ -351,16 +374,17 @@ model Supplier {
   email          String?
   documentUrl    String?
   supplierTypeId String
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  status         StatusType     @default(active)
-  supplierType   SupplierType   @relation(fields: [supplierTypeId], references: [id])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  status         StatusType      @default(active)
+  supplierType   SupplierType    @relation(fields: [supplierTypeId], references: [id])
   orders         Order[]
   /// Receipts that name this supplier as where the fuel came from — local
   /// receipts only; an import's supplier is read through its order.
   centralStocks  CentralStock[]
   /// LEND and REPAY orders with this supplier.
   b2bOrders      B2BOrder[]
+  lubBayReceipts LubBayReceipt[]
 
   @@index([id])
   @@index([supplierTypeId])
@@ -1360,6 +1384,9 @@ model TblSite {
   requisitions       Requisition[]
   /// What the site sells, as Classes or Items — see SiteItem.
   siteItems          SiteItem[]
+  lubBaySiteStocks   LubBaySiteStock[]
+  lubBayTransfers    LubBayTransfer[]
+  lubBayStockMoves   LubBayStockMove[]
 
   @@index([id])
 }
@@ -3259,4 +3286,290 @@ model QuotationPayment {
   @@index([quotationId, kind, status])
   @@index([modeId])
   @@index([status])
+}
+
+// ─── LubBay stock ────────────────────────────────────────────────────────────
+// One central stock that feeds the LubBay sites. Stock is held in batches —
+// one per receipt line — so an expiry date travels with the goods: a transfer
+// draws the soonest-expiring batch first and the site keeps the same batch.
+// Every quantity is in the item's base unit; a carton is an ItemUnit of the
+// bottle, converted when it is typed. Nothing moves until an approver approves.
+
+/// What a ModuleApprover may approve. Append only: MySQL stores an enum by index.
+enum ApprovalType {
+  LUBBAY_RECEIPT
+  LUBBAY_TRANSFER
+}
+
+/// Who may approve what, per user. Holding the module's permissions lets a
+/// person raise a document; only a row here lets them approve it.
+model ModuleApprover {
+  id        String       @id @default(uuid())
+  userId    String
+  user      User         @relation("ModuleApproverUser", fields: [userId], references: [id])
+  type      ApprovalType
+  status    StatusType   @default(active)
+  createdBy String?
+  creator   User?        @relation("ModuleApproverCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([userId, type])
+  @@index([type, status])
+}
+
+enum LubBayReceiptType {
+  /// Stock already on the shelf when the module starts.
+  opening
+  /// Bought from a supplier.
+  supplier
+}
+
+/// A supplier order (P.O): draft → approved, which is "Awaiting P.Os" →
+/// delivered, when the goods reach central stock. Opening stock goes from
+/// draft straight to delivered when approved.
+enum LubBayReceiptStatus {
+  draft
+  approved
+  cancelled
+  /// Everything on it is in central stock.
+  delivered
+}
+
+/// Goods coming into the central stock. Approving creates one batch per line.
+model LubBayReceipt {
+  id           String              @id @default(uuid())
+  /// `LBR-2026-0001`, gap-free within the year.
+  receiptNo    String              @unique
+  type         LubBayReceiptType
+  supplierId   String?
+  supplier     Supplier?           @relation(fields: [supplierId], references: [id])
+  /// The supplier's invoice or delivery note number.
+  reference    String?
+  /// The day the goods arrived (a calendar day): typed with opening stock,
+  /// and when a P.O is delivered.
+  receivedDate DateTime?           @db.Date
+  note         String?             @db.Text
+  status       LubBayReceiptStatus @default(draft)
+  createdBy    String
+  creator      User                @relation("LubBayReceiptCreator", fields: [createdBy], references: [id])
+  approvedBy   String?
+  approver     User?               @relation("LubBayReceiptApprover", fields: [approvedBy], references: [id])
+  approvedAt   DateTime?
+  /// Who said a P.O arrived, and when it was entered.
+  deliveredBy  String?
+  deliverer    User?               @relation("LubBayReceiptDeliverer", fields: [deliveredBy], references: [id])
+  deliveredAt  DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  lines        LubBayReceiptLine[]
+  moves        LubBayStockMove[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model LubBayReceiptLine {
+  id             String        @id @default(uuid())
+  receiptId      String
+  receipt        LubBayReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  itemId         String
+  item           Item          @relation("LubBayReceiptLineItem", fields: [itemId], references: [id])
+  /// The unit it was counted in (a carton, a bottle) and its factor then.
+  itemUnitId     String
+  itemUnit       ItemUnit      @relation("LubBayReceiptLineUnit", fields: [itemUnitId], references: [id])
+  quantity       Decimal       @db.Decimal(18, 2)
+  factor         Int
+  /// `quantity × factor`: what the batch holds, in the base unit.
+  baseQuantity   Decimal       @db.Decimal(18, 2)
+  /// U.P: the Order Pricing price per unit ordered, copied when the line
+  /// was written, so a later price change never rewrites an order. T.P is
+  /// quantity × U.P. Empty only for opening stock with no Order Pricing.
+  unitPrice      Decimal?      @db.Decimal(18, 2)
+  /// `unitPrice / factor`: the cost per base unit the batch is valued at.
+  unitCost       Decimal?      @db.Decimal(18, 4)
+  expirationDate DateTime?     @db.Date
+  /// The manufacturer's lot number, when printed on the pack.
+  lotNumber      String?
+  batch          LubBayBatch?
+
+  @@index([receiptId])
+  @@index([itemId])
+}
+
+/// One delivery of one item at central, made when its receipt is approved.
+model LubBayBatch {
+  id             String               @id @default(uuid())
+  itemId         String
+  item           Item                 @relation("LubBayBatchItem", fields: [itemId], references: [id])
+  receiptLineId  String               @unique
+  receiptLine    LubBayReceiptLine    @relation(fields: [receiptLineId], references: [id])
+  expirationDate DateTime?            @db.Date
+  unitCost       Decimal?             @db.Decimal(18, 4)
+  received       Decimal              @db.Decimal(18, 2)
+  /// What is still at central.
+  onHand         Decimal              @db.Decimal(18, 2)
+  createdAt      DateTime             @default(now())
+  siteStocks     LubBaySiteStock[]
+  picks          LubBayTransferPick[]
+  moves          LubBayStockMove[]
+
+  @@index([itemId, expirationDate])
+}
+
+/// What a site holds of one batch.
+model LubBaySiteStock {
+  id        String      @id @default(uuid())
+  siteId    String
+  site      TblSite     @relation(fields: [siteId], references: [id])
+  batchId   String
+  batch     LubBayBatch @relation(fields: [batchId], references: [id])
+  itemId    String
+  item      Item        @relation("LubBaySiteStockItem", fields: [itemId], references: [id])
+  quantity  Decimal     @default(0.0) @db.Decimal(18, 2)
+  updatedAt DateTime    @updatedAt
+
+  @@unique([siteId, batchId])
+  @@index([siteId, itemId])
+}
+
+enum LubBayTransferStatus {
+  /// Raised, waiting for an approver. Nothing has moved.
+  pending
+  /// Approved: it has left central and waits at the site to be received.
+  approved
+  /// The site confirmed what arrived.
+  received
+  cancelled
+}
+
+/// Central sending stock to a site. Approving takes it off central (soonest
+/// expiry first); someone assigned to the site receives what really arrived.
+model LubBayTransfer {
+  id           String               @id @default(uuid())
+  /// `LBT-2026-0001`, gap-free within the year.
+  transferNo   String               @unique
+  siteId       String
+  site         TblSite              @relation(fields: [siteId], references: [id])
+  note         String?              @db.Text
+  status       LubBayTransferStatus @default(pending)
+  createdBy    String
+  creator      User                 @relation("LubBayTransferCreator", fields: [createdBy], references: [id])
+  approvedBy   String?
+  approver     User?                @relation("LubBayTransferApprover", fields: [approvedBy], references: [id])
+  approvedAt   DateTime?
+  receivedBy   String?
+  receiver     User?                @relation("LubBayTransferReceiver", fields: [receivedBy], references: [id])
+  receivedAt   DateTime?
+  cancelledBy  String?
+  canceller    User?                @relation("LubBayTransferCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt  DateTime?
+  cancelReason String?              @db.Text
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  lines        LubBayTransferLine[]
+  moves        LubBayStockMove[]
+
+  @@index([siteId, status])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model LubBayTransferLine {
+  id               String               @id @default(uuid())
+  transferId       String
+  transfer         LubBayTransfer       @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  itemId           String
+  item             Item                 @relation("LubBayTransferLineItem", fields: [itemId], references: [id])
+  itemUnitId       String
+  itemUnit         ItemUnit             @relation("LubBayTransferLineUnit", fields: [itemUnitId], references: [id])
+  quantity         Decimal              @db.Decimal(18, 2)
+  factor           Int
+  /// What was sent, in the base unit.
+  baseQuantity     Decimal              @db.Decimal(18, 2)
+  /// What arrived, in the base unit. Empty until received.
+  receivedQuantity Decimal?             @db.Decimal(18, 2)
+  picks            LubBayTransferPick[]
+
+  @@index([transferId])
+  @@index([itemId])
+}
+
+/// The batches a transfer line drew, fixed at approval.
+model LubBayTransferPick {
+  id       String             @id @default(uuid())
+  lineId   String
+  line     LubBayTransferLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  batchId  String
+  batch    LubBayBatch        @relation(fields: [batchId], references: [id])
+  quantity Decimal            @db.Decimal(18, 2)
+  /// What of this pick arrived. Empty until received.
+  received Decimal?           @db.Decimal(18, 2)
+
+  @@index([lineId])
+  @@index([batchId])
+}
+
+enum LubBayStockLevel {
+  central
+  site
+}
+
+enum LubBayMoveKind {
+  /// A receipt approved: in at central.
+  receipt
+  /// A transfer approved: out of central.
+  transferOut
+  /// A transfer received: in at the site.
+  transferIn
+  /// Sent but did not arrive: recorded, moves no balance.
+  transferShort
+  /// An approved transfer cancelled before receipt: back in at central.
+  transferReturn
+  /// Sold at a LubBay site (out, negative). Written by bay sales, not yet built.
+  sale
+}
+
+/// The ledger: every change to a batch at central or at a site. Balances on
+/// LubBayBatch and LubBaySiteStock are kept in step in the same transaction;
+/// this is what explains them. Never updated, never deleted.
+model LubBayStockMove {
+  id         String           @id @default(uuid())
+  level      LubBayStockLevel
+  siteId     String?
+  site       TblSite?         @relation(fields: [siteId], references: [id])
+  itemId     String
+  item       Item             @relation("LubBayStockMoveItem", fields: [itemId], references: [id])
+  batchId    String
+  batch      LubBayBatch      @relation(fields: [batchId], references: [id])
+  kind       LubBayMoveKind
+  /// Signed, in the base unit: in is positive, out is negative.
+  quantity   Decimal          @db.Decimal(18, 2)
+  receiptId  String?
+  receipt    LubBayReceipt?   @relation(fields: [receiptId], references: [id])
+  transferId String?
+  transfer   LubBayTransfer?  @relation(fields: [transferId], references: [id])
+  createdBy  String
+  user       User             @relation("LubBayStockMoveUser", fields: [createdBy], references: [id])
+  createdAt  DateTime         @default(now())
+
+  @@index([level, itemId, createdAt])
+  @@index([siteId, itemId, createdAt])
+  @@index([batchId])
+}
+
+/// Order Pricing: what central pays per item unit when it orders. Setting a
+/// price switches the one in force off, so history stays. A P.O line copies
+/// the price in force.
+model LubBayOrderPrice {
+  id         String     @id @default(uuid())
+  itemUnitId String
+  itemUnit   ItemUnit   @relation("LubBayOrderPriceUnit", fields: [itemUnitId], references: [id])
+  price      Decimal    @db.Decimal(18, 2)
+  status     StatusType @default(active)
+  createdBy  String
+  creator    User       @relation("LubBayOrderPriceCreator", fields: [createdBy], references: [id])
+  createdAt  DateTime   @default(now())
+
+  @@index([itemUnitId, status])
 }

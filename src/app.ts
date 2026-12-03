@@ -20,6 +20,7 @@ import DeportsRoutes from "./modules/deports/deport.routes.js";
 import DepartmentRoutes from "./modules/company-structure/department.routes.js";
 import OfficeRoutes from "./modules/company-structure/office.routes.js";
 import RequisitionRoutes from "./modules/requisitions/requisition.routes.js";
+import { lubBayRoutes, moduleApproverRoutes } from "./modules/lubbay/lubbay.routes.js";
 import { b2bClientRoutes, b2bOrderRoutes, paymentModeRoutes, quotationRoutes } from "./modules/b2b/b2b.routes.js";
 import TransporterRoutes from "./modules/transporters/transporter.routes.js";
 import VehiclesRoutes from "./modules/vehicles/vehicles.routes.js";
@@ -131,6 +132,8 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(DepartmentRoutes, { prefix: "/api/v1/company-departments" });
   await app.register(OfficeRoutes, { prefix: "/api/v1/company-offices" });
   await app.register(RequisitionRoutes, { prefix: "/api/v1/requisitions" });
+  await app.register(lubBayRoutes, { prefix: "/api/v1/lubbay" });
+  await app.register(moduleApproverRoutes, { prefix: "/api/v1/module-approvers" });
   await app.register(b2bClientRoutes, { prefix: "/api/v1/b2b-clients" });
   await app.register(quotationRoutes, { prefix: "/api/v1/quotations" });
   await app.register(b2bOrderRoutes, { prefix: "/api/v1/b2b-orders" });

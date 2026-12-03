@@ -191,4 +191,22 @@ describe("an item's base unit entry", () => {
     expect(db.rows.some((row) => row.name === "Wipers")).toBe(false);
     expect(JSON.stringify(result)).toContain("Barcode 6001234567890 is already on Engine oil");
   });
+
+  it("saves an optional item code and expiry on the row's record, and refuses a date it cannot read", async () => {
+    const db = fakeDb(tree());
+    const result = await new ItemsImporter(db as never).run({
+      rows: [
+        { row: 2, class: "Bay", item: "Oil filter", baseUnit: "PC", itemCode: " OF-001 ", expirationDate: "2027-06-30T00:00:00.000Z" },
+        { row: 3, class: "Bay", item: "Air filter", baseUnit: "PC" },
+        { row: 4, class: "Bay", item: "Coolant", baseUnit: "L", expirationDate: "31/02/2027" },
+      ],
+    });
+    const row = (name: string) =>
+      db.rows.find((r) => r.name === name) as unknown as { itemCode?: string; expirationDate?: Date } | undefined;
+    expect(row("Oil filter")?.itemCode).toBe("OF-001");
+    expect(row("Oil filter")?.expirationDate?.toISOString().slice(0, 10)).toBe("2027-06-30");
+    expect(row("Air filter")?.itemCode).toBeUndefined();
+    expect(row("Coolant")).toBeUndefined();
+    expect(JSON.stringify(result)).toContain("is not a date like 2027-06-30");
+  });
 });

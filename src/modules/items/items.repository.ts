@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
-import { NotFoundError } from "../../utils/errors.js";
+import { ConflictError, NotFoundError } from "../../utils/errors.js";
 import { assertPlacement } from "./items-catalogue.js";
 import { CreateItemSchema, CreateUnitSchema } from "./items.schema.js";
 
@@ -22,6 +22,15 @@ export async function ensureBaseUnit(db: Prisma.TransactionClient | PrismaClient
   if (!found) await db.itemUnit.create({ data: { itemId, unitId: baseUnitId, factorialValue: 1 } });
 }
 
+/** One code names one item: saying which item already has it beats a bare conflict. */
+export async function assertItemCodeFree(db: Pick<PrismaClient, "item">, itemCode: string | null | undefined, exceptId?: string) {
+  if (!itemCode) return;
+  const taken = await db.item.findUnique({ where: { itemCode }, select: { id: true, name: true } });
+  if (taken && taken.id !== exceptId) {
+    throw new ConflictError("ITEM_CODE_TAKEN", `Item code ${itemCode} is already on ${taken.name}`, { fields: ["itemCode"] });
+  }
+}
+
 export class ItemsRepository {
   constructor(private db: PrismaClient) {}
 
@@ -32,10 +41,13 @@ export class ItemsRepository {
 
   async create(data: CreateItemSchema) {
     await assertPlacement(this.db, { name: data.name, parentId: data.parentId });
+    await assertItemCodeFree(this.db, data.itemCode);
     return this.db.item.create({
       data: {
         name: data.name,
         descriptions: data.descriptions,
+        itemCode: data.itemCode,
+        expirationDate: data.expirationDate,
         baseUnitId: data.baseUnitId,
         parentId: data.parentId,
         itemUnits: {
@@ -53,8 +65,12 @@ export class ItemsRepository {
   async update(id: string, data: CreateItemSchema) {
     if(! await this.find(id)) throw new NotFoundError();
     await assertPlacement(this.db, { id, name: data.name, parentId: data.parentId });
+    await assertItemCodeFree(this.db, data.itemCode, id);
     return await this.db.$transaction(async(tx) => {
-      await tx.item.update({ where: {id},data: {baseUnitId: data.baseUnitId, parentId: data.parentId, name: data.name, descriptions: data.descriptions}});
+      await tx.item.update({ where: {id},data: {
+        baseUnitId: data.baseUnitId, parentId: data.parentId, name: data.name, descriptions: data.descriptions,
+        itemCode: data.itemCode, expirationDate: data.expirationDate,
+      }});
       // No `units` in the request means "leave the units alone" — they are
       // managed on their own page too, and an item edit must not wipe them.
       if (data.parentId) await ensureBaseUnit(tx, id, data.baseUnitId);

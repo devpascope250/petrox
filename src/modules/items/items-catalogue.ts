@@ -25,6 +25,8 @@ const catalogueSelect = {
   id: true,
   name: true,
   descriptions: true,
+  itemCode: true,
+  expirationDate: true,
   status: true,
   parentId: true,
   baseUnit: { select: { id: true, code: true, name: true } },
@@ -56,6 +58,7 @@ function placed(record: CatalogueRecord) {
   const ref = (node: { id: string; name: string }) => ({ id: node.id, name: node.name });
   return {
     ...rest,
+    expirationDate: dayOf(rest.expirationDate),
     units: itemUnits.map(({ itemPrices, ...unit }) => ({
       ...unit,
       price: itemPrices[0] ? { id: itemPrices[0].id, amount: Number(itemPrices[0].price) } : null,
@@ -67,6 +70,9 @@ function placed(record: CatalogueRecord) {
   };
 }
 
+/** A stored calendar day as `2027-06-30`, or null. */
+export const dayOf = (date: Date | null) => (date ? date.toISOString().slice(0, 10) : null);
+
 export class ItemsCatalogue {
   constructor(private db: PrismaClient) {}
 
@@ -75,6 +81,20 @@ export class ItemsCatalogue {
    * Few, so returned whole; the Categories under them are what grows, and
    * those are paged.
    */
+  /**
+   * Every name on record as its place, `[Class]`, `[Class, Item]` or
+   * `[Class, Item, Category]` — for the import template's drop-downs, which
+   * offer what exists and still take a new name. Active ones only.
+   */
+  async names() {
+    const rows = await this.db.item.findMany({
+      where: { status: "active" },
+      orderBy: { name: "asc" },
+      select: { name: true, itemClass: { select: { name: true, itemClass: { select: { name: true } } } } },
+    });
+    return rows.map((row) => pathOf(row));
+  }
+
   async groups() {
     const rows = await this.db.item.findMany({
       where: { OR: [{ parentId: null }, { itemClass: { is: { parentId: null } } }] },
@@ -85,6 +105,8 @@ export class ItemsCatalogue {
         id: true,
         name: true,
         descriptions: true,
+        itemCode: true,
+        expirationDate: true,
         status: true,
         parentId: true,
         baseUnitId: true,
@@ -93,6 +115,7 @@ export class ItemsCatalogue {
     });
     return rows.map(({ _count, ...row }) => ({
       ...row,
+      expirationDate: dayOf(row.expirationDate),
       level: row.parentId ? ("item" as const) : ("class" as const),
       childCount: _count.items,
     }));
@@ -108,6 +131,7 @@ export class ItemsCatalogue {
         OR: [
           { name: { contains } },
           { descriptions: { contains } },
+          { itemCode: { contains } },
           { itemClass: { is: { name: { contains } } } },
           { itemClass: { is: { itemClass: { is: { name: { contains } } } } } },
         ],

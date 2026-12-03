@@ -1,0 +1,105 @@
+import { z } from "zod";
+import { pagedDatesQuerySchema, paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
+
+/** A calendar day, `2027-06-30`, stored at UTC midnight. */
+const daySchema = z.iso.date("Use a date like 2027-06-30").transform((day) => new Date(`${day}T00:00:00.000Z`));
+const optionalDay = z.preprocess((v) => (v === "" ? null : v), daySchema.nullable().optional());
+const text = (max: number) => z.preprocess(
+  (v) => (typeof v === "string" ? v.trim() || null : v),
+  z.string().max(max).nullable().optional(),
+);
+const quantitySchema = z.coerce.number("Enter a quantity").positive("Must be more than zero").max(1e12);
+
+export const approvalTypes = ["LUBBAY_RECEIPT", "LUBBAY_TRANSFER"] as const;
+
+export const approverBodySchema = z.object({
+  userId: uuidSchema,
+  type: z.enum(approvalTypes),
+});
+
+/** The U.P is never typed: it is copied from Order Pricing. */
+export const receiptLineSchema = z.object({
+  itemId: uuidSchema,
+  itemUnitId: uuidSchema,
+  quantity: quantitySchema,
+  /** Opening stock only: a P.O's expiry and lot are given when it is delivered. */
+  expirationDate: optionalDay,
+  lotNumber: text(64),
+});
+
+export const receiptBodySchema = z.object({
+  type: z.enum(["opening", "supplier"]),
+  supplierId: uuidSchema.nullable().optional(),
+  reference: text(100),
+  /** Opening stock only: a P.O is dated when it is delivered. */
+  receivedDate: z.preprocess((v) => (v === "" ? null : v), daySchema.nullable().optional()),
+  note: text(2000),
+  lines: z.array(receiptLineSchema).min(1, "Add at least one item").max(200),
+}).refine((body) => body.type !== "supplier" || body.supplierId, {
+  message: "Choose the supplier", path: ["supplierId"],
+}).refine((body) => body.type !== "opening" || body.receivedDate, {
+  message: "Give the day it was counted", path: ["receivedDate"],
+});
+
+/** A P.O arriving at central: the day, the delivery note, and per line what is printed on the pack. */
+export const deliverBodySchema = z.object({
+  receivedDate: daySchema,
+  reference: text(100),
+  lines: z.array(z.object({ lineId: uuidSchema, expirationDate: optionalDay, lotNumber: text(64) })).max(200).default([]),
+});
+
+export const orderPriceBodySchema = z.object({
+  itemUnitId: uuidSchema,
+  price: z.coerce.number("Enter a price").positive("Must be more than zero").max(1e12),
+});
+
+export const orderPriceListQuerySchema = paginationQuerySchema.extend({
+  classId: uuidSchema.optional(),
+  itemId: uuidSchema.optional(),
+  priced: z.enum(["yes", "no"]).optional(),
+  search: z.string().trim().max(100).optional().transform((v) => v || undefined),
+});
+
+export const transferBodySchema = z.object({
+  siteId: uuidSchema,
+  note: text(2000),
+  lines: z.array(z.object({ itemId: uuidSchema, itemUnitId: uuidSchema, quantity: quantitySchema }))
+    .min(1, "Add at least one item").max(200),
+});
+
+export const receiveBodySchema = z.object({
+  /** What arrived per line, in the unit the line was sent in. */
+  lines: z.array(z.object({ lineId: uuidSchema, receivedQuantity: z.coerce.number().min(0).max(1e12) })).min(1),
+});
+
+export const cancelBodySchema = z.object({ reason: z.string().trim().min(3, "Say why").max(2000) });
+
+export const listQuerySchema = pagedDatesQuerySchema.extend({
+  status: z.string().trim().optional(),
+  siteId: uuidSchema.optional(),
+  search: z.string().trim().max(100).optional().transform((v) => v || undefined),
+});
+
+export const stockQuerySchema = z.object({
+  /** Absent: central. */
+  siteId: uuidSchema.optional(),
+  search: z.string().trim().max(100).optional().transform((v) => v || undefined),
+});
+
+/** Stock status for a period: central, or one site; filtered like the Items page. */
+export const stockStatusQuerySchema = pagedDatesQuerySchema.extend({
+  siteId: uuidSchema.optional(),
+  classId: uuidSchema.optional(),
+  itemId: uuidSchema.optional(),
+  search: z.string().trim().max(100).optional().transform((v) => v || undefined),
+});
+
+export type StockStatusQuery = z.infer<typeof stockStatusQuerySchema>;
+export type ReceiptBody = z.infer<typeof receiptBodySchema>;
+export type DeliverBody = z.infer<typeof deliverBodySchema>;
+export type OrderPriceListQuery = z.infer<typeof orderPriceListQuerySchema>;
+export type TransferBody = z.infer<typeof transferBodySchema>;
+export type ReceiveBody = z.infer<typeof receiveBodySchema>;
+export type ListQuery = z.infer<typeof listQuerySchema>;
+export type StockQuery = z.infer<typeof stockQuerySchema>;
+export type ApprovalTypeName = (typeof approvalTypes)[number];

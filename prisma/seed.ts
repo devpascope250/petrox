@@ -189,6 +189,19 @@ export const MODULE_TREE: ModuleNode[] = [
       { code: "AUTHORIZERS", name: "Authorizers", icon: "Stamp", prefix: "authorizers" },
     ] },
   ] },
+  // LubBay Main Stock: a module of its own (not under PSS) — one central stock
+  // feeding the LubBay sites by transfer.
+  // Raising a receipt or a transfer is a permission; approving one is a
+  // ModuleApprover row, set on the Approvers page. `receive` is the site's
+  // own act, held apart from raising a transfer at central.
+  // Named as the old system named them (mis.ikwim.com), so nobody has to relearn them.
+  { code: "LUBBAY", name: "LubBay Main Stock", icon: "Boxes", children: [
+    { code: "LUBBAY_STOCK", name: "Stock status", icon: "Boxes", prefix: "lubbay.stock" },
+    { code: "LUBBAY_ORDER_PRICING", name: "Order Pricing", icon: "Tags", prefix: "lubbay.order.pricing" },
+    { code: "LUBBAY_RECEIPTS", name: "Orders", icon: "PackagePlus", prefix: "lubbay.receipts", extraActions: ["receive"] },
+    { code: "LUBBAY_TRANSFERS", name: "Transfer Items", icon: "Truck", prefix: "lubbay.transfers", extraActions: ["receive"] },
+    { code: "MODULE_APPROVERS", name: "Approvers", icon: "BadgeCheck", prefix: "module.approvers" },
+  ] },
 ];
 
 export interface FlatModule {
