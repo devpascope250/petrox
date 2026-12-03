@@ -28,7 +28,11 @@ export class SiteRepository {
             name: true,
             status: true,
           }
-        }
+        },
+        // What it sells, by Class or Item — shown on the sites list.
+        siteItems: {
+          select: { item: { select: { id: true, name: true, parentId: true, itemClass: { select: { name: true } } } } },
+        },
       },
     });
   }

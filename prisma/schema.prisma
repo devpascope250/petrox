@@ -137,6 +137,7 @@ model User {
   fuelSales                  FuelSale[]
   cardTypes                  CardType[]
   provisioningKeys           SiteProvisioningKey[]    @relation("ProvisioningKeyCreator")
+  siteItemsAdded             SiteItem[]               @relation("SiteItemCreator")
   revokedDevices             SiteDevice[]             @relation("DeviceRevoker")
   itemPrices                 ItemPrice[]
   generalTransactions        GeneralTransaction[]
@@ -286,6 +287,7 @@ model Item {
   requisitionLines    RequisitionLine[]
   quotationLines      QuotationLine[]
   b2bOrderLines       B2BOrderLine[]
+  siteItems           SiteItem[]
 
   @@index([id])
   @@index([parentId])
@@ -1356,8 +1358,29 @@ model TblSite {
   pumpIndexes        PumpIndex[]
   pumpAttendantPlans PumpAttendantPlan[]
   requisitions       Requisition[]
+  /// What the site sells, as Classes or Items — see SiteItem.
+  siteItems          SiteItem[]
 
   @@index([id])
+}
+
+/// What a site sells. It names a Class (Fuel, Bay) or an Item (Bay › Tyres),
+/// never a Category: everything under the named record is covered, so a new
+/// Category under it is sold at the site without being added here.
+/// A record is named once per site, and not under a record already named.
+model SiteItem {
+  siteId    String
+  itemId    String
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  site TblSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  item Item    @relation(fields: [itemId], references: [id])
+  user User?   @relation("SiteItemCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@id([siteId, itemId])
+  @@index([itemId])
+  @@index([createdBy])
 }
 
 /// A one-time key that registers a POS device to a site. Only a hash of the
