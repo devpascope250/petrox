@@ -11,6 +11,8 @@ export class ItemUnitService {
 
   find(id: string) { return this.repo.find(id); }
 
+  findByBarcode(barcode: string) { return this.repo.findByBarcode(barcode); }
+
   options() { return this.repo.options(); }
 
   create(input: CreateItemUnit) { return this.repo.create(input); }

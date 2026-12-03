@@ -4,7 +4,7 @@ import { idParamsSchema, parseInput } from "../../shared/validation/index.js";
 import { itemCatalogueQuerySchema } from "../items/items.schema.js";
 import { ItemUnitService } from "./item-unit.service.js";
 import { ItemUnitRepository } from "./item-unit.repository.js";
-import { createItemUnitSchema, updateItemUnitSchema } from "./item-unit.schema.js";
+import { barcodeParamsSchema, createItemUnitSchema, updateItemUnitSchema } from "./item-unit.schema.js";
 
 /**
  * The units each item is measured and priced in. There is no delete: a unit
@@ -21,6 +21,8 @@ const routes: FastifyPluginAsync = async (app) => {
     success(await service.page(parseInput(itemCatalogueQuerySchema, request.query))));
   app.get("/", { preHandler: [app.authenticate, app.authorize("item.units.read")] }, async () =>
     success(await service.list()));
+  app.get("/barcode/:barcode", { preHandler: [app.authenticate, app.authorize("item.units.read")] }, async (request) =>
+    success(await service.findByBarcode(parseInput(barcodeParamsSchema, request.params).barcode)));
   app.get("/:id", { preHandler: [app.authenticate, app.authorize("item.units.read")] }, async (request) =>
     success(await service.find(parseInput(idParamsSchema, request.params).id)));
   app.post("/", { preHandler: [app.authenticate, app.authorize("item.units.create")] }, async (request, reply) =>

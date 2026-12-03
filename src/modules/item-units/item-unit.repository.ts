@@ -1,14 +1,14 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
-import { itemPlaceSelect, itemUnder, pathOf } from "../items/items-catalogue.js";
+import { itemPlaceSelect, pathOf, tradedUnder } from "../items/items-catalogue.js";
 import type { ItemCatalogueQuery } from "../items/items.schema.js";
 import type { CreateItemUnit, UpdateItemUnit } from "./item-unit.schema.js";
 
 const unitSelect = { select: { id: true, name: true, code: true } } as const;
 
 const itemUnitSelect = {
-  id: true, itemId: true, unitId: true, factorialValue: true, status: true, createdAt: true,
+  id: true, itemId: true, unitId: true, factorialValue: true, barcode: true, status: true, createdAt: true,
   item: { select: { id: true, name: true, baseUnitId: true, baseUnit: unitSelect, ...itemPlaceSelect } },
   unit: unitSelect,
   // The price in force, so the list shows what each unit sells for.
@@ -46,8 +46,7 @@ export class ItemUnitRepository {
   /** The Item units page: one page, under the chosen Class or Item. */
   async page(query: ItemCatalogueQuery) {
     const and: Prisma.ItemUnitWhereInput[] = [];
-    const under = itemUnder(query);
-    if (under) and.push({ item: under });
+    and.push({ item: tradedUnder(query) });
     if (query.status) and.push({ status: query.status });
     if (query.search) {
       const contains = query.search;
@@ -57,6 +56,8 @@ export class ItemUnitRepository {
           { item: { itemClass: { is: { name: { contains } } } } },
           { unit: { name: { contains } } },
           { unit: { code: { contains } } },
+          // A scan into the search box finds its pack.
+          { barcode: { contains } },
         ],
       });
     }
@@ -76,6 +77,13 @@ export class ItemUnitRepository {
   async find(id: string) {
     const row = await this.db.itemUnit.findUnique({ where: { id }, select: itemUnitSelect });
     if (!row) throw new NotFoundError("Item unit");
+    return present(row);
+  }
+
+  /** The pack a scanned code names — for a till or a receiving form. */
+  async findByBarcode(barcode: string) {
+    const row = await this.db.itemUnit.findUnique({ where: { barcode }, select: itemUnitSelect });
+    if (!row) throw new NotFoundError("Item unit with this barcode");
     return present(row);
   }
 
@@ -116,8 +124,22 @@ export class ItemUnitRepository {
     }
   }
 
+  /** One code names one pack: saying which item already has it beats a bare conflict. */
+  private async assertBarcodeFree(barcode: string | null | undefined, exceptId?: string) {
+    if (!barcode) return;
+    const taken = await this.db.itemUnit.findUnique({
+      where: { barcode },
+      select: { id: true, item: { select: { name: true } }, unit: { select: { name: true } } },
+    });
+    if (taken && taken.id !== exceptId) {
+      throw new ConflictError("ITEM_UNIT_BARCODE_TAKEN",
+        `Barcode ${barcode} is already on ${taken.item.name} per ${taken.unit.name}`, { fields: ["barcode"] });
+    }
+  }
+
   async create(input: CreateItemUnit) {
     await this.assertPair(input.itemId, input.unitId);
+    await this.assertBarcodeFree(input.barcode);
     const row = await this.db.itemUnit.create({ data: input, select: itemUnitSelect });
     return present(row);
   }
@@ -135,8 +157,11 @@ export class ItemUnitRepository {
       }
       await this.assertPair(itemId, unitId, id);
     }
+    await this.assertBarcodeFree(input.barcode, id);
     const row = await this.db.itemUnit.update({
-      where: { id }, data: { itemId, unitId, factorialValue: input.factorialValue }, select: itemUnitSelect,
+      where: { id },
+      data: { itemId, unitId, factorialValue: input.factorialValue, barcode: input.barcode },
+      select: itemUnitSelect,
     });
     return present(row);
   }

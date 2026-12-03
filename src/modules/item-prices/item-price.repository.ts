@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
-import { itemPlaceSelect, itemUnder, pathOf } from "../items/items-catalogue.js";
+import { itemPlaceSelect, pathOf, tradedUnder } from "../items/items-catalogue.js";
 import type { ItemCatalogueQuery } from "../items/items.schema.js";
 import type { CreateItemPrice, UpdateItemPrice } from "./item-price.schema.js";
 
@@ -49,8 +49,7 @@ export class ItemPriceRepository {
   /** The Item prices page: one page, under the chosen Class or Item. */
   async page(query: ItemCatalogueQuery) {
     const and: Prisma.ItemPriceWhereInput[] = [];
-    const under = itemUnder(query);
-    if (under) and.push({ itemUnit: { item: under } });
+    and.push({ itemUnit: { item: tradedUnder(query) } });
     if (query.status) and.push({ status: query.status });
     if (query.search) {
       const contains = query.search;

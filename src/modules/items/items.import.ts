@@ -14,6 +14,9 @@ import { BusinessError, ConflictError } from "../../utils/errors.js";
  * there the row is refused, not updated: re-importing a corrected sheet must
  * not touch what went in the first time, and an edit belongs on the form.
  *
+ * An optional Barcode goes on the traded record's base-unit entry; a code
+ * already on another pack refuses the row.
+ *
  * The base unit is matched by code or name against the company's active
  * units, and is never created from the sheet — a misspelt unit would
  * otherwise become a second "Litre".
@@ -32,7 +35,7 @@ export class ItemsImporter {
     }
 
     /** Found or made under `parentId`; `made` says which. */
-    const place = async (name: string, parentId: string | null, baseUnitId: string, traded = false) => {
+    const place = async (name: string, parentId: string | null, baseUnitId: string, traded = false, barcode: string | null = null) => {
       const found = await this.db.item.findFirst({ where: { parentId, name }, select: { id: true } });
       if (found) return { id: found.id, made: false };
       const made = await this.db.item.create({
@@ -41,7 +44,7 @@ export class ItemsImporter {
         // sold, so it is left without one.
         data: {
           name, parentId, baseUnitId,
-          ...(traded ? { itemUnits: { create: { unitId: baseUnitId, factorialValue: 1 } } } : {}),
+          ...(traded ? { itemUnits: { create: { unitId: baseUnitId, factorialValue: 1, barcode } } } : {}),
         },
         select: { id: true },
       });
@@ -64,6 +67,11 @@ export class ItemsImporter {
         throw new BusinessError("ITEM_UNIT_UNKNOWN", `Base unit "${unitName}" does not exist — add it on the Units page first`);
       }
       const path = [className, itemName, categoryName].filter(Boolean).join(" › ");
+      // The code on the base-unit pack, when the sheet gives one.
+      const barcode = text(row.barcode) || null;
+      if (barcode && (barcode.length > 64 || !/^[\x21-\x7E]+$/.test(barcode))) {
+        throw new BusinessError("ITEM_BARCODE_INVALID", `Barcode "${barcode.slice(0, 40)}" is not a valid code`);
+      }
 
       // Checked before anything is created, so a refused row leaves no
       // half-made Class or Item behind it.
@@ -75,10 +83,16 @@ export class ItemsImporter {
         ? await this.db.item.findFirst({ where: { parentId: item.id, name: categoryName }, select: { id: true } })
         : null;
       if (categoryName ? category : item) throw new ConflictError("ITEM_EXISTS", `${path} is already on record`);
+      if (barcode) {
+        const taken = await this.db.itemUnit.findUnique({
+          where: { barcode }, select: { item: { select: { name: true } } },
+        });
+        if (taken) throw new ConflictError("ITEM_UNIT_BARCODE_TAKEN", `Barcode ${barcode} is already on ${taken.item.name}`);
+      }
 
       const classId = (await place(className, null, baseUnitId)).id;
-      const itemId = (await place(itemName, classId, baseUnitId, !categoryName)).id;
-      const leafId = categoryName ? (await place(categoryName, itemId, baseUnitId, true)).id : itemId;
+      const itemId = (await place(itemName, classId, baseUnitId, !categoryName, categoryName ? null : barcode)).id;
+      const leafId = categoryName ? (await place(categoryName, itemId, baseUnitId, true, barcode)).id : itemId;
       const description = text(row.description);
       if (description) await this.db.item.update({ where: { id: leafId }, data: { descriptions: description } });
       return leafId;

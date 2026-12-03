@@ -34,6 +34,7 @@ const catalogueSelect = {
       id: true,
       unitId: true,
       factorialValue: true,
+      barcode: true,
       unit: { select: { id: true, code: true, name: true } },
       // The price in force: an item unit has at most one active price.
       itemPrices: { where: { status: "active" }, select: { id: true, price: true }, take: 1 },
@@ -99,15 +100,7 @@ export class ItemsCatalogue {
 
   /** The ends of the branches under the chosen Class or Item, a page at a time. */
   async list(query: ItemCatalogueQuery) {
-    const and: Prisma.ItemWhereInput[] = [
-      // Not a Class, and nothing under it: what is actually traded.
-      { parentId: { not: null } },
-      { items: { none: {} } },
-    ];
-    if (query.itemId) and.push({ OR: [{ id: query.itemId }, { parentId: query.itemId }] });
-    else if (query.classId) {
-      and.push({ OR: [{ parentId: query.classId }, { itemClass: { is: { parentId: query.classId } } }] });
-    }
+    const and: Prisma.ItemWhereInput[] = [tradedUnder(query)];
     if (query.status) and.push({ status: query.status });
     if (query.search) {
       const contains = query.search;
@@ -206,22 +199,19 @@ export async function assertPlacement(
 }
 
 /**
- * Narrows anything that belongs to an item (its units, its prices) to the
- * Class or Item chosen on the page — the record itself and whatever hangs
- * under it. `undefined` when nothing is chosen.
+ * What the Items, Item units and Item prices pages list under the chosen Class
+ * or Item: only what is traded — not a Class, and nothing under it. The record
+ * picked in the filter is a group, so it is never a row of its own, even when
+ * an older entry (a unit given to a Class) hangs off it.
  */
-export function itemUnder(query: { classId?: string; itemId?: string }): Prisma.ItemWhereInput | undefined {
-  if (query.itemId) return { OR: [{ id: query.itemId }, { parentId: query.itemId }] };
-  if (query.classId) {
-    return {
-      OR: [
-        { id: query.classId },
-        { parentId: query.classId },
-        { itemClass: { is: { parentId: query.classId } } },
-      ],
-    };
+export function tradedUnder(query: { classId?: string; itemId?: string }): Prisma.ItemWhereInput {
+  const and: Prisma.ItemWhereInput[] = [{ parentId: { not: null } }, { items: { none: {} } }];
+  // An Item with nothing under it is itself what is sold, so it lists itself.
+  if (query.itemId) and.push({ OR: [{ id: query.itemId }, { parentId: query.itemId }] });
+  else if (query.classId) {
+    and.push({ OR: [{ parentId: query.classId }, { itemClass: { is: { parentId: query.classId } } }] });
   }
-  return undefined;
+  return { AND: and };
 }
 
 /** What a list needs to name an item by its place: Fuel › PMS. */

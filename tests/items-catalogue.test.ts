@@ -40,6 +40,11 @@ function fakeDb(seed: Row[]) {
         return row;
       },
     },
+    // Codes already on a pack.
+    itemUnit: {
+      findUnique: async ({ where }: { where: { barcode: string } }) =>
+        where.barcode === "6001234567890" ? { item: { name: "Engine oil" } } : null,
+    },
     unit: {
       findMany: async () => [{ id: "unit-l", code: "L", name: "Litre" }, { id: "unit-pc", code: "PC", name: "Piece" }],
     },
@@ -164,10 +169,26 @@ describe("an item's base unit entry", () => {
     });
     const unitsOf = (name: string) =>
       (db.rows.find((row) => row.name === name) as unknown as { itemUnits?: unknown }).itemUnits;
-    const base = { create: { unitId: "unit-pc", factorialValue: 1 } };
+    const base = { create: { unitId: "unit-pc", factorialValue: 1, barcode: null } };
     expect(unitsOf("Car wash")).toEqual(base);
     expect(unitsOf("13 inch")).toEqual(base);
     expect(unitsOf("Bay")).toBeUndefined();
     expect(unitsOf("Tyres")).toBeUndefined();
+  });
+
+  it("puts a sheet's barcode on the sold record's base unit, and refuses one already used", async () => {
+    const db = fakeDb(tree());
+    const result = await new ItemsImporter(db as never).run({
+      rows: [
+        { row: 2, class: "Bay", item: "Tyres", category: "14 inch", baseUnit: "PC", barcode: " 6009876543210 " },
+        { row: 3, class: "Bay", item: "Wipers", baseUnit: "PC", barcode: "6001234567890" },
+      ],
+    });
+    const unitsOf = (name: string) =>
+      (db.rows.find((row) => row.name === name) as unknown as { itemUnits?: unknown } | undefined)?.itemUnits;
+    expect(unitsOf("14 inch")).toEqual({ create: { unitId: "unit-pc", factorialValue: 1, barcode: "6009876543210" } });
+    expect(unitsOf("Tyres")).toBeUndefined();
+    expect(db.rows.some((row) => row.name === "Wipers")).toBe(false);
+    expect(JSON.stringify(result)).toContain("Barcode 6001234567890 is already on Engine oil");
   });
 });
