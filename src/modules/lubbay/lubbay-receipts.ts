@@ -46,18 +46,21 @@ function present({ lines, receivedDate, ...row }: Prisma.LubBayReceiptGetPayload
   };
 }
 
-/** One batch per line and its ledger row: the goods are now in central stock. */
+/**
+ * One batch per line and its ledger row: the goods are now in central stock,
+ * as bought — 10 cartons are 10 cartons of that unit, at its U.P each.
+ */
 async function putInStock(tx: Db, receiptId: string, userId: string) {
   const lines = await tx.lubBayReceiptLine.findMany({ where: { receiptId } });
   for (const line of lines) {
     const batch = await tx.lubBayBatch.create({
       data: {
-        itemId: line.itemId, receiptLineId: line.id, expirationDate: line.expirationDate,
-        unitCost: line.unitCost, received: line.baseQuantity, onHand: line.baseQuantity,
+        itemId: line.itemId, itemUnitId: line.itemUnitId, receiptLineId: line.id, expirationDate: line.expirationDate,
+        unitCost: line.unitCost, received: line.quantity, onHand: line.quantity,
       },
     });
     await tx.lubBayStockMove.create({
-      data: { level: "central", itemId: line.itemId, batchId: batch.id, kind: "receipt", quantity: line.baseQuantity, receiptId, createdBy: userId },
+      data: { level: "central", itemId: line.itemId, batchId: batch.id, kind: "receipt", quantity: line.quantity, receiptId, createdBy: userId },
     });
   }
 }
@@ -120,8 +123,8 @@ export class LubBayReceipts {
         itemId: line.itemId, itemUnitId: line.itemUnitId, quantity: line.quantity, factor: line.factor,
         baseQuantity: line.baseQuantity,
         unitPrice,
-        // Per base unit, so batches bought by the carton and by the bottle compare.
-        unitCost: unitPrice === null ? null : D(unitPrice).div(line.factor).toDecimalPlaces(4),
+        // Per unit held: the batch holds this unit, not its bottles.
+        unitCost: unitPrice,
         expirationDate: opening ? line.expirationDate ?? null : null,
         lotNumber: opening ? line.lotNumber ?? null : null,
       };

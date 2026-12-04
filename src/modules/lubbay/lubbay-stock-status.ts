@@ -21,10 +21,9 @@ const round = (n: number) => Math.round(n * 100) / 100;
  * Out − Sold, and its Valuation — each batch's closing at that batch's cost.
  * Movements are dated when they were entered.
  *
- * One row per item unit: a batch belongs to the unit it was received in (a
- * 12X1L carton, a litre), and every movement of the batch follows it. The
- * figures stay in the base unit with `factor` beside them — the unit's size
- * as it was when received — so the page shows 28 × 12X1L and 336 L.
+ * One row per item unit: a pack is its own product in stock, so a batch is
+ * counted in the unit it was bought in (a 12X1L carton, a litre) and every
+ * figure is in that unit, as it is — never converted through the base unit.
  */
 export class LubBayStockStatus {
   constructor(private db: PrismaClient) {}
@@ -75,13 +74,13 @@ export class LubBayStockStatus {
       select: {
         id: true, expirationDate: true, unitCost: true, item: itemRef,
         receiptLine: {
-          select: { lotNumber: true, factor: true, itemUnit: unitRef, receipt: { select: { receiptNo: true } } },
+          select: { lotNumber: true, itemUnit: unitRef, receipt: { select: { receiptNo: true } } },
         },
       },
     });
 
     const items = new Map<string, {
-      item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string }; factor: number; opening: number; in: number; out: number; sold: number; closing: number;
+      item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string }; opening: number; in: number; out: number; sold: number; closing: number;
       valuation: number; hasCost: boolean;
       batches: Array<{ id: string; receiptNo: string; lotNumber: string | null; expirationDate: string | null; unitCost: number | null; closing: number }>;
     }>();
@@ -90,10 +89,9 @@ export class LubBayStockStatus {
       const closing = c.opening + c.in - c.out - c.sold;
       const unitCost = batch.unitCost === null ? null : Number(batch.unitCost);
       const line = batch.receiptLine;
-      // Keyed by unit and its size then: a carton resized later is a row of its own.
-      const key = `${line.itemUnit.id}:${line.factor}`;
+      const key = line.itemUnit.id;
       const entry = items.get(key) ?? {
-        item: presentItem(batch.item), unit: line.itemUnit.unit, factor: line.factor, opening: 0, in: 0, out: 0, sold: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
+        item: presentItem(batch.item), unit: line.itemUnit.unit, opening: 0, in: 0, out: 0, sold: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
       };
       entry.opening += c.opening; entry.in += c.in; entry.out += c.out; entry.sold += c.sold; entry.closing += closing;
       if (closing > 0) {
@@ -110,7 +108,7 @@ export class LubBayStockStatus {
     const rows = [...items.values()]
       .map((entry) => ({
         ...entry,
-        key: `${entry.item.id}:${entry.unit.id}:${entry.factor}`,
+        key: `${entry.item.id}:${entry.unit.id}`,
         opening: round(entry.opening), in: round(entry.in), out: round(entry.out), sold: round(entry.sold),
         closing: round(entry.closing), valuation: round(entry.valuation),
         nextExpiry: entry.batches.map((b) => b.expirationDate).filter((d): d is string => Boolean(d)).sort()[0] ?? null,
@@ -118,7 +116,7 @@ export class LubBayStockStatus {
       }))
       // Nothing to say: no stock at the start, none moved, none left.
       .filter((row) => row.opening || row.in || row.out || row.sold || row.closing)
-      .sort((a, b) => a.item.path.join(" › ").localeCompare(b.item.path.join(" › ")) || b.factor - a.factor);
+      .sort((a, b) => a.item.path.join(" › ").localeCompare(b.item.path.join(" › ")) || a.unit.code.localeCompare(b.unit.code));
 
     const totals = rows.reduce(
       (sum, row) => ({ valuation: sum.valuation + row.valuation }),

@@ -32,7 +32,8 @@ export async function assertApprover(db: Db, userId: string, type: ApprovalTypeN
 }
 
 /**
- * Typed lines checked and converted to the base unit. The item must be one
+ * Typed lines checked. Stock is kept in the unit typed — a carton stays a
+ * carton — so `baseQuantity` is only written down for reference. The item must be one
  * that is sold — not a Class, nothing under it — and the unit one of its own,
  * still in use. The factor is copied: a carton changed later must not change
  * what this document said it held.
@@ -57,7 +58,10 @@ export async function resolveLines<T extends { itemId: string; itemUnitId: strin
       throw new BusinessError("LUBBAY_INACTIVE", `Line ${index + 1}: ${unit.item.name} per ${unit.unit.code} is switched off`);
     }
     const quantity = D(line.quantity);
-    return { ...line, quantity, factor: unit.factorialValue, baseQuantity: quantity.mul(unit.factorialValue), name: unit.item.name };
+    return {
+      ...line, quantity, factor: unit.factorialValue, baseQuantity: quantity.mul(unit.factorialValue),
+      name: unit.item.name, unitCode: unit.unit.code,
+    };
   });
 }
 

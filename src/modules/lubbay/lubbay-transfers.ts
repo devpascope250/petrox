@@ -94,12 +94,12 @@ export class LubBayTransfers {
     return present(row);
   }
 
-  /** What central holds of each item, in the base unit — for the form and for the checks. */
-  private async available(db: Db, itemIds: string[]) {
+  /** What central holds of each item unit, counted in that unit — a carton is not its bottles. */
+  private async available(db: Db, itemUnitIds: string[]) {
     const rows = await db.lubBayBatch.groupBy({
-      by: ["itemId"], where: { itemId: { in: itemIds }, onHand: { gt: 0 } }, _sum: { onHand: true },
+      by: ["itemUnitId"], where: { itemUnitId: { in: itemUnitIds }, onHand: { gt: 0 } }, _sum: { onHand: true },
     });
-    return new Map(rows.map((row) => [row.itemId, D(row._sum.onHand ?? 0)]));
+    return new Map(rows.map((row) => [row.itemUnitId, D(row._sum.onHand ?? 0)]));
   }
 
   private async checked(body: TransferBody) {
@@ -115,14 +115,15 @@ export class LubBayTransfers {
     }
     // Asked here so a transfer that cannot be filled is not raised at all;
     // approval checks again, against the stock as it is then.
+    // Per unit: cartons are sent from cartons, never made up from bottles.
     const totals = new Map<string, Prisma.Decimal>();
-    for (const line of lines) totals.set(line.itemId, (totals.get(line.itemId) ?? D(0)).add(line.baseQuantity));
+    for (const line of lines) totals.set(line.itemUnitId, (totals.get(line.itemUnitId) ?? D(0)).add(line.quantity));
     const stock = await this.available(this.db, [...totals.keys()]);
-    for (const [itemId, wanted] of totals) {
-      const have = stock.get(itemId) ?? D(0);
+    for (const [itemUnitId, wanted] of totals) {
+      const have = stock.get(itemUnitId) ?? D(0);
       if (have.lessThan(wanted)) {
-        const name = lines.find((line) => line.itemId === itemId)!.name;
-        throw new BusinessError("LUBBAY_SHORT", `Central holds ${have.toString()} of ${name}, not ${wanted.toString()}`);
+        const line = lines.find((row) => row.itemUnitId === itemUnitId)!;
+        throw new BusinessError("LUBBAY_SHORT", `Central holds ${have.toString()} ${line.unitCode} of ${line.name}, not ${wanted.toString()}`);
       }
     }
     return lines.map((line) => ({
@@ -156,7 +157,10 @@ export class LubBayTransfers {
     return this.find(id);
   }
 
-  /** Takes the goods off central, soonest expiry first, and sends them to the site. */
+  /**
+   * Takes the goods off central, soonest expiry first, and sends them to the
+   * site — from batches of the line's own unit only: cartons from cartons.
+   */
   async approve(id: string, userId: string) {
     await assertApprover(this.db, userId, "LUBBAY_TRANSFER");
     await this.db.$transaction(async (tx) => {
@@ -165,17 +169,17 @@ export class LubBayTransfers {
       });
       if (!claimed.count) throw new BusinessError("LUBBAY_TRANSFER_NOT_PENDING", "Only a pending transfer can be approved");
       const lines = await tx.lubBayTransferLine.findMany({
-        where: { transferId: id }, include: { item: { select: { name: true } } },
+        where: { transferId: id }, include: { item: { select: { name: true } }, itemUnit: { select: { unit: { select: { code: true } } } } },
       });
       for (const line of lines) {
         const batches = (await tx.lubBayBatch.findMany({
-          where: { itemId: line.itemId, onHand: { gt: 0 } },
+          where: { itemUnitId: line.itemUnitId, onHand: { gt: 0 } },
           select: { id: true, onHand: true, expirationDate: true, createdAt: true },
         })).sort((a, b) =>
           // Soonest expiry first; undated last; then the oldest delivery.
           (a.expirationDate?.getTime() ?? Infinity) - (b.expirationDate?.getTime() ?? Infinity)
           || a.createdAt.getTime() - b.createdAt.getTime());
-        let left = D(line.baseQuantity);
+        let left = D(line.quantity);
         for (const batch of batches) {
           if (left.lessThanOrEqualTo(0)) break;
           const take = minOf(left, D(batch.onHand));
@@ -192,7 +196,7 @@ export class LubBayTransfers {
         }
         if (left.greaterThan(0)) {
           throw new BusinessError("LUBBAY_SHORT",
-            `Central no longer holds enough ${line.item.name}: ${left.toString()} short. Change the transfer or receive more stock first.`);
+            `Central no longer holds enough ${line.item.name} (${line.itemUnit.unit.code}): ${left.toString()} short. Change the transfer or receive more stock first.`);
         }
       }
     });
@@ -216,7 +220,8 @@ export class LubBayTransfers {
         if (typed.receivedQuantity > line.quantity) {
           throw new BusinessError("LUBBAY_RECEIVE_TOO_MUCH", `${line.item.name}: ${line.quantity} were sent, so no more than that can arrive`);
         }
-        let left = D(typed.receivedQuantity).mul(line.factor);
+        // In the line's unit, as sent: the picks are counted in it too.
+        let left = D(typed.receivedQuantity);
         await tx.lubBayTransferLine.update({ where: { id: line.id }, data: { receivedQuantity: left } });
         // What arrived fills the batches in the order they were picked — soonest expiry first.
         for (const pick of line.picks) {

@@ -60,6 +60,16 @@ export const orderPriceListQuerySchema = paginationQuerySchema.extend({
   search: z.string().trim().max(100).optional().transform((v) => v || undefined),
 });
 
+export const sitePriceBodySchema = z.object({
+  siteId: uuidSchema,
+  itemUnitId: uuidSchema,
+  price: z.coerce.number("Enter a price").positive("Must be more than zero").max(1e12),
+});
+
+export const sitePriceRefSchema = z.object({ siteId: uuidSchema, itemUnitId: uuidSchema });
+
+export const sitePriceListQuerySchema = orderPriceListQuerySchema.extend({ siteId: uuidSchema });
+
 export const transferBodySchema = z.object({
   siteId: uuidSchema,
   note: text(2000),
@@ -80,11 +90,6 @@ export const listQuerySchema = pagedDatesQuerySchema.extend({
   search: z.string().trim().max(100).optional().transform((v) => v || undefined),
 });
 
-export const stockQuerySchema = z.object({
-  /** Absent: central. */
-  siteId: uuidSchema.optional(),
-  search: z.string().trim().max(100).optional().transform((v) => v || undefined),
-});
 
 /** Stock status for a period: central, or one site; filtered like the Items page. */
 export const stockStatusQuerySchema = pagedDatesQuerySchema.extend({
@@ -98,8 +103,8 @@ export type StockStatusQuery = z.infer<typeof stockStatusQuerySchema>;
 export type ReceiptBody = z.infer<typeof receiptBodySchema>;
 export type DeliverBody = z.infer<typeof deliverBodySchema>;
 export type OrderPriceListQuery = z.infer<typeof orderPriceListQuerySchema>;
+export type SitePriceListQuery = z.infer<typeof sitePriceListQuerySchema>;
 export type TransferBody = z.infer<typeof transferBodySchema>;
 export type ReceiveBody = z.infer<typeof receiveBodySchema>;
 export type ListQuery = z.infer<typeof listQuerySchema>;
-export type StockQuery = z.infer<typeof stockQuerySchema>;
 export type ApprovalTypeName = (typeof approvalTypes)[number];

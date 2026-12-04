@@ -149,6 +149,7 @@ model User {
   lubBayStockMoves           LubBayStockMove[]        @relation("LubBayStockMoveUser")
   lubBayReceiptsDelivered    LubBayReceipt[]          @relation("LubBayReceiptDeliverer")
   lubBayOrderPrices          LubBayOrderPrice[]       @relation("LubBayOrderPriceCreator")
+  siteItemPrices             SiteItemPrice[]          @relation("SiteItemPriceCreator")
   revokedDevices             SiteDevice[]             @relation("DeviceRevoker")
   itemPrices                 ItemPrice[]
   generalTransactions        GeneralTransaction[]
@@ -346,6 +347,8 @@ model ItemUnit {
   lubBayReceiptLines  LubBayReceiptLine[]  @relation("LubBayReceiptLineUnit")
   lubBayTransferLines LubBayTransferLine[] @relation("LubBayTransferLineUnit")
   lubBayOrderPrices   LubBayOrderPrice[]   @relation("LubBayOrderPriceUnit")
+  siteItemPrices      SiteItemPrice[]      @relation("SiteItemPriceUnit")
+  lubBayBatches       LubBayBatch[]        @relation("LubBayBatchUnit")
 
   @@unique([unitId, itemId])
   @@index([id])
@@ -1387,6 +1390,7 @@ model TblSite {
   lubBaySiteStocks   LubBaySiteStock[]
   lubBayTransfers    LubBayTransfer[]
   lubBayStockMoves   LubBayStockMove[]
+  siteItemPrices     SiteItemPrice[]
 
   @@index([id])
 }
@@ -3380,13 +3384,14 @@ model LubBayReceiptLine {
   itemUnit       ItemUnit      @relation("LubBayReceiptLineUnit", fields: [itemUnitId], references: [id])
   quantity       Decimal       @db.Decimal(18, 2)
   factor         Int
-  /// `quantity × factor`: what the batch holds, in the base unit.
+  /// `quantity × factor`, for reference only: the batch holds `quantity`
+  /// of `itemUnit`, as bought.
   baseQuantity   Decimal       @db.Decimal(18, 2)
   /// U.P: the Order Pricing price per unit ordered, copied when the line
   /// was written, so a later price change never rewrites an order. T.P is
   /// quantity × U.P. Empty only for opening stock with no Order Pricing.
   unitPrice      Decimal?      @db.Decimal(18, 2)
-  /// `unitPrice / factor`: the cost per base unit the batch is valued at.
+  /// The cost per unit held — the U.P — that the batch is valued at.
   unitCost       Decimal?      @db.Decimal(18, 4)
   expirationDate DateTime?     @db.Date
   /// The manufacturer's lot number, when printed on the pack.
@@ -3402,12 +3407,18 @@ model LubBayBatch {
   id             String               @id @default(uuid())
   itemId         String
   item           Item                 @relation("LubBayBatchItem", fields: [itemId], references: [id])
+  /// The unit it was bought in. A pack is its own product in stock: 10
+  /// cartons stay 10 cartons, never turned into bottles. Only a sale converts,
+  /// through the base unit, to take from a sibling pack of the same item.
+  itemUnitId     String
+  itemUnit       ItemUnit             @relation("LubBayBatchUnit", fields: [itemUnitId], references: [id])
   receiptLineId  String               @unique
   receiptLine    LubBayReceiptLine    @relation(fields: [receiptLineId], references: [id])
   expirationDate DateTime?            @db.Date
+  /// Per unit held (the U.P it was bought at).
   unitCost       Decimal?             @db.Decimal(18, 4)
   received       Decimal              @db.Decimal(18, 2)
-  /// What is still at central.
+  /// Counted in `itemUnit`, as is `received`. What is still at central.
   onHand         Decimal              @db.Decimal(18, 2)
   createdAt      DateTime             @default(now())
   siteStocks     LubBaySiteStock[]
@@ -3415,6 +3426,7 @@ model LubBayBatch {
   moves          LubBayStockMove[]
 
   @@index([itemId, expirationDate])
+  @@index([itemUnitId, expirationDate])
 }
 
 /// What a site holds of one batch.
@@ -3485,9 +3497,9 @@ model LubBayTransferLine {
   itemUnit         ItemUnit             @relation("LubBayTransferLineUnit", fields: [itemUnitId], references: [id])
   quantity         Decimal              @db.Decimal(18, 2)
   factor           Int
-  /// What was sent, in the base unit.
+  /// `quantity × factor`, for reference only: stock moves as `quantity` of `itemUnit`.
   baseQuantity     Decimal              @db.Decimal(18, 2)
-  /// What arrived, in the base unit. Empty until received.
+  /// What arrived, in `itemUnit`. Empty until received.
   receivedQuantity Decimal?             @db.Decimal(18, 2)
   picks            LubBayTransferPick[]
 
@@ -3543,7 +3555,7 @@ model LubBayStockMove {
   batchId    String
   batch      LubBayBatch      @relation(fields: [batchId], references: [id])
   kind       LubBayMoveKind
-  /// Signed, in the base unit: in is positive, out is negative.
+  /// Signed, in the batch's own unit (a carton stays a carton): in is positive, out is negative.
   quantity   Decimal          @db.Decimal(18, 2)
   receiptId  String?
   receipt    LubBayReceipt?   @relation(fields: [receiptId], references: [id])
@@ -3572,4 +3584,26 @@ model LubBayOrderPrice {
   createdAt  DateTime   @default(now())
 
   @@index([itemUnitId, status])
+}
+
+/// What one site sells an item unit for, when it differs from the company's
+/// Item Price — the same product may sell dearer at one site than another.
+/// A site with no active row here sells at the Item Price. Bay products only:
+/// fuel keeps one company price. Never deleted: a new price switches the old
+/// one off, and removing the site price switches it off too, so the rows are
+/// the history.
+model SiteItemPrice {
+  id         String     @id @default(uuid())
+  siteId     String
+  site       TblSite    @relation(fields: [siteId], references: [id])
+  itemUnitId String
+  itemUnit   ItemUnit   @relation("SiteItemPriceUnit", fields: [itemUnitId], references: [id])
+  price      Decimal    @db.Decimal(18, 2)
+  status     StatusType @default(active)
+  createdBy  String
+  creator    User       @relation("SiteItemPriceCreator", fields: [createdBy], references: [id])
+  createdAt  DateTime   @default(now())
+
+  @@index([siteId, itemUnitId, status])
+  @@index([itemUnitId])
 }

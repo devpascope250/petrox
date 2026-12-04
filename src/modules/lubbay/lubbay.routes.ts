@@ -7,10 +7,11 @@ import { LubBayStock } from "./lubbay-stock.js";
 import { LubBayStockStatus } from "./lubbay-stock-status.js";
 import { ModuleApprovers } from "./lubbay-shared.js";
 import { LubBayOrderPrices } from "./lubbay-order-prices.js";
+import { LubBaySitePrices } from "./lubbay-site-prices.js";
 import {
   approverBodySchema, approvalTypes, cancelBodySchema, deliverBodySchema, listQuerySchema, orderPriceBodySchema,
-  orderPriceListQuerySchema, receiptBodySchema, receiveBodySchema,
-  stockQuerySchema, stockStatusQuerySchema, transferBodySchema,
+  orderPriceListQuerySchema, receiptBodySchema, sitePriceBodySchema, sitePriceListQuerySchema, sitePriceRefSchema, receiveBodySchema,
+  stockStatusQuerySchema, transferBodySchema,
 } from "./lubbay.schema.js";
 import { z } from "zod";
 
@@ -26,11 +27,10 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   const transfers = new LubBayTransfers(app.prisma);
   const approvers = new ModuleApprovers(app.prisma);
   const orderPrices = new LubBayOrderPrices(app.prisma);
+  const sitePrices = new LubBaySitePrices(app.prisma);
   const user = (request: { contextUser?: { userId: string } | null }) => request.contextUser!.userId;
   const id = (request: { params: unknown }) => parseInput(idParamsSchema, request.params).id;
 
-  app.get("/stock", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.manage")] }, async (request) =>
-    success(await stock.view(parseInput(stockQuerySchema, request.query), request.contextUser!)));
   // Opening / In / Out / Sold / Closing / Valuation for a period, off the ledger.
   app.get("/stock/status", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.manage")] }, async (request) =>
     success(await status.report(parseInput(stockStatusQuerySchema, request.query), request.contextUser!)));
@@ -49,6 +49,25 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   app.post("/order-prices", { preHandler: [app.authenticate, pricingWrite] }, async (request, reply) => {
     const body = parseInput(orderPriceBodySchema, request.body);
     return created(reply, await orderPrices.set(body.itemUnitId, body.price, user(request)));
+  });
+
+  // Site Pricing: a site's own selling price for a bay product, over the company Item Price.
+  const sitePricingRead = app.authorize("lubbay.site.pricing.read", "lubbay.site.pricing.manage");
+  const sitePricingWrite = app.authorize("lubbay.site.pricing.create", "lubbay.site.pricing.edit", "lubbay.site.pricing.manage");
+  app.get("/site-prices/sites", { preHandler: [app.authenticate, sitePricingRead] }, async () => success(await sitePrices.sites()));
+  app.get("/site-prices", { preHandler: [app.authenticate, sitePricingRead] }, async (request) =>
+    success(await sitePrices.list(parseInput(sitePriceListQuerySchema, request.query))));
+  app.get("/site-prices/history", { preHandler: [app.authenticate, sitePricingRead] }, async (request) => {
+    const ref = parseInput(sitePriceRefSchema, request.query);
+    return success(await sitePrices.history(ref.siteId, ref.itemUnitId));
+  });
+  app.post("/site-prices", { preHandler: [app.authenticate, sitePricingWrite] }, async (request, reply) => {
+    const body = parseInput(sitePriceBodySchema, request.body);
+    return created(reply, await sitePrices.set(body.siteId, body.itemUnitId, body.price, user(request)));
+  });
+  app.post("/site-prices/clear", { preHandler: [app.authenticate, sitePricingWrite] }, async (request) => {
+    const ref = parseInput(sitePriceRefSchema, request.body);
+    return success(await sitePrices.clear(ref.siteId, ref.itemUnitId));
   });
 
   const receiptRead = app.authorize("lubbay.receipts.read", "lubbay.receipts.receive", "lubbay.receipts.manage");

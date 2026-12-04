@@ -198,6 +198,7 @@ export const MODULE_TREE: ModuleNode[] = [
   { code: "LUBBAY", name: "LubBay Main Stock", icon: "Boxes", children: [
     { code: "LUBBAY_STOCK", name: "Stock status", icon: "Boxes", prefix: "lubbay.stock" },
     { code: "LUBBAY_ORDER_PRICING", name: "Order Pricing", icon: "Tags", prefix: "lubbay.order.pricing" },
+    { code: "LUBBAY_SITE_PRICING", name: "Site Pricing", icon: "Store", prefix: "lubbay.site.pricing" },
     { code: "LUBBAY_RECEIPTS", name: "Orders", icon: "PackagePlus", prefix: "lubbay.receipts", extraActions: ["receive"] },
     { code: "LUBBAY_TRANSFERS", name: "Transfer Items", icon: "Truck", prefix: "lubbay.transfers", extraActions: ["receive"] },
     { code: "MODULE_APPROVERS", name: "Approvers", icon: "BadgeCheck", prefix: "module.approvers" },
