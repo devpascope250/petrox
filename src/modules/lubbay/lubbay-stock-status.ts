@@ -5,10 +5,17 @@ import { tradedUnder } from "../items/items-catalogue.js";
 import { day, itemRef, presentItem, unitRef } from "./lubbay-shared.js";
 import type { StockStatusQuery } from "./lubbay.schema.js";
 
-type Kind = "receipt" | "transferOut" | "transferIn" | "transferShort" | "transferReturn" | "sale";
-/** Which column each ledger kind feeds. A shortfall is a record, not a movement. */
-const COLUMN: Record<Kind, "in" | "out" | "sold" | null> = {
-  receipt: "in", transferReturn: "in", transferIn: "in", transferOut: "out", sale: "sold", transferShort: null,
+type Kind = "receipt" | "transferOut" | "transferIn" | "transferShort" | "transferReturn" | "sale" | "saleReturn"
+  | "countAdjust" | "packOpenOut" | "packOpenIn";
+/**
+ * Which column each ledger kind feeds. A shortfall is a record, not a
+ * movement. In / Out / Sold are amounts; Adjust is signed — a count's
+ * difference, and a pack opened at a site (the pack out, its contents in).
+ * A cancelled sale gives back what it sold.
+ */
+const COLUMN: Record<Kind, "in" | "out" | "sold" | "adjust" | null> = {
+  receipt: "in", transferReturn: "in", transferIn: "in", transferOut: "out", sale: "sold", saleReturn: "sold",
+  countAdjust: "adjust", packOpenOut: "adjust", packOpenIn: "adjust", transferShort: null,
 };
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -17,8 +24,8 @@ const round = (n: number) => Math.round(n * 100) / 100;
  * the balances, so any past period can be asked for. Per item, in its base
  * unit: Opening (everything before the start), In (receipts and cancelled
  * transfers back at central; transfers received at a site), Out (transfers
- * sent from central), Sold (bay sales at a site), Closing = Opening + In −
- * Out − Sold, and its Valuation — each batch's closing at that batch's cost.
+ * sent from central), Sold (bay sales at a site), Adjust (counts and packs
+ * opened, signed), Closing = Opening + In − Out − Sold + Adjust, and its Valuation — each batch's closing at that batch's cost.
  * Movements are dated when they were entered.
  *
  * One row per item unit: a pack is its own product in stock, so a batch is
@@ -56,49 +63,47 @@ export class LubBayStockStatus {
       }),
     ]);
 
-    type Cell = { opening: number; in: number; out: number; sold: number };
+    type Cell = { opening: number; in: number; out: number; sold: number; adjust: number };
     const perBatch = new Map<string, Cell>();
     const cell = (batchId: string) => {
       let row = perBatch.get(batchId);
-      if (!row) perBatch.set(batchId, (row = { opening: 0, in: 0, out: 0, sold: 0 }));
+      if (!row) perBatch.set(batchId, (row = { opening: 0, in: 0, out: 0, sold: 0, adjust: 0 }));
       return row;
     };
     for (const row of before) cell(row.batchId).opening += Number(row._sum.quantity ?? 0);
     for (const row of during) {
       const column = COLUMN[row.kind as Kind];
-      if (column) cell(row.batchId)[column] += Math.abs(Number(row._sum.quantity ?? 0));
+      const quantity = Number(row._sum.quantity ?? 0);
+      if (column === "adjust") cell(row.batchId).adjust += quantity;
+      // Sold is what left (negative rows); a cancelled sale's return comes off it.
+      else if (column === "sold") cell(row.batchId).sold -= quantity;
+      else if (column) cell(row.batchId)[column] += Math.abs(quantity);
     }
 
     const batches = await this.db.lubBayBatch.findMany({
       where: { id: { in: [...perBatch.keys()] } },
-      select: {
-        id: true, expirationDate: true, unitCost: true, item: itemRef,
-        receiptLine: {
-          select: { lotNumber: true, itemUnit: unitRef, receipt: { select: { receiptNo: true } } },
-        },
-      },
+      select: { id: true, expirationDate: true, unitCost: true, item: itemRef, itemUnit: unitRef, reference: true, lotNumber: true },
     });
 
     const items = new Map<string, {
-      item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string }; opening: number; in: number; out: number; sold: number; closing: number;
+      item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string }; opening: number; in: number; out: number; sold: number; adjust: number; closing: number;
       valuation: number; hasCost: boolean;
       batches: Array<{ id: string; receiptNo: string; lotNumber: string | null; expirationDate: string | null; unitCost: number | null; closing: number }>;
     }>();
     for (const batch of batches) {
       const c = perBatch.get(batch.id)!;
-      const closing = c.opening + c.in - c.out - c.sold;
+      const closing = c.opening + c.in - c.out - c.sold + c.adjust;
       const unitCost = batch.unitCost === null ? null : Number(batch.unitCost);
-      const line = batch.receiptLine;
-      const key = line.itemUnit.id;
+      const key = batch.itemUnit.id;
       const entry = items.get(key) ?? {
-        item: presentItem(batch.item), unit: line.itemUnit.unit, opening: 0, in: 0, out: 0, sold: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
+        item: presentItem(batch.item), unit: batch.itemUnit.unit, opening: 0, in: 0, out: 0, sold: 0, adjust: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
       };
-      entry.opening += c.opening; entry.in += c.in; entry.out += c.out; entry.sold += c.sold; entry.closing += closing;
+      entry.opening += c.opening; entry.in += c.in; entry.out += c.out; entry.sold += c.sold; entry.adjust += c.adjust; entry.closing += closing;
       if (closing > 0) {
         if (unitCost === null) entry.hasCost = false;
         else entry.valuation += closing * unitCost;
         entry.batches.push({
-          id: batch.id, receiptNo: batch.receiptLine.receipt.receiptNo, lotNumber: batch.receiptLine.lotNumber,
+          id: batch.id, receiptNo: batch.reference, lotNumber: batch.lotNumber,
           expirationDate: day(batch.expirationDate), unitCost, closing: round(closing),
         });
       }
@@ -109,13 +114,13 @@ export class LubBayStockStatus {
       .map((entry) => ({
         ...entry,
         key: `${entry.item.id}:${entry.unit.id}`,
-        opening: round(entry.opening), in: round(entry.in), out: round(entry.out), sold: round(entry.sold),
+        opening: round(entry.opening), in: round(entry.in), out: round(entry.out), sold: round(entry.sold), adjust: round(entry.adjust),
         closing: round(entry.closing), valuation: round(entry.valuation),
         nextExpiry: entry.batches.map((b) => b.expirationDate).filter((d): d is string => Boolean(d)).sort()[0] ?? null,
         batches: entry.batches.sort((a, b) => (a.expirationDate ?? "9999").localeCompare(b.expirationDate ?? "9999")),
       }))
       // Nothing to say: no stock at the start, none moved, none left.
-      .filter((row) => row.opening || row.in || row.out || row.sold || row.closing)
+      .filter((row) => row.opening || row.in || row.out || row.sold || row.adjust || row.closing)
       .sort((a, b) => a.item.path.join(" › ").localeCompare(b.item.path.join(" › ")) || a.unit.code.localeCompare(b.unit.code));
 
     const totals = rows.reduce(

@@ -180,6 +180,14 @@ model User {
   paymentModesCreated        PaymentMode[]
   b2bOrdersCreated           B2BOrder[]                 @relation("B2BOrderCreatedBy")
   b2bOrdersDecided           B2BOrder[]                 @relation("B2BOrderDecidedBy")
+  lubBayPoPayments           LubBayPoPayment[]        @relation("LubBayPoPaymentCreator")
+  lubBayPoPaymentsCancelled  LubBayPoPayment[]        @relation("LubBayPoPaymentCanceller")
+  lubBayCountsCreated        LubBayCount[]            @relation("LubBayCountCreator")
+  lubBayCountsApproved       LubBayCount[]            @relation("LubBayCountApprover")
+  lubBayCountsCancelled      LubBayCount[]            @relation("LubBayCountCanceller")
+  lubBaySalesCreated         LubBaySale[]             @relation("LubBaySaleCreator")
+  lubBaySalesApproved        LubBaySale[]             @relation("LubBaySaleApprover")
+  lubBaySalesCancelled       LubBaySale[]             @relation("LubBaySaleCanceller")
 
   @@index([roleId])
   @@index([siteId])
@@ -221,6 +229,7 @@ model Client {
   clientCoupons       ClientCoupon[]
   clientCars          ClientCar[]
   generalTransactions GeneralTransaction[]
+  lubBaySales         LubBaySale[]
 }
 
 model RefreshToken {
@@ -281,6 +290,9 @@ model Item {
   expirationDate DateTime?  @db.Date
   parentId       String?
   baseUnitId     String?
+  /// Sold without stock: labour such as wheel alignment or tyre fitting.
+  /// A bay sale charges it and never looks for it on a shelf.
+  isService      Boolean    @default(false)
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
   status         StatusType @default(active)
@@ -309,6 +321,8 @@ model Item {
   lubBaySiteStocks    LubBaySiteStock[]    @relation("LubBaySiteStockItem")
   lubBayTransferLines LubBayTransferLine[] @relation("LubBayTransferLineItem")
   lubBayStockMoves    LubBayStockMove[]    @relation("LubBayStockMoveItem")
+  lubBayCountLines    LubBayCountLine[]    @relation("LubBayCountLineItem")
+  lubBaySaleLines     LubBaySaleLine[]     @relation("LubBaySaleLineItem")
 
   @@index([id])
   @@index([parentId])
@@ -349,6 +363,8 @@ model ItemUnit {
   lubBayOrderPrices   LubBayOrderPrice[]   @relation("LubBayOrderPriceUnit")
   siteItemPrices      SiteItemPrice[]      @relation("SiteItemPriceUnit")
   lubBayBatches       LubBayBatch[]        @relation("LubBayBatchUnit")
+  lubBayCountLines    LubBayCountLine[]    @relation("LubBayCountLineUnit")
+  lubBaySaleLines     LubBaySaleLine[]     @relation("LubBaySaleLineUnit")
 
   @@unique([unitId, itemId])
   @@index([id])
@@ -1391,6 +1407,8 @@ model TblSite {
   lubBayTransfers    LubBayTransfer[]
   lubBayStockMoves   LubBayStockMove[]
   siteItemPrices     SiteItemPrice[]
+  lubBayCounts       LubBayCount[]
+  lubBaySales        LubBaySale[]
 
   @@index([id])
 }
@@ -1717,6 +1735,8 @@ model CompanyAccount {
   walletTransactions         walletTransaction[]
   fuelSalePayments           FuelSalePayment[]
   generalTransactionPayments GeneralTransactionPayment[]
+  lubBayPoPayments           LubBayPoPayment[]
+  lubBaySalePayments         LubBaySalePayment[]
 }
 
 enum CompanyAccountType {
@@ -3303,6 +3323,10 @@ model QuotationPayment {
 enum ApprovalType {
   LUBBAY_RECEIPT
   LUBBAY_TRANSFER
+  /// Stock Evaluation: a stock count, which adjusts stock when approved.
+  LUBBAY_COUNT
+  /// Bay sales: a sale takes stock only when approved.
+  LUBBAY_SALE
 }
 
 /// Who may approve what, per user. Holding the module's permissions lets a
@@ -3368,6 +3392,7 @@ model LubBayReceipt {
   updatedAt    DateTime            @updatedAt
   lines        LubBayReceiptLine[]
   moves        LubBayStockMove[]
+  payments     LubBayPoPayment[]
 
   @@index([status, createdAt])
   @@index([createdAt])
@@ -3412,8 +3437,18 @@ model LubBayBatch {
   /// through the base unit, to take from a sibling pack of the same item.
   itemUnitId     String
   itemUnit       ItemUnit             @relation("LubBayBatchUnit", fields: [itemUnitId], references: [id])
-  receiptLineId  String               @unique
-  receiptLine    LubBayReceiptLine    @relation(fields: [receiptLineId], references: [id])
+  /// Where the batch came from: a delivered line, a pack opened at a site
+  /// (its contents, in the smaller unit), or stock found by a count.
+  origin         LubBayBatchOrigin    @default(receipt)
+  receiptLineId  String?              @unique
+  receiptLine    LubBayReceiptLine?   @relation(fields: [receiptLineId], references: [id])
+  /// The pack this batch's contents came out of, when opened at a site.
+  parentBatchId  String?
+  parentBatch    LubBayBatch?         @relation("LubBayBatchOpened", fields: [parentBatchId], references: [id])
+  openedBatches  LubBayBatch[]        @relation("LubBayBatchOpened")
+  /// The document it is known by (PO-…, OS-…, SE-…), copied for display.
+  reference      String               @default("")
+  lotNumber      String?
   expirationDate DateTime?            @db.Date
   /// Per unit held (the U.P it was bought at).
   unitCost       Decimal?             @db.Decimal(18, 4)
@@ -3424,8 +3459,10 @@ model LubBayBatch {
   siteStocks     LubBaySiteStock[]
   picks          LubBayTransferPick[]
   moves          LubBayStockMove[]
+  salePicks      LubBaySalePick[]
 
   @@index([itemId, expirationDate])
+  @@index([parentBatchId])
   @@index([itemUnitId, expirationDate])
 }
 
@@ -3538,8 +3575,16 @@ enum LubBayMoveKind {
   transferShort
   /// An approved transfer cancelled before receipt: back in at central.
   transferReturn
-  /// Sold at a LubBay site (out, negative). Written by bay sales, not yet built.
+  /// Sold at a LubBay site (out, negative), when the sale is approved.
   sale
+  /// A cancelled approved sale: back at the site.
+  saleReturn
+  /// A stock count approved: the difference between counted and expected, signed.
+  countAdjust
+  /// A pack opened at a site to sell its contents: the pack out (negative)…
+  packOpenOut
+  /// …and what it held in, in the smaller unit sold (positive).
+  packOpenIn
 }
 
 /// The ledger: every change to a batch at central or at a site. Balances on
@@ -3561,6 +3606,10 @@ model LubBayStockMove {
   receipt    LubBayReceipt?   @relation(fields: [receiptId], references: [id])
   transferId String?
   transfer   LubBayTransfer?  @relation(fields: [transferId], references: [id])
+  countId    String?
+  count      LubBayCount?     @relation(fields: [countId], references: [id])
+  saleId     String?
+  sale       LubBaySale?      @relation(fields: [saleId], references: [id])
   createdBy  String
   user       User             @relation("LubBayStockMoveUser", fields: [createdBy], references: [id])
   createdAt  DateTime         @default(now())
@@ -3606,4 +3655,196 @@ model SiteItemPrice {
 
   @@index([siteId, itemUnitId, status])
   @@index([itemUnitId])
+}
+
+enum LubBayBatchOrigin {
+  receipt
+  packOpen
+  count
+}
+
+/// Pay PO: a payment to the supplier against a P.O. A P.O may be paid in
+/// several goes (cash now, MoMo later); never past its total. A payment
+/// entered wrongly is cancelled, kept on record, not deleted.
+model LubBayPoPayment {
+  id           String              @id @default(uuid())
+  receiptId    String
+  receipt      LubBayReceipt       @relation(fields: [receiptId], references: [id])
+  amount       Decimal             @db.Decimal(18, 2)
+  /// The day it was paid (a calendar day).
+  paidOn       DateTime            @db.Date
+  /// Cash, bank, MoMo… — the company account it was paid from.
+  accountId    String
+  account      CompanyAccount      @relation(fields: [accountId], references: [id])
+  /// The bank slip, MoMo transaction or cheque number.
+  reference    String?
+  note         String?             @db.Text
+  status       LubBayPaymentStatus @default(active)
+  createdBy    String
+  creator      User                @relation("LubBayPoPaymentCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime            @default(now())
+  cancelledBy  String?
+  canceller    User?               @relation("LubBayPoPaymentCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt  DateTime?
+  cancelReason String?             @db.Text
+
+  @@index([receiptId, status])
+  @@index([paidOn])
+}
+
+enum LubBayPaymentStatus {
+  active
+  cancelled
+}
+
+enum LubBayDocStatus {
+  draft
+  approved
+  cancelled
+}
+
+/// Stock Evaluation: a stock count at central or at one site on a day. Each
+/// line freezes what the books said (theory) when the count was saved, next
+/// to what was counted (physical) and what the EBM shows. Approving it
+/// adjusts stock by the difference — new ledger rows, nothing rewritten.
+model LubBayCount {
+  id           String            @id @default(uuid())
+  /// `SE-2026-0001`.
+  countNo      String            @unique
+  level        LubBayStockLevel
+  siteId       String?
+  site         TblSite?          @relation(fields: [siteId], references: [id])
+  countDate    DateTime          @db.Date
+  note         String?           @db.Text
+  status       LubBayDocStatus   @default(draft)
+  createdBy    String
+  creator      User              @relation("LubBayCountCreator", fields: [createdBy], references: [id])
+  approvedBy   String?
+  approver     User?             @relation("LubBayCountApprover", fields: [approvedBy], references: [id])
+  approvedAt   DateTime?
+  cancelledBy  String?
+  canceller    User?             @relation("LubBayCountCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt  DateTime?
+  cancelReason String?           @db.Text
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  lines        LubBayCountLine[]
+  moves        LubBayStockMove[]
+
+  @@index([level, siteId, status])
+  @@index([countDate])
+}
+
+model LubBayCountLine {
+  id         String      @id @default(uuid())
+  countId    String
+  count      LubBayCount @relation(fields: [countId], references: [id], onDelete: Cascade)
+  itemId     String
+  item       Item        @relation("LubBayCountLineItem", fields: [itemId], references: [id])
+  itemUnitId String
+  itemUnit   ItemUnit    @relation("LubBayCountLineUnit", fields: [itemUnitId], references: [id])
+  /// What the books held when the count was saved, in this unit.
+  theory     Decimal     @db.Decimal(18, 2)
+  physical   Decimal     @db.Decimal(18, 2)
+  /// What the EBM (the tax till) shows — for the record; moves nothing.
+  ebm        Decimal?    @db.Decimal(18, 2)
+  comment    String?     @db.Text
+
+  @@unique([countId, itemUnitId])
+  @@index([itemId])
+}
+
+/// A bay sale at a LubBay site: products (from the site's stock) and
+/// services (no stock). Written as a draft, approved by an approver — only
+/// then does stock leave. Priced from Site Pricing, else the Item Price,
+/// copied onto each line. Paid by one or more accounts; whatever is unpaid
+/// is the client's credit (Bay Credits).
+model LubBaySale {
+  id           String              @id @default(uuid())
+  /// `BS-2026-0001`.
+  saleNo       String              @unique
+  siteId       String
+  site         TblSite             @relation(fields: [siteId], references: [id])
+  saleDate     DateTime            @db.Date
+  /// The client — required when part of it is on credit.
+  clientId     String?
+  client       Client?             @relation(fields: [clientId], references: [id])
+  /// A walk-in buyer's name, when there is no client record.
+  customerName String?
+  /// The car it was for, when it matters (plate).
+  plate        String?
+  /// A discount off the total (Remises), and who it was granted to.
+  discount     Decimal             @default(0) @db.Decimal(18, 2)
+  discountNote String?
+  /// Sum of the lines, before the discount.
+  total        Decimal             @db.Decimal(18, 2)
+  note         String?             @db.Text
+  status       LubBayDocStatus     @default(draft)
+  createdBy    String
+  creator      User                @relation("LubBaySaleCreator", fields: [createdBy], references: [id])
+  approvedBy   String?
+  approver     User?               @relation("LubBaySaleApprover", fields: [approvedBy], references: [id])
+  approvedAt   DateTime?
+  cancelledBy  String?
+  canceller    User?               @relation("LubBaySaleCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt  DateTime?
+  cancelReason String?             @db.Text
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  lines        LubBaySaleLine[]
+  payments     LubBaySalePayment[]
+  moves        LubBayStockMove[]
+
+  @@index([siteId, saleDate, status])
+  @@index([clientId])
+  @@index([status, createdAt])
+}
+
+model LubBaySaleLine {
+  id         String           @id @default(uuid())
+  saleId     String
+  sale       LubBaySale       @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  itemId     String
+  item       Item             @relation("LubBaySaleLineItem", fields: [itemId], references: [id])
+  itemUnitId String
+  itemUnit   ItemUnit         @relation("LubBaySaleLineUnit", fields: [itemUnitId], references: [id])
+  /// May be a fraction of a pack (half a 500ML bottle), as sold.
+  quantity   Decimal          @db.Decimal(18, 2)
+  factor     Int
+  /// Copied when written: a later price change never rewrites a sale.
+  unitPrice  Decimal          @db.Decimal(18, 2)
+  /// `site` (Site Pricing) or `company` (Item Price).
+  priceFrom  String           @db.VarChar(16)
+  total      Decimal          @db.Decimal(18, 2)
+  /// A service: charged, never taken from stock.
+  isService  Boolean          @default(false)
+  picks      LubBaySalePick[]
+
+  @@index([saleId])
+  @@index([itemId])
+}
+
+/// The batches a sale line was taken from, at the site, in the line's unit.
+model LubBaySalePick {
+  id       String         @id @default(uuid())
+  lineId   String
+  line     LubBaySaleLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  batchId  String
+  batch    LubBayBatch    @relation(fields: [batchId], references: [id])
+  quantity Decimal        @db.Decimal(18, 2)
+
+  @@index([lineId])
+  @@index([batchId])
+}
+
+model LubBaySalePayment {
+  id        String         @id @default(uuid())
+  saleId    String
+  sale      LubBaySale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  accountId String
+  account   CompanyAccount @relation(fields: [accountId], references: [id])
+  amount    Decimal        @db.Decimal(18, 2)
+  reference String?
+
+  @@index([saleId])
 }

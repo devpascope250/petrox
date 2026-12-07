@@ -11,6 +11,13 @@ const receiptSelect = {
   approvedAt: true, deliveredAt: true, createdAt: true,
   supplier: { select: { id: true, name: true } },
   creator: userName,
+  payments: {
+    orderBy: { paidOn: "asc" },
+    select: {
+      id: true, amount: true, paidOn: true, reference: true, status: true, cancelReason: true,
+      account: { select: { id: true, name: true, type: true } }, creator: userName,
+    },
+  },
   approver: userName,
   deliverer: userName,
   lines: {
@@ -23,7 +30,7 @@ const receiptSelect = {
   },
 } satisfies Prisma.LubBayReceiptSelect;
 
-function present({ lines, receivedDate, ...row }: Prisma.LubBayReceiptGetPayload<{ select: typeof receiptSelect }>) {
+function present({ lines, receivedDate, payments, ...row }: Prisma.LubBayReceiptGetPayload<{ select: typeof receiptSelect }>) {
   const presented = lines.map(({ item, quantity, baseQuantity, unitPrice, unitCost, expirationDate, batch, ...line }) => ({
     ...line,
     item: presentItem(item),
@@ -37,12 +44,19 @@ function present({ lines, receivedDate, ...row }: Prisma.LubBayReceiptGetPayload
     expirationDate: day(expirationDate),
     batch: batch ? { id: batch.id, onHand: Number(batch.onHand) } : null,
   }));
+  const totalPrice = Math.round(presented.reduce((sum, line) => sum + (line.totalPrice ?? 0), 0) * 100) / 100;
+  const paid = Math.round(payments.filter((p) => p.status === "active").reduce((sum, p) => sum + Number(p.amount), 0) * 100) / 100;
   return {
     ...row,
     receivedDate: day(receivedDate),
     lines: presented,
     /** The order's total, over the lines that carry a price. */
-    totalPrice: Math.round(presented.reduce((sum, line) => sum + (line.totalPrice ?? 0), 0) * 100) / 100,
+    totalPrice,
+    /** Pay PO: what is paid to the supplier so far, and what is still owed. */
+    paid,
+    balance: Math.round((totalPrice - paid) * 100) / 100,
+    payState: row.type !== "supplier" ? null : paid <= 0 ? "unpaid" : paid >= totalPrice ? "paid" : "part",
+    payments: payments.map(({ amount, paidOn, ...p }) => ({ ...p, amount: Number(amount), paidOn: day(paidOn) })),
   };
 }
 
@@ -51,12 +65,13 @@ function present({ lines, receivedDate, ...row }: Prisma.LubBayReceiptGetPayload
  * as bought — 10 cartons are 10 cartons of that unit, at its U.P each.
  */
 async function putInStock(tx: Db, receiptId: string, userId: string) {
-  const lines = await tx.lubBayReceiptLine.findMany({ where: { receiptId } });
+  const lines = await tx.lubBayReceiptLine.findMany({ where: { receiptId }, include: { receipt: { select: { receiptNo: true } } } });
   for (const line of lines) {
     const batch = await tx.lubBayBatch.create({
       data: {
         itemId: line.itemId, itemUnitId: line.itemUnitId, receiptLineId: line.id, expirationDate: line.expirationDate,
         unitCost: line.unitCost, received: line.quantity, onHand: line.quantity,
+        reference: line.receipt.receiptNo, lotNumber: line.lotNumber,
       },
     });
     await tx.lubBayStockMove.create({
@@ -222,6 +237,9 @@ export class LubBayReceipts {
    */
   async cancel(id: string, userId: string) {
     const current = await this.find(id);
+    if (current.paid > 0) {
+      throw new BusinessError("LUBBAY_RECEIPT_PAID", `${current.receiptNo} has payments on it — cancel them on Pay PO first`);
+    }
     if (current.status === "approved") await assertApprover(this.db, userId, "LUBBAY_RECEIPT");
     else if (current.status !== "draft") {
       throw new BusinessError("LUBBAY_RECEIPT_NOT_CANCELLABLE", `${current.receiptNo} is ${current.status} and can no longer be cancelled`);

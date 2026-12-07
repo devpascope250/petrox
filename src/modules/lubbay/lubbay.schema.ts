@@ -10,7 +10,7 @@ const text = (max: number) => z.preprocess(
 );
 const quantitySchema = z.coerce.number("Enter a quantity").positive("Must be more than zero").max(1e12);
 
-export const approvalTypes = ["LUBBAY_RECEIPT", "LUBBAY_TRANSFER"] as const;
+export const approvalTypes = ["LUBBAY_RECEIPT", "LUBBAY_TRANSFER", "LUBBAY_COUNT", "LUBBAY_SALE"] as const;
 
 export const approverBodySchema = z.object({
   userId: uuidSchema,
@@ -91,6 +91,102 @@ export const listQuerySchema = pagedDatesQuerySchema.extend({
 });
 
 
+const money = z.coerce.number("Enter an amount").positive("Must be more than zero").max(1e13);
+const search = z.string().trim().max(100).optional().transform((v) => v || undefined);
+
+/** Pay PO: one payment against one P.O. */
+export const paymentBodySchema = z.object({
+  receiptId: uuidSchema,
+  amount: money,
+  paidOn: daySchema,
+  accountId: z.string().trim().min(1, "Choose the account"),
+  reference: text(100),
+  note: text(2000),
+});
+
+export const paymentListQuerySchema = pagedDatesQuerySchema.extend({
+  status: z.enum(["active", "cancelled"]).optional(),
+  accountId: z.string().trim().optional(),
+  supplierId: uuidSchema.optional(),
+  receiptId: uuidSchema.optional(),
+  search,
+});
+
+export const payableQuerySchema = pagedDatesQuerySchema.extend({ search });
+
+/** Stock Evaluation: counted lines at central (no siteId) or one site. */
+export const countBodySchema = z.object({
+  siteId: uuidSchema.nullable().optional(),
+  countDate: daySchema,
+  note: text(2000),
+  lines: z.array(z.object({
+    itemUnitId: uuidSchema,
+    physical: z.coerce.number("Enter what was counted").min(0).max(1e12),
+    ebm: z.preprocess((v) => (v === "" || v === undefined ? null : v), z.coerce.number().min(0).max(1e12).nullable()),
+    comment: text(500),
+  })).min(1, "Count at least one product").max(2000),
+});
+
+export const countListQuerySchema = pagedDatesQuerySchema.extend({
+  /** A site's id, or `central`. */
+  siteId: z.string().trim().optional(),
+  status: z.enum(["draft", "approved", "cancelled"]).optional(),
+  search,
+});
+
+export const countSheetQuerySchema = z.object({ siteId: uuidSchema.optional() });
+
+/** A bay sale: products and services, paid by accounts, the rest on the client's credit. */
+export const saleBodySchema = z.object({
+  siteId: uuidSchema,
+  saleDate: daySchema,
+  clientId: uuidSchema.nullable().optional(),
+  customerName: text(120),
+  plate: text(30),
+  discount: z.coerce.number().min(0).max(1e13).default(0),
+  discountNote: text(200),
+  note: text(2000),
+  lines: z.array(z.object({
+    itemId: uuidSchema,
+    itemUnitId: uuidSchema,
+    /** May be a fraction of a pack — half a 500ML bottle. */
+    quantity: z.coerce.number("Enter a quantity").positive("Must be more than zero").max(1e9),
+  })).min(1, "Add at least one product or service").max(200),
+  payments: z.array(z.object({
+    accountId: z.string().trim().min(1, "Choose the account"),
+    amount: money,
+    reference: text(100),
+  })).max(10).default([]),
+});
+
+export const saleListQuerySchema = pagedDatesQuerySchema.extend({
+  siteId: uuidSchema.optional(),
+  status: z.enum(["draft", "approved", "cancelled"]).optional(),
+  clientId: uuidSchema.optional(),
+  search,
+});
+
+/** Reports over a period; the dates are required, so a report never reads the whole table. */
+const periodSchema = z.object({ startDate: z.coerce.date(), endDate: z.coerce.date() });
+
+export const transferReportQuerySchema = periodSchema.extend({
+  type: z.enum(["sent", "received"]).default("sent"),
+  siteId: uuidSchema.optional(),
+});
+
+export const periodReportQuerySchema = periodSchema.extend({
+  siteId: uuidSchema.optional(),
+  supplierId: uuidSchema.optional(),
+  clientId: uuidSchema.optional(),
+});
+
+export const yearReportQuerySchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2100),
+  siteId: uuidSchema.optional(),
+});
+
+export const dayReportQuerySchema = z.object({ date: daySchema, siteId: uuidSchema.optional() });
+
 /** Stock status for a period: central, or one site; filtered like the Items page. */
 export const stockStatusQuerySchema = pagedDatesQuerySchema.extend({
   siteId: uuidSchema.optional(),
@@ -107,4 +203,16 @@ export type SitePriceListQuery = z.infer<typeof sitePriceListQuerySchema>;
 export type TransferBody = z.infer<typeof transferBodySchema>;
 export type ReceiveBody = z.infer<typeof receiveBodySchema>;
 export type ListQuery = z.infer<typeof listQuerySchema>;
+export type PaymentBody = z.infer<typeof paymentBodySchema>;
+export type PaymentListQuery = z.infer<typeof paymentListQuerySchema>;
+export type PayableQuery = z.infer<typeof payableQuerySchema>;
+export type CountBody = z.infer<typeof countBodySchema>;
+export type CountListQuery = z.infer<typeof countListQuerySchema>;
+export type CountSheetQuery = z.infer<typeof countSheetQuerySchema>;
+export type SaleBody = z.infer<typeof saleBodySchema>;
+export type SaleListQuery = z.infer<typeof saleListQuerySchema>;
+export type TransferReportQuery = z.infer<typeof transferReportQuerySchema>;
+export type PeriodReportQuery = z.infer<typeof periodReportQuerySchema>;
+export type YearReportQuery = z.infer<typeof yearReportQuerySchema>;
+export type DayReportQuery = z.infer<typeof dayReportQuerySchema>;
 export type ApprovalTypeName = (typeof approvalTypes)[number];

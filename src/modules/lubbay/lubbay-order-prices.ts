@@ -43,7 +43,8 @@ export class LubBayOrderPrices {
       this.db.itemUnit.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: [{ item: { name: "asc" } }, { factorialValue: "asc" }],
+        // By parent first, so the page can show them grouped under their Item.
+        orderBy: [{ item: { itemClass: { name: "asc" } } }, { item: { name: "asc" } }, { factorialValue: "asc" }],
         select: {
           id: true, factorialValue: true, unit: { select: { id: true, code: true, name: true } }, item: itemRef,
           lubBayOrderPrices: { where: { status: "active" }, take: 1, ...priceRow },

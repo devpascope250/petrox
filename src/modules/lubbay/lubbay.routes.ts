@@ -8,10 +8,18 @@ import { LubBayStockStatus } from "./lubbay-stock-status.js";
 import { ModuleApprovers } from "./lubbay-shared.js";
 import { LubBayOrderPrices } from "./lubbay-order-prices.js";
 import { LubBaySitePrices } from "./lubbay-site-prices.js";
+import { LubBayPoPayments } from "./lubbay-po-payments.js";
+import { LubBayCounts } from "./lubbay-counts.js";
+import { LubBaySales } from "./lubbay-sales.js";
+import { LubBayReports } from "./lubbay-reports.js";
 import {
   approverBodySchema, approvalTypes, cancelBodySchema, deliverBodySchema, listQuerySchema, orderPriceBodySchema,
   orderPriceListQuerySchema, receiptBodySchema, sitePriceBodySchema, sitePriceListQuerySchema, sitePriceRefSchema, receiveBodySchema,
   stockStatusQuerySchema, transferBodySchema,
+  paymentBodySchema, paymentListQuerySchema, payableQuerySchema,
+  countBodySchema, countListQuerySchema, countSheetQuerySchema,
+  saleBodySchema, saleListQuerySchema,
+  transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema,
 } from "./lubbay.schema.js";
 import { z } from "zod";
 
@@ -28,6 +36,10 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   const approvers = new ModuleApprovers(app.prisma);
   const orderPrices = new LubBayOrderPrices(app.prisma);
   const sitePrices = new LubBaySitePrices(app.prisma);
+  const payments = new LubBayPoPayments(app.prisma);
+  const counts = new LubBayCounts(app.prisma);
+  const sales = new LubBaySales(app.prisma);
+  const reports = new LubBayReports(app.prisma);
   const user = (request: { contextUser?: { userId: string } | null }) => request.contextUser!.userId;
   const id = (request: { params: unknown }) => parseInput(idParamsSchema, request.params).id;
 
@@ -88,6 +100,77 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await receipts.deliver(id(request), parseInput(deliverBodySchema, request.body), user(request))));
   app.post("/receipts/:id/cancel", { preHandler: [app.authenticate, receiptEdit] }, async (request) =>
     success(await receipts.cancel(id(request), user(request))));
+
+  // Pay PO: paying suppliers for P.Os, in one or more goes.
+  const payRead = app.authorize("lubbay.payments.read", "lubbay.payments.manage");
+  const payWrite = app.authorize("lubbay.payments.create", "lubbay.payments.manage");
+  app.get("/payments", { preHandler: [app.authenticate, payRead] }, async (request) =>
+    success(await payments.list(parseInput(paymentListQuerySchema, request.query))));
+  app.get("/payments/payable", { preHandler: [app.authenticate, payRead] }, async (request) =>
+    success(await payments.payable(parseInput(payableQuerySchema, request.query))));
+  app.get("/payments/accounts", { preHandler: [app.authenticate, payRead] }, async () => success(await payments.accounts()));
+  app.post("/payments", { preHandler: [app.authenticate, payWrite] }, async (request, reply) =>
+    created(reply, await payments.create(parseInput(paymentBodySchema, request.body), user(request))));
+  app.post("/payments/:id/cancel", { preHandler: [app.authenticate, app.authorize("lubbay.payments.edit", "lubbay.payments.manage")] }, async (request) =>
+    success(await payments.cancel(id(request), parseInput(cancelBodySchema, request.body).reason, user(request))));
+
+  // Stock Evaluation: counts at central or a site; approving adjusts stock (ModuleApprover LUBBAY_COUNT).
+  const countRead = app.authorize("lubbay.counts.read", "lubbay.counts.manage");
+  const countWrite = app.authorize("lubbay.counts.create", "lubbay.counts.manage");
+  const countEdit = app.authorize("lubbay.counts.edit", "lubbay.counts.manage");
+  app.get("/counts", { preHandler: [app.authenticate, countRead] }, async (request) =>
+    success(await counts.list(parseInput(countListQuerySchema, request.query), request.contextUser!)));
+  app.get("/counts/sites", { preHandler: [app.authenticate, countRead] }, async () => success(await sitePrices.sites()));
+  app.get("/counts/sheet", { preHandler: [app.authenticate, app.authorize("lubbay.counts.create", "lubbay.counts.edit", "lubbay.counts.manage")] }, async (request) =>
+    success(await counts.sheet(parseInput(countSheetQuerySchema, request.query), request.contextUser!)));
+  app.get("/counts/:id", { preHandler: [app.authenticate, countRead] }, async (request) => success(await counts.find(id(request), request.contextUser!)));
+  app.post("/counts", { preHandler: [app.authenticate, countWrite] }, async (request, reply) =>
+    created(reply, await counts.create(parseInput(countBodySchema, request.body), request.contextUser!)));
+  app.put("/counts/:id", { preHandler: [app.authenticate, countEdit] }, async (request) =>
+    success(await counts.update(id(request), parseInput(countBodySchema, request.body), request.contextUser!)));
+  app.post("/counts/:id/approve", { preHandler: [app.authenticate, countRead] }, async (request) =>
+    success(await counts.approve(id(request), user(request))));
+  app.post("/counts/:id/cancel", { preHandler: [app.authenticate, countEdit] }, async (request) =>
+    success(await counts.cancel(id(request), parseInput(cancelBodySchema, request.body).reason, request.contextUser!)));
+
+  // Selling Items: bay sales at a site; approving takes stock (ModuleApprover LUBBAY_SALE).
+  const saleRead = app.authorize("lubbay.sales.read", "lubbay.sales.manage");
+  const saleWrite = app.authorize("lubbay.sales.create", "lubbay.sales.manage");
+  const saleEdit = app.authorize("lubbay.sales.edit", "lubbay.sales.manage");
+  // A site-bound seller's own site is used whatever is asked.
+  const siteQuery = z.object({ siteId: z.uuid().optional() });
+  app.get("/sales", { preHandler: [app.authenticate, saleRead] }, async (request) =>
+    success(await sales.list(parseInput(saleListQuerySchema, request.query), request.contextUser!)));
+  app.get("/sales/sites", { preHandler: [app.authenticate, saleRead] }, async () => success(await sitePrices.sites()));
+  app.get("/sales/options", { preHandler: [app.authenticate, app.authorize("lubbay.sales.create", "lubbay.sales.edit", "lubbay.sales.manage")] }, async (request) =>
+    success(await sales.options(parseInput(siteQuery, request.query).siteId, request.contextUser!)));
+  app.get("/sales/clients", { preHandler: [app.authenticate, app.authorize("lubbay.sales.create", "lubbay.sales.edit", "lubbay.sales.manage")] }, async (request) =>
+    success(await sales.clients(parseInput(z.object({ search: z.string().trim().max(100).optional() }), request.query).search)));
+  app.get("/sales/:id", { preHandler: [app.authenticate, saleRead] }, async (request) => success(await sales.find(id(request), request.contextUser!)));
+  app.post("/sales", { preHandler: [app.authenticate, saleWrite] }, async (request, reply) =>
+    created(reply, await sales.create(parseInput(saleBodySchema, request.body), request.contextUser!)));
+  app.put("/sales/:id", { preHandler: [app.authenticate, saleEdit] }, async (request) =>
+    success(await sales.update(id(request), parseInput(saleBodySchema, request.body), request.contextUser!)));
+  app.post("/sales/:id/approve", { preHandler: [app.authenticate, saleRead] }, async (request) =>
+    success(await sales.approve(id(request), user(request))));
+  app.post("/sales/:id/cancel", { preHandler: [app.authenticate, saleEdit] }, async (request) =>
+    success(await sales.cancel(id(request), parseInput(cancelBodySchema, request.body).reason, request.contextUser!)));
+
+  // Main stock report.
+  const reportRead = app.authorize("lubbay.reports.read", "lubbay.reports.manage");
+  app.get("/reports/transfers", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.transfers(parseInput(transferReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/reports/purchase-orders", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.purchaseOrders(parseInput(periodReportQuerySchema, request.query))));
+  app.get("/reports/monthly-receipts", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.monthlyReceipts(parseInput(yearReportQuerySchema, request.query))));
+  app.get("/reports/monthly-sales", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.monthlySales(parseInput(yearReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/reports/day-sheet", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.daySheet(parseInput(dayReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/reports/credits", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.credits(parseInput(periodReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/reports/sites", { preHandler: [app.authenticate, reportRead] }, async () => success(await sitePrices.sites()));
 
   const transferRead = app.authorize("lubbay.transfers.read", "lubbay.transfers.receive", "lubbay.transfers.manage");
   const transferWrite = app.authorize("lubbay.transfers.create", "lubbay.transfers.manage");

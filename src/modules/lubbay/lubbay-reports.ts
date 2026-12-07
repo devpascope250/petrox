@@ -1,0 +1,242 @@
+import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import { NotFoundError } from "../../utils/errors.js";
+import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { day, itemRef, presentItem, unitRef } from "./lubbay-shared.js";
+import { poBalances } from "./lubbay-po-payments.js";
+import { presentSale } from "./lubbay-sales.js";
+import type { DayReportQuery, PeriodReportQuery, TransferReportQuery, YearReportQuery } from "./lubbay.schema.js";
+
+const round = (n: number) => Math.round(n * 100) / 100;
+const MONTHS = 12;
+const months = () => Array.from({ length: MONTHS }, () => 0);
+/** The product group a line is summed under on the day sheet: its Item (Lubrifiants, Pneus…), or its Class. */
+const groupOf = (path: string[]) => (path.length > 2 ? path[1] : path[0]) ?? "—";
+
+const saleReportSelect = {
+  id: true, saleNo: true, saleDate: true, customerName: true, plate: true, discount: true, discountNote: true,
+  total: true, note: true, status: true, approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
+  site: { select: { id: true, name: true } },
+  client: { select: { id: true, clientCode: true, name: true } },
+  creator: { select: { id: true, firstName: true, lastName: true } },
+  approver: { select: { id: true, firstName: true, lastName: true } },
+  canceller: { select: { id: true, firstName: true, lastName: true } },
+  lines: {
+    orderBy: { id: "asc" },
+    select: {
+      id: true, quantity: true, factor: true, unitPrice: true, priceFrom: true, total: true, isService: true, item: itemRef, itemUnit: unitRef,
+      picks: { select: { id: true, quantity: true, batch: { select: { id: true, reference: true, expirationDate: true, origin: true } } } },
+    },
+  },
+  payments: { orderBy: { id: "asc" }, select: { id: true, amount: true, reference: true, account: { select: { id: true, code: true, name: true, type: true } } } },
+} satisfies Prisma.LubBaySaleSelect;
+
+/**
+ * "Main stock report", as the old system's menu named it: read-only reports
+ * off the LubBay documents — transfers, P.Os and their payment, monthly
+ * receipts and sales, a site's day sheet (Feuille de Tour – Bay) and the
+ * clients' bay credits. Site staff only ever see their own site.
+ */
+export class LubBayReports {
+  constructor(private db: PrismaClient) {}
+
+  private siteOf(actor: AuthUser, siteId?: string) {
+    return isSiteBound(actor) ? (actor.siteId ?? "none") : siteId;
+  }
+
+  /** Transfer report(s): what was sent (approved) or received, per line, in a period. */
+  async transfers(query: TransferReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId);
+    const received = query.type === "received";
+    const range = { gte: query.startDate, lte: query.endDate };
+    const rows = await this.db.lubBayTransferLine.findMany({
+      where: {
+        transfer: {
+          ...(siteId ? { siteId } : {}),
+          ...(received ? { status: "received", receivedAt: range } : { status: { in: ["approved", "received"] }, approvedAt: range }),
+        },
+      },
+      select: {
+        id: true, quantity: true, receivedQuantity: true, item: itemRef, itemUnit: unitRef,
+        transfer: { select: { id: true, transferNo: true, status: true, approvedAt: true, receivedAt: true, site: { select: { id: true, name: true } } } },
+      },
+      orderBy: [{ transfer: received ? { receivedAt: "desc" } : { approvedAt: "desc" } }, { id: "asc" }],
+      take: 5000,
+    });
+    const lines = rows.map(({ item, quantity, receivedQuantity, transfer, ...row }) => {
+      const sent = Number(quantity);
+      const got = receivedQuantity === null ? null : Number(receivedQuantity);
+      return {
+        ...row, item: presentItem(item), transfer: { id: transfer.id, transferNo: transfer.transferNo, status: transfer.status },
+        site: transfer.site, date: (received ? transfer.receivedAt : transfer.approvedAt)?.toISOString() ?? null,
+        sent, received: got, short: got === null ? null : round(sent - got),
+      };
+    });
+    return { type: query.type, lines, totals: { lines: lines.length, transfers: new Set(lines.map((l) => l.transfer.id)).size } };
+  }
+
+  /** General PO / PO By Supplier: P.Os raised in a period, line by line, with what is paid; and per supplier. */
+  async purchaseOrders(query: PeriodReportQuery) {
+    const receipts = await this.db.lubBayReceipt.findMany({
+      where: {
+        type: "supplier", status: { in: ["approved", "delivered"] }, createdAt: { gte: query.startDate, lte: query.endDate },
+        ...(query.supplierId ? { supplierId: query.supplierId } : {}),
+      },
+      select: {
+        id: true, receiptNo: true, status: true, createdAt: true, receivedDate: true, reference: true,
+        supplier: { select: { id: true, name: true } },
+        lines: { orderBy: { id: "asc" }, select: { id: true, quantity: true, unitPrice: true, item: itemRef, itemUnit: unitRef } },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    const balances = await poBalances(this.db, receipts.map((r) => r.id));
+    const orders = receipts.map(({ lines, receivedDate, ...row }) => ({
+      ...row, receivedDate: day(receivedDate), ...balances.get(row.id)!,
+      lines: lines.map(({ item, quantity, unitPrice, ...line }) => ({
+        ...line, item: presentItem(item), quantity: Number(quantity), unitPrice: unitPrice === null ? null : Number(unitPrice),
+        totalPrice: unitPrice === null ? null : Number(quantity.mul(unitPrice).toFixed(2)),
+      })),
+    }));
+    const bySupplier = new Map<string, { supplier: { id: string; name: string }; orders: number; total: number; paid: number; balance: number }>();
+    for (const order of orders) {
+      const supplier = order.supplier ?? { id: "none", name: "—" };
+      const row = bySupplier.get(supplier.id) ?? { supplier, orders: 0, total: 0, paid: 0, balance: 0 };
+      row.orders += 1; row.total = round(row.total + order.total); row.paid = round(row.paid + order.paid); row.balance = round(row.balance + order.balance);
+      bySupplier.set(supplier.id, row);
+    }
+    const sum = (key: "total" | "paid" | "balance") => round(orders.reduce((s, o) => s + o[key], 0));
+    return {
+      orders, suppliers: [...bySupplier.values()].sort((a, b) => b.total - a.total),
+      totals: { orders: orders.length, total: sum("total"), paid: sum("paid"), balance: sum("balance") },
+    };
+  }
+
+  /** Monthly Product Receipt: what P.Os delivered into central, per unit, month by month. */
+  async monthlyReceipts(query: YearReportQuery) {
+    const lines = await this.db.lubBayReceiptLine.findMany({
+      where: { receipt: { type: "supplier", status: "delivered", receivedDate: { gte: new Date(Date.UTC(query.year, 0, 1)), lt: new Date(Date.UTC(query.year + 1, 0, 1)) } } },
+      select: { quantity: true, unitPrice: true, item: itemRef, itemUnit: unitRef, receipt: { select: { receivedDate: true } } },
+    });
+    return this.monthly(lines.map((line) => ({
+      item: line.item, itemUnit: line.itemUnit, month: line.receipt.receivedDate!.getUTCMonth(),
+      quantity: Number(line.quantity), amount: line.unitPrice === null ? 0 : Number(line.quantity.mul(line.unitPrice)),
+    })), query.year);
+  }
+
+  /** Sells Product Monthly / Sells Amount Monthly: approved bay sales per unit, month by month. */
+  async monthlySales(query: YearReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId);
+    const lines = await this.db.lubBaySaleLine.findMany({
+      where: { sale: { status: "approved", ...(siteId ? { siteId } : {}), saleDate: { gte: new Date(Date.UTC(query.year, 0, 1)), lt: new Date(Date.UTC(query.year + 1, 0, 1)) } } },
+      select: { quantity: true, total: true, item: itemRef, itemUnit: unitRef, sale: { select: { saleDate: true } } },
+    });
+    return this.monthly(lines.map((line) => ({
+      item: line.item, itemUnit: line.itemUnit, month: line.sale.saleDate.getUTCMonth(), quantity: Number(line.quantity), amount: Number(line.total),
+    })), query.year);
+  }
+
+  private monthly(
+    rows: Array<{ item: Prisma.ItemGetPayload<typeof itemRef>; itemUnit: Prisma.ItemUnitGetPayload<typeof unitRef>; month: number; quantity: number; amount: number }>,
+    year: number,
+  ) {
+    const byUnit = new Map<string, { item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string }; quantity: number[]; amount: number[] }>();
+    const monthTotals = months();
+    for (const row of rows) {
+      const entry = byUnit.get(row.itemUnit.id) ?? { item: presentItem(row.item), unit: row.itemUnit.unit, quantity: months(), amount: months() };
+      entry.quantity[row.month] = round(entry.quantity[row.month] + row.quantity);
+      entry.amount[row.month] = round(entry.amount[row.month] + row.amount);
+      monthTotals[row.month] = round(monthTotals[row.month] + row.amount);
+      byUnit.set(row.itemUnit.id, entry);
+    }
+    const units = [...byUnit.values()]
+      .map((entry) => ({ ...entry, key: entry.unit.id, totalQuantity: round(entry.quantity.reduce((a, b) => a + b, 0)), totalAmount: round(entry.amount.reduce((a, b) => a + b, 0)) }))
+      .sort((a, b) => a.item.path.join(" › ").localeCompare(b.item.path.join(" › ")) || a.unit.code.localeCompare(b.unit.code));
+    return { year, units, monthTotals, total: round(monthTotals.reduce((a, b) => a + b, 0)) };
+  }
+
+  /**
+   * Feuille de Tour – Bay: one site's day. Sales per product group, the month
+   * so far, how it was paid (cash, electronic, credit), the discounts, and the
+   * gap between what was sold and what is accounted for. Approved sales only.
+   */
+  async daySheet(query: DayReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId);
+    if (!siteId) throw new NotFoundError("Site");
+    const site = await this.db.tblSite.findUnique({ where: { id: siteId }, select: { id: true, name: true } });
+    if (!site) throw new NotFoundError("Site");
+    const dayStart = query.date;
+    const monthStart = new Date(Date.UTC(dayStart.getUTCFullYear(), dayStart.getUTCMonth(), 1));
+    const [sales, month, drafts] = await Promise.all([
+      this.db.lubBaySale.findMany({ where: { siteId, status: "approved", saleDate: dayStart }, select: saleReportSelect, orderBy: { createdAt: "asc" } }),
+      this.db.lubBaySaleLine.findMany({
+        where: { sale: { siteId, status: "approved", saleDate: { gte: monthStart, lt: dayStart } } },
+        select: { total: true, item: itemRef },
+      }),
+      this.db.lubBaySale.count({ where: { siteId, status: "draft", saleDate: dayStart } }),
+    ]);
+    const presented = sales.map(presentSale);
+
+    const groups = new Map<string, { group: string; today: number; before: number }>();
+    const group = (name: string) => groups.get(name) ?? (groups.set(name, { group: name, today: 0, before: 0 }), groups.get(name)!);
+    for (const sale of presented) for (const line of sale.lines) group(groupOf(line.item.path)).today += line.total;
+    for (const line of month) group(groupOf(presentItem(line.item).path)).before += Number(line.total);
+
+    const accounts = new Map<string, { account: { id: string; name: string; type: string }; amount: number }>();
+    for (const sale of presented) for (const p of sale.payments) {
+      const row = accounts.get(p.account.id) ?? { account: p.account, amount: 0 };
+      row.amount = round(row.amount + p.amount); accounts.set(p.account.id, row);
+    }
+    const payments = [...accounts.values()];
+    const cash = round(payments.filter((p) => p.account.type === "cash").reduce((s, p) => s + p.amount, 0));
+    const electronic = round(payments.filter((p) => p.account.type !== "cash").reduce((s, p) => s + p.amount, 0));
+    const total = round(presented.reduce((s, sale) => s + sale.total, 0));
+    const discount = round(presented.reduce((s, sale) => s + sale.discount, 0));
+    const credit = round(presented.reduce((s, sale) => s + sale.credit, 0));
+
+    return {
+      site, date: day(dayStart), pendingDrafts: drafts,
+      groups: [...groups.values()]
+        .map((g) => ({ group: g.group, today: round(g.today), before: round(g.before), cumul: round(g.today + g.before) }))
+        .sort((a, b) => a.group.localeCompare(b.group)),
+      payments,
+      credits: presented.filter((s) => s.credit > 0).map((s) => ({ saleNo: s.saleNo, client: s.client, customerName: s.customerName, amount: s.credit })),
+      discounts: presented.filter((s) => s.discount > 0).map((s) => ({ saleNo: s.saleNo, beneficiary: s.discountNote, amount: s.discount })),
+      summary: {
+        /** Vente total: everything sold, before discounts. */
+        total,
+        discount,
+        /** What the buyers owed after discounts. */
+        net: round(total - discount),
+        electronic, cash, credit,
+        /** Écart: owed less what is accounted for (cash, electronic, credit). Zero when it all adds up. */
+        gap: round(total - discount - cash - electronic - credit),
+        sales: presented.length,
+      },
+      sales: presented,
+    };
+  }
+
+  /** Bay Credits: approved sales left partly or wholly unpaid, line by line, per client. */
+  async credits(query: PeriodReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId);
+    const sales = await this.db.lubBaySale.findMany({
+      where: {
+        status: "approved", saleDate: { gte: query.startDate, lte: query.endDate },
+        ...(siteId ? { siteId } : {}), ...(query.clientId ? { clientId: query.clientId } : {}),
+      },
+      select: saleReportSelect,
+      orderBy: [{ saleDate: "asc" }, { createdAt: "asc" }],
+    });
+    const owing = sales.map(presentSale).filter((sale) => sale.credit > 0);
+    const byClient = new Map<string, { client: { id: string; clientCode: string; name: string | null } | null; sales: number; credit: number }>();
+    for (const sale of owing) {
+      const key = sale.client?.id ?? "none";
+      const row = byClient.get(key) ?? { client: sale.client, sales: 0, credit: 0 };
+      row.sales += 1; row.credit = round(row.credit + sale.credit); byClient.set(key, row);
+    }
+    return {
+      sales: owing,
+      clients: [...byClient.values()].sort((a, b) => b.credit - a.credit),
+      totals: { sales: owing.length, credit: round(owing.reduce((s, x) => s + x.credit, 0)) },
+    };
+  }
+}

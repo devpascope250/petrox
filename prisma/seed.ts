@@ -200,7 +200,11 @@ export const MODULE_TREE: ModuleNode[] = [
     { code: "LUBBAY_ORDER_PRICING", name: "Order Pricing", icon: "Tags", prefix: "lubbay.order.pricing" },
     { code: "LUBBAY_SITE_PRICING", name: "Site Pricing", icon: "Store", prefix: "lubbay.site.pricing" },
     { code: "LUBBAY_RECEIPTS", name: "Orders", icon: "PackagePlus", prefix: "lubbay.receipts", extraActions: ["receive"] },
+    { code: "LUBBAY_PAY_PO", name: "Pay PO", icon: "Wallet", prefix: "lubbay.payments" },
+    { code: "LUBBAY_STOCK_EVALUATION", name: "Stock Evaluation", icon: "ClipboardCheck", prefix: "lubbay.counts" },
     { code: "LUBBAY_TRANSFERS", name: "Transfer Items", icon: "Truck", prefix: "lubbay.transfers", extraActions: ["receive"] },
+    { code: "LUBBAY_SALES", name: "Selling Items", icon: "ShoppingCart", prefix: "lubbay.sales" },
+    { code: "LUBBAY_REPORTS", name: "Main stock report", icon: "FileChartColumn", prefix: "lubbay.reports" },
     { code: "MODULE_APPROVERS", name: "Approvers", icon: "BadgeCheck", prefix: "module.approvers" },
   ] },
 ];

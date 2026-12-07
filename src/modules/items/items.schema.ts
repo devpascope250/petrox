@@ -19,6 +19,8 @@ export const createItemSchema = z.object({
     // Both optional: left out keeps what is there, null clears it.
     itemCode: itemCodeSchema.optional(),
     expirationDate: expirationDateSchema.optional(),
+    /** Labour sold at the bay (wheel alignment, tyre fitting): charged, never stocked. Left out keeps what is there. */
+    isService: z.boolean().optional(),
     parentId: z.uuid().optional().nullable(),
     baseUnitId: z.uuid().optional().nullable(),
     units: z.array(

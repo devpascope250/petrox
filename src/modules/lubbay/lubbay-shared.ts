@@ -25,10 +25,34 @@ export async function isApprover(db: Db, userId: string, type: ApprovalTypeName)
   return Boolean(await db.moduleApprover.findFirst({ where: { userId, type, status: "active" }, select: { id: true } }));
 }
 
+const APPROVES: Record<ApprovalTypeName, string> = {
+  LUBBAY_RECEIPT: "Orders (P.Os and opening stock)",
+  LUBBAY_TRANSFER: "Transfer Items",
+  LUBBAY_COUNT: "Stock Evaluation",
+  LUBBAY_SALE: "Bay sales",
+};
+
 export async function assertApprover(db: Db, userId: string, type: ApprovalTypeName) {
   if (!(await isApprover(db, userId, type))) {
-    throw forbidden(`You are not an approver for ${type === "LUBBAY_RECEIPT" ? "Orders (P.Os and opening stock)" : "Transfer Items"}. Ask to be added on the Approvers page.`);
+    throw forbidden(`You are not an approver for ${APPROVES[type]}. Ask to be added on the Approvers page.`);
   }
+}
+
+/** Whether this person works at the site: their home site, or one they are assigned to. */
+export async function assignedTo(db: Db, actor: { userId: string; siteId?: string | null }, siteId: string) {
+  if (actor.siteId === siteId) return true;
+  return Boolean(await db.userSites.findFirst({ where: { userId: actor.userId, siteId, status: "active" }, select: { id: true } }));
+}
+
+export function minOf(a: Prisma.Decimal, b: Prisma.Decimal) {
+  return a.lessThan(b) ? a : b;
+}
+
+/** Soonest expiry first; undated last; then the oldest. */
+export function fefo<T extends { expirationDate: Date | null; createdAt: Date }>(rows: T[]) {
+  return rows.sort((a, b) =>
+    (a.expirationDate?.getTime() ?? Infinity) - (b.expirationDate?.getTime() ?? Infinity)
+    || a.createdAt.getTime() - b.createdAt.getTime());
 }
 
 /**

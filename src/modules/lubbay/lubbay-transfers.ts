@@ -21,7 +21,7 @@ const transferSelect = {
         orderBy: { id: "asc" },
         select: {
           id: true, quantity: true, received: true,
-          batch: { select: { id: true, expirationDate: true, receiptLine: { select: { lotNumber: true, receipt: { select: { receiptNo: true } } } } } },
+          batch: { select: { id: true, expirationDate: true, lotNumber: true, reference: true } },
         },
       },
     },
@@ -43,7 +43,7 @@ function present({ lines, ...row }: Prisma.LubBayTransferGetPayload<{ select: ty
         received: received === null ? null : Number(received),
         batch: {
           id: batch.id, expirationDate: day(batch.expirationDate),
-          lotNumber: batch.receiptLine.lotNumber, receiptNo: batch.receiptLine.receipt.receiptNo,
+          lotNumber: batch.lotNumber, receiptNo: batch.reference,
         },
       })),
     })),

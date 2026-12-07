@@ -48,6 +48,7 @@ export class ItemsRepository {
         descriptions: data.descriptions,
         itemCode: data.itemCode,
         expirationDate: data.expirationDate,
+        isService: data.isService,
         baseUnitId: data.baseUnitId,
         parentId: data.parentId,
         itemUnits: {
@@ -69,7 +70,7 @@ export class ItemsRepository {
     return await this.db.$transaction(async(tx) => {
       await tx.item.update({ where: {id},data: {
         baseUnitId: data.baseUnitId, parentId: data.parentId, name: data.name, descriptions: data.descriptions,
-        itemCode: data.itemCode, expirationDate: data.expirationDate,
+        itemCode: data.itemCode, expirationDate: data.expirationDate, isService: data.isService,
       }});
       // No `units` in the request means "leave the units alone" — they are
       // managed on their own page too, and an item edit must not wipe them.
