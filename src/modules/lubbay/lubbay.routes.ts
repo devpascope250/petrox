@@ -19,7 +19,7 @@ import {
   paymentBodySchema, paymentListQuerySchema, payableQuerySchema,
   countBodySchema, countListQuerySchema, countSheetQuerySchema,
   saleBodySchema, saleListQuerySchema,
-  transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema,
+  transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema, itemSalesReportQuerySchema,
 } from "./lubbay.schema.js";
 import { z } from "zod";
 
@@ -170,6 +170,10 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await reports.daySheet(parseInput(dayReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/credits", { preHandler: [app.authenticate, reportRead] }, async (request) =>
     success(await reports.credits(parseInput(periodReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/reports/day-sheet-piste", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.daySheetPiste(parseInput(dayReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/reports/item-sales", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.itemSales(parseInput(itemSalesReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/sites", { preHandler: [app.authenticate, reportRead] }, async () => success(await sitePrices.sites()));
 
   const transferRead = app.authorize("lubbay.transfers.read", "lubbay.transfers.receive", "lubbay.transfers.manage");

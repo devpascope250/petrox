@@ -180,6 +180,12 @@ export const periodReportQuerySchema = periodSchema.extend({
   clientId: uuidSchema.optional(),
 });
 
+/** General Item(s) Sales: a period, a site, and who sold (optional). */
+export const itemSalesReportQuerySchema = periodSchema.extend({
+  siteId: uuidSchema.optional(),
+  sellerId: uuidSchema.optional(),
+});
+
 export const yearReportQuerySchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100),
   siteId: uuidSchema.optional(),
@@ -213,6 +219,7 @@ export type SaleBody = z.infer<typeof saleBodySchema>;
 export type SaleListQuery = z.infer<typeof saleListQuerySchema>;
 export type TransferReportQuery = z.infer<typeof transferReportQuerySchema>;
 export type PeriodReportQuery = z.infer<typeof periodReportQuerySchema>;
+export type ItemSalesReportQuery = z.infer<typeof itemSalesReportQuerySchema>;
 export type YearReportQuery = z.infer<typeof yearReportQuerySchema>;
 export type DayReportQuery = z.infer<typeof dayReportQuerySchema>;
 export type ApprovalTypeName = (typeof approvalTypes)[number];

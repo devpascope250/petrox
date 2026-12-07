@@ -1,10 +1,11 @@
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { NotFoundError } from "../../utils/errors.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
-import { day, itemRef, presentItem, unitRef } from "./lubbay-shared.js";
+import { day, itemRef, presentItem, unitRef, userName } from "./lubbay-shared.js";
 import { poBalances } from "./lubbay-po-payments.js";
 import { presentSale } from "./lubbay-sales.js";
-import type { DayReportQuery, PeriodReportQuery, TransferReportQuery, YearReportQuery } from "./lubbay.schema.js";
+import { LubBayStockStatus } from "./lubbay-stock-status.js";
+import type { DayReportQuery, ItemSalesReportQuery, PeriodReportQuery, TransferReportQuery, YearReportQuery } from "./lubbay.schema.js";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const MONTHS = 12;
@@ -33,8 +34,9 @@ const saleReportSelect = {
 /**
  * "Main stock report", as the old system's menu named it: read-only reports
  * off the LubBay documents — transfers, P.Os and their payment, monthly
- * receipts and sales, a site's day sheet (Feuille de Tour – Bay) and the
- * clients' bay credits. Site staff only ever see their own site.
+ * receipts and sales, a site's day sheet (Feuille de Tour – Bay, and its
+ * Piste form with the day's stock), General
+ * Item(s) Sales, and the clients' bay credits. Site staff only ever see their own site.
  */
 export class LubBayReports {
   constructor(private db: PrismaClient) {}
@@ -212,6 +214,102 @@ export class LubBayReports {
         sales: presented.length,
       },
       sales: presented,
+    };
+  }
+
+  /**
+   * General Item(s) Sales: what was sold in a period, item by item in the unit
+   * it was sold in — quantity, unit price and amount — for one site, and for
+   * one seller (who entered the sale) when asked. Approved sales only; the
+   * prices are the ones each line was sold at, so an item sold at two prices
+   * is shown on two rows. Services are listed too, flagged.
+   */
+  async itemSales(query: ItemSalesReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId);
+    const saleWhere: Prisma.LubBaySaleWhereInput = {
+      status: "approved", saleDate: { gte: query.startDate, lte: query.endDate },
+      ...(siteId ? { siteId } : {}),
+    };
+    const [lines, sellers] = await Promise.all([
+      this.db.lubBaySaleLine.findMany({
+        where: { sale: { ...saleWhere, ...(query.sellerId ? { createdBy: query.sellerId } : {}) } },
+        select: { quantity: true, unitPrice: true, total: true, isService: true, item: itemRef, itemUnit: unitRef, saleId: true },
+      }),
+      // Who sold in the period at this site, for the seller filter.
+      this.db.lubBaySale.findMany({ where: saleWhere, distinct: ["createdBy"], select: { creator: userName } }),
+    ]);
+
+    const rows = new Map<string, {
+      item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string; factor: number };
+      unitPrice: number; isService: boolean; quantity: number; amount: number; sales: Set<string>;
+    }>();
+    for (const line of lines) {
+      const unitPrice = Number(line.unitPrice);
+      const key = `${line.itemUnit.id}|${unitPrice}|${line.isService}`;
+      const row = rows.get(key) ?? {
+        item: presentItem(line.item),
+        unit: { ...line.itemUnit.unit, factor: line.itemUnit.factorialValue },
+        unitPrice, isService: line.isService, quantity: 0, amount: 0, sales: new Set<string>(),
+      };
+      row.quantity += Number(line.quantity); row.amount += Number(line.total); row.sales.add(line.saleId);
+      rows.set(key, row);
+    }
+    const items = [...rows.values()]
+      .map(({ sales, ...row }) => ({ ...row, quantity: round(row.quantity), amount: round(row.amount), sales: sales.size }))
+      .sort((a, b) => Number(a.isService) - Number(b.isService)
+        || a.item.path.join(" › ").localeCompare(b.item.path.join(" › "))
+        || a.unit.code.localeCompare(b.unit.code) || a.unitPrice - b.unitPrice);
+    return {
+      period: { startDate: day(query.startDate), endDate: day(query.endDate) },
+      items,
+      sellers: sellers.map((s) => s.creator).sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)),
+      totals: {
+        rows: items.length,
+        sales: new Set(lines.map((l) => l.saleId)).size,
+        amount: round(items.reduce((sum, row) => sum + row.amount, 0)),
+        products: round(items.filter((row) => !row.isService).reduce((sum, row) => sum + row.amount, 0)),
+        services: round(items.filter((row) => row.isService).reduce((sum, row) => sum + row.amount, 0)),
+      },
+    };
+  }
+
+  /**
+   * Feuille de Tour – Bay (Piste): the day sheet, with the site's stock info
+   * for that day under it, product by product in the unit it is stocked in:
+   * Stock début, Réceptions (transfers received), Transferts (sent away),
+   * Ajustements (counts, packs opened), Quantité vendue, P.U vente, Total
+   * ventes, Stock fin. Stock moves are dated when entered, as on Stock status;
+   * the selling price and total come from the day's approved sales.
+   */
+  async daySheetPiste(query: DayReportQuery, actor: AuthUser) {
+    const sheet = await this.daySheet(query, actor);
+    const dayEnd = new Date(query.date.getTime() + 24 * 60 * 60 * 1000 - 1);
+    const status = await new LubBayStockStatus(this.db).report(
+      { siteId: sheet.site.id, startDate: query.date, endDate: dayEnd, page: 1, pageSize: Number.MAX_SAFE_INTEGER, search: undefined },
+      actor,
+    );
+    const sold = new Map<string, { quantity: number; amount: number }>();
+    for (const sale of sheet.sales) for (const line of sale.lines) {
+      if (line.isService) continue;
+      // Keyed as Stock status keys its rows: the item and the unit it is stocked in.
+      const key = `${line.item.id}:${line.itemUnit.unit.id}`;
+      const row = sold.get(key) ?? { quantity: 0, amount: 0 };
+      row.quantity += line.quantity; row.amount += line.total; sold.set(key, row);
+    }
+    const stock = status.items.map((row) => {
+      const sales = sold.get(row.key);
+      return {
+        item: row.item, unit: row.unit,
+        opening: row.opening, received: row.in, transferred: row.out, adjust: row.adjust, sold: row.sold,
+        unitPrice: sales && sales.quantity ? round(sales.amount / sales.quantity) : null,
+        amount: round(sales?.amount ?? 0),
+        closing: row.closing,
+      };
+    });
+    return {
+      ...sheet,
+      stock,
+      stockTotals: { amount: round(stock.reduce((sum, row) => sum + row.amount, 0)), items: stock.length },
     };
   }
 
