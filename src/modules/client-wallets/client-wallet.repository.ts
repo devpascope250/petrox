@@ -55,7 +55,7 @@ const walletTransactionSelect = {
 } as const;
 
 export class ClientWalletRepository {
-  constructor(private db: PrismaClient) {}
+  constructor(public db: PrismaClient) {}
 
   list(query: PaginationQuery, clientId?: string) {
     const where = {

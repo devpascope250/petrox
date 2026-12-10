@@ -3,6 +3,8 @@ import { created, success } from "../../shared/http/index.js";
 import { idParamsSchema, parseInput } from "../../shared/validation/index.js";
 import { RequisitionRepository } from "./requisition.repository.js";
 import { RequisitionService } from "./requisition.service.js";
+import { registerApprovalHandler } from "../approvals/approvals.js";
+import { z } from "zod";
 import {
   acceptRequisitionSchema,
   createRequisitionSchema,
@@ -24,6 +26,19 @@ import {
  */
 const routes: FastifyPluginAsync = async (app) => {
   const service = new RequisitionService(new RequisitionRepository(app.prisma));
+  registerApprovalHandler("FUEL_REQUISITION", service.handler());
+  // Deciding is being the approver of the step it waits for (General Settings ›
+  // Approvals, Fuel requisitions: Review → Verify → Approve → Finalize), checked
+  // by the service; the route only asks that they can read requisitions.
+  const decide = app.authorize("requisitions.read", "requisitions.approve", "requisitions.manage");
+  const signSchema = z.object({ step: z.coerce.number().int().min(1), comment: z.string().trim().max(1000).optional() });
+
+  /** Review, Verify or Approve. Finalize is `accept`, with its quantities. */
+  app.patch("/:id/sign", { preHandler: [app.authenticate, decide] },
+    async (request) => {
+      const body = parseInput(signSchema, request.body);
+      return success(await service.sign(parseInput(idParamsSchema, request.params).id, body.step, body.comment ?? null, request.contextUser!));
+    });
 
   app.get("/", { preHandler: [app.authenticate, app.authorize("requisitions.read", "requisitions.manage")] },
     async (request) => success(await service.list(
@@ -59,13 +74,13 @@ const routes: FastifyPluginAsync = async (app) => {
     async (request, reply) => created(reply, await service.create(
       parseInput(createRequisitionSchema, request.body), request.contextUser!)));
 
-  app.patch("/:id/accept", { preHandler: [app.authenticate, app.authorize("requisitions.approve", "requisitions.manage")] },
+  app.patch("/:id/accept", { preHandler: [app.authenticate, decide] },
     async (request) => success(await service.accept(
       parseInput(idParamsSchema, request.params).id,
       parseInput(acceptRequisitionSchema, request.body ?? {}),
       request.contextUser!)));
 
-  app.patch("/:id/reject", { preHandler: [app.authenticate, app.authorize("requisitions.approve", "requisitions.manage")] },
+  app.patch("/:id/reject", { preHandler: [app.authenticate, decide] },
     async (request) => success(await service.reject(
       parseInput(idParamsSchema, request.params).id,
       parseInput(requisitionReasonSchema, request.body).comment,
@@ -75,7 +90,7 @@ const routes: FastifyPluginAsync = async (app) => {
    * Sent back to the station to change a quantity. Head office's decision, like
    * accepting — the difference is that the request stays alive.
    */
-  app.patch("/:id/request-change", { preHandler: [app.authenticate, app.authorize("requisitions.approve", "requisitions.manage")] },
+  app.patch("/:id/request-change", { preHandler: [app.authenticate, decide] },
     async (request) => success(await service.requestChange(
       parseInput(idParamsSchema, request.params).id,
       parseInput(requisitionReasonSchema, request.body).comment,

@@ -3,6 +3,11 @@ import { paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { itemAvailability } from "./stock-availability.js";
+import { recordDecision, stepCount } from "../approvals/approvals.js";
+
+const TYPE = "FUEL_REQUISITION" as const;
+/** Review → Verify → Approve → Finalize; Finalize is the accept, with its quantities. */
+export const FINAL_STEP = stepCount(TYPE);
 import type {
   AcceptRequisitionSchema,
   CreateRequisitionSchema,
@@ -19,6 +24,7 @@ const requisitionSelect = {
   requester: { select: { id: true, firstName: true, lastName: true } },
   reason: true,
   step: true,
+  approvalStep: true,
   decidedBy: true,
   decider: { select: { id: true, firstName: true, lastName: true } },
   decidedAt: true,
@@ -131,9 +137,10 @@ export class RequisitionRepository {
    * asked is refused: granting more than a station requested is a new request,
    * not a decision on this one.
    */
-  async accept(id: string, input: AcceptRequisitionSchema, actedBy: string) {
+  async accept(id: string, input: AcceptRequisitionSchema, actedBy: string, viaEmail = false) {
     return this.db.$transaction(async (tx) => {
       const current = await this.decidable(tx, id, ["submitted"]);
+      this.waitsFor(current, FINAL_STEP);
       const cuts = new Map((input.lines ?? []).map((line) => [line.id, line.approvedQuantity]));
       for (const [lineId] of cuts) {
         if (!current.lines.some((line) => line.id === lineId)) {
@@ -174,9 +181,10 @@ export class RequisitionRepository {
             (sum, line) => sum + (cuts.get(line.id) ?? Number(line.quantity)), 0),
         },
       });
+      await recordDecision(tx, { type: TYPE, documentId: id, step: FINAL_STEP, userId: actedBy, decision: "approved", comment: input.comment ?? null, viaEmail });
       return tx.requisition.update({
         where: { id },
-        data: { step: "accepted", decidedBy: actedBy, decidedAt: new Date() },
+        data: { step: "accepted", approvalStep: FINAL_STEP, decidedBy: actedBy, decidedAt: new Date() },
         select: requisitionSelect,
       });
     });
@@ -188,6 +196,7 @@ export class RequisitionRepository {
     step: "rejected" | "cancelled" | "changeRequested",
     comment: string,
     actedBy: string,
+    viaEmail = false,
   ) {
     return this.db.$transaction(async (tx) => {
       // A requisition already accepted is being served: refusing it then would
@@ -195,6 +204,13 @@ export class RequisitionRepository {
       const from: Array<"submitted" | "changeRequested" | "accepted"> =
         step === "changeRequested" ? ["submitted"] : ["submitted", "changeRequested"];
       const current = await this.decidable(tx, id, from);
+      // A refusal or a hand-back is a decision at the step it waited for; a withdrawal is not.
+      if (step !== "cancelled" && current.step === "submitted") {
+        await recordDecision(tx, {
+          type: TYPE, documentId: id, step: current.approvalStep + 1, userId: actedBy,
+          decision: step === "rejected" ? "rejected" : "changeRequested", comment, viaEmail,
+        });
+      }
       await tx.requisitionTimeline.create({
         data: {
           requisitionId: id, step, changedBy: actedBy, comment,
@@ -206,8 +222,8 @@ export class RequisitionRepository {
         data: {
           step,
           // Handing it back is not a decision: it stays undecided until the
-          // station has changed it and it comes round again.
-          ...(step === "changeRequested" ? {} : { decidedBy: actedBy, decidedAt: new Date() }),
+          // station has changed it and it comes round again — from the first step.
+          ...(step === "changeRequested" ? { approvalStep: 0 } : { decidedBy: actedBy, decidedAt: new Date() }),
         },
         select: requisitionSelect,
       });
@@ -247,7 +263,7 @@ export class RequisitionRepository {
       });
       return tx.requisition.update({
         where: { id },
-        data: { step: "submitted", ...(input.reason === undefined ? {} : { reason: input.reason }) },
+        data: { step: "submitted", approvalStep: 0, ...(input.reason === undefined ? {} : { reason: input.reason }) },
         select: requisitionSelect,
       });
     });
@@ -327,11 +343,30 @@ export class RequisitionRepository {
     }));
   }
 
+  /** Signs one of the steps before Finalize (Review, Verify, Approve). */
+  async signStep(id: string, step: number, comment: string | null, actedBy: string, viaEmail = false) {
+    if (step >= FINAL_STEP) throw new BusinessError("REQUISITION_STEP", "The last step is the acceptance, with its quantities");
+    return this.db.$transaction(async (tx) => {
+      const current = await this.decidable(tx, id, ["submitted"]);
+      this.waitsFor(current, step);
+      const claimed = await tx.requisition.updateMany({ where: { id, step: "submitted", approvalStep: step - 1 }, data: { approvalStep: step } });
+      if (claimed.count !== 1) throw new BusinessError("REQUISITION_MOVED", "Someone signed it a moment ago: open it again");
+      await recordDecision(tx, { type: TYPE, documentId: id, step, userId: actedBy, decision: "approved", comment, viaEmail });
+      return tx.requisition.findUniqueOrThrow({ where: { id }, select: requisitionSelect });
+    });
+  }
+
+  private waitsFor(current: { approvalStep: number }, step: number) {
+    if (current.approvalStep + 1 !== step) {
+      throw new BusinessError("REQUISITION_STEP", `It waits for step ${current.approvalStep + 1}, not step ${step}`);
+    }
+  }
+
   /** One requisition, for a caller that must check whose station it is. */
   owner(id: string) {
     return this.db.requisition.findUnique({
       where: { id },
-      select: { id: true, siteId: true, requestedBy: true, step: true },
+      select: { id: true, requisitionNo: true, siteId: true, requestedBy: true, step: true, approvalStep: true, site: { select: { name: true } } },
     });
   }
 
@@ -343,7 +378,7 @@ export class RequisitionRepository {
   ) {
     const current = await tx.requisition.findUnique({
       where: { id },
-      select: { id: true, step: true, lines: {
+      select: { id: true, step: true, approvalStep: true, lines: {
         select: { id: true, itemId: true, quantity: true, item: { select: { name: true } } } } },
     });
     if (!current) throw new NotFoundError("Requisition");

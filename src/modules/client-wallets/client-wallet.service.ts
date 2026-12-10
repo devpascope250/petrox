@@ -3,6 +3,7 @@ import type { AuthUser } from "../../shared/auth/context-user.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { ClientWalletRepository } from "./client-wallet.repository.js";
+import { WalletDeposits } from "../wallet-deposits/wallet-deposits.js";
 import type {
   CreateClientWalletInput,
   TransferWalletToCardInput,
@@ -59,6 +60,16 @@ export class ClientWalletService {
     const wallet = await this.find(id, actor);
     if (wallet.status !== "active") {
       throw new BusinessError("WALLET_INACTIVE", "Movements cannot be made on an inactive wallet");
+    }
+    // Money paid in waits for Primary, Secondary and Final approval before it
+    // reaches the wallet: it is recorded as a wallet deposit, not credited here.
+    if (input.type === "DEPOSIT") {
+      const deposit = await new WalletDeposits(this.repo.db).create({
+        clientId: wallet.clientId, amount: Number(input.amount), accountId: input.accountId!, reference: input.referenceId!,
+        documentRef: null, note: null, slipUrl: input.supportingDocUrl ?? null,
+        paidOn: new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`),
+      }, actor.userId);
+      return { deposit, transaction: null, wallet };
     }
     return this.repo.createMovement(id, input, this.clientScope(actor));
   }

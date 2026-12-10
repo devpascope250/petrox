@@ -1,0 +1,1525 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2",
+      "reason": "500000 for client 11 (#184769305): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14",
+      "reason": "10000 for client 20 (#180247639): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "24",
+      "reason": "500000 for client 11 (#184769305): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "44",
+      "reason": "100 for client 71 (#286497150): card 109 was never given to a client in the old system (balance 0), so there is no card ledger to put it on"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "71",
+      "reason": "81650 for client 71 ( INTERNAL EXPENSE): card 109 was never given to a client in the old system (balance 0), so there is no card ledger to put it on"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "108",
+      "reason": "81650 for client 71 ( June 2025): card 109 was never given to a client in the old system (balance 0), so there is no card ledger to put it on"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "141",
+      "reason": "90150 for client 71 ( July fueling): card 109 was never given to a client in the old system (balance 0), so there is no card ledger to put it on"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "200",
+      "reason": "90150 for client 71 ( August fueling): card 109 was never given to a client in the old system (balance 0), so there is no card ledger to put it on"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "211",
+      "reason": "6327 for client 92 ( Discount MAY  2025): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "230",
+      "reason": "229552 for client 656 ( Q65ECOR252170088): card 2120 was never given to a client in the old system (balance 0), so there is no card ledger to put it on"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "258",
+      "reason": "90150 for client 71 ( FUEL SEPT. 2025): card 109 was never given to a client in the old system (balance 0), so there is no card ledger to put it on"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "294",
+      "reason": "37626 for client 1398 ( July  2025-Discount): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "364",
+      "reason": "55947 for client 1430 (   August 25- Discount): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "527",
+      "reason": "1160000 for client 1481 ( FT252613D11Y): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "589",
+      "reason": "1275000 for client 1493 ( FTCM25272C30SP0RI): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "638",
+      "reason": "229500 for client 81 ( FTCM25276JS4FNO7S): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "767",
+      "reason": "16250000 for client 1515 ( FT25281ZS9XJ): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "835",
+      "reason": "1000000 for client 1482 ( 25282WHJD2): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "837",
+      "reason": "400000 for client 1489 ( FT252820VTNT): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "928",
+      "reason": "2000000 for client 1501 ( FT252838RHJ1): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1204",
+      "reason": "500000 for client 1482 ( FT25294C1BHF): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1285",
+      "reason": "2000000 for client 1487 ( FT25296N6RR7): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1515",
+      "reason": "30000000 for client 1392 (#852710649): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1558",
+      "reason": "1160000 for client 1481 (FT25310YZTJ4): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1657",
+      "reason": "2000000 for client 1501 ( FT25311H35GT): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1759",
+      "reason": "1000000 for client 1482 ( FT25318D2LF4): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1783",
+      "reason": "2000000 for client 1487 ( FT25318785QX): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1850",
+      "reason": "50000000 for client 88 (#581934026): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "1858",
+      "reason": "400000 for client 1489 ( FTCM25324VIAP7TVB): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2035",
+      "reason": "2000000 for client 1501 ( FT253353PD9L): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2047",
+      "reason": "1000000 for client 1493 ( FTCM25336PO9OXKSW): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2117",
+      "reason": "500000 for client 1482 ( FT253404319F): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2171",
+      "reason": "1160000 for client 1471 ( FTCM25332FM0CKGQL): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2518",
+      "reason": "1515000 for client 1493 ( FTCM25356MOOEWFJL): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2549",
+      "reason": "0 for client 1467 (PSST20251224-152642-569): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2600",
+      "reason": "400000 for client 1451 ( FTCM25353JEMGBIYU): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "2663",
+      "reason": "2000000 for client 1487 ( FT25358BDRHZ): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "4306",
+      "reason": "0 for client 74 (BALANCE-FIX-74-1888-20260106170238): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "6331",
+      "reason": "0 for client 84 (BALANCE-FIX-84-16815-20260106170329): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "8302",
+      "reason": "0 for client 88 (BALANCE-FIX-88-6049-20260106170338): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "11124",
+      "reason": "0 for client 444 (BALANCE-FIX-444-11416-20260106170642): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13407",
+      "reason": "1000000 for client 1482 (FTCM2607ZKLYURZ8 ): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13408",
+      "reason": "300000 for client 1473 ( FT2536314KN3): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13409",
+      "reason": "2000000 for client 1501 ( FT26005MFD8H): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13594",
+      "reason": "500000 for client 1482 ( FT260143F1ZN): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13606",
+      "reason": "20715812 for client 1515 ( FTCM2615GMS5EK0S): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13609",
+      "reason": "534188 for client 1515 ( LPO - 02/12/25): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13720",
+      "reason": "400000 for client 1451 ( FTCM2620GIXKSPZF): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13850",
+      "reason": "500000 for client 1471 ( FTCM2621KT1ZVJHF): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "13919",
+      "reason": "2000000 for client 1487 ( FT26030Z49YF): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14005",
+      "reason": "500000 for client 1482 ( FT26029D37SX): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14073",
+      "reason": "2000000 for client 1501 (FT26038BGHVY ): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14185",
+      "reason": "400000 for client 1451 ( FTCM2637KRGUPDBC): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14186",
+      "reason": "1000000 for client 1482 ( FT26045DSM66): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14229",
+      "reason": "77589 for client 1358 ( December 25-Discount): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14240",
+      "reason": "61651 for client 1096 ( December 25-Discount): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14310",
+      "reason": "100000 for client 1488 ( FT260548JZT4): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14328",
+      "reason": "3000000 for client 1487 ( FT26054H1ZXS): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14453",
+      "reason": "1500000 for client 1493 ( FTCM2658WPDS67EQ): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14454",
+      "reason": "2500000 for client 1501 ( FT26056F1Q2Q): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14652",
+      "reason": "300000 for client 1469 ( FT2606560JHC): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14735",
+      "reason": "400000 for client 1451 ( FTCM267667SW9P2Y): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14736",
+      "reason": "108000 for client 1495 ( FT260723W3PS): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14789",
+      "reason": "1000000 for client 1482 ( FT260766C387): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14852",
+      "reason": "1000000 for client 1482 ( FT260766C387): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14867",
+      "reason": "600000 for client 1473 ( FT26058C7PRX): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "14878",
+      "reason": "100000 for client 1488 ( FT260723NN9B): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15095",
+      "reason": "500000 for client 1547 (FTCM2697BTWEVZTY): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15099",
+      "reason": "1000000 for client 1547 (FTCM2699FWKDDJR9): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15124",
+      "reason": "1000000 for client 1547 (FTCM2699FWKDDJR9): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15153",
+      "reason": "0 for client 1469 (FT260963NHSF): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15234",
+      "reason": "1000000 for client 1482 (FTCM26104JYYNSBPF): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15235",
+      "reason": "100000 for client 1488 (FT261077GD8V): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15301",
+      "reason": "500000 for client 1489 (REF817790847179): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15302",
+      "reason": "3000000 for client 1487 (REF826467370672): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15303",
+      "reason": "2000000 for client 1501 (REF829058401185): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15304",
+      "reason": "100000 for client 1450 (REF832774322714): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15311",
+      "reason": "1000000 for client 1482 (REF382844132025): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15313",
+      "reason": "1000000 for client 656 (REF451645709632): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15314",
+      "reason": "500000 for client 656 (REF490831289099): rejected — NA"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15319",
+      "reason": "7055500 for client 1396 (REF579721305368): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15320",
+      "reason": "1677700 for client 1493 (REF598320932216): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15344",
+      "reason": "65000 for client 1244 (REF569446747687): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15356",
+      "reason": "300000 for client 1469 (REF669096992124): rejected"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15374",
+      "reason": "1677700 for client 1493 (REF421787470166): rejected — The request has been doubled"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15375",
+      "reason": "2000000 for client 1501 (REF427769312735): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15376",
+      "reason": "300000 for client 1469 (REF430814276088): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15386",
+      "reason": "1677700 for client 1493 (REF324966647249): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15387",
+      "reason": "500000 for client 1489 (REF327768722416): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15389",
+      "reason": "300000 for client 1469 (REF401879433676): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15390",
+      "reason": "1000000 for client 1473 (REF406117507090): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15391",
+      "reason": "3000000 for client 1487 (REF430955435565): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15408",
+      "reason": "50000000 for client 1549 (REF350397585913): rejected"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15447",
+      "reason": "4000000 for client 1473 (REF769027940313): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15454",
+      "reason": "100000 for client 1485 (REF387478987298): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15484",
+      "reason": "500000 for client 1489 (REF176772841713): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15511",
+      "reason": "3000000 for client 1501 (REF757377215189): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15529",
+      "reason": "1000000 for client 1519 (REF566325761507): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15530",
+      "reason": "800000 for client 1519 (REF578925707232): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15586",
+      "reason": "150000 for client 71 (REF711035892180): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15587",
+      "reason": "150000 for client 71 (REF712133991155): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15588",
+      "reason": "150000 for client 71 (REF714446795394): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15589",
+      "reason": "300000 for client 71 (REF719583872234): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15603",
+      "reason": "100000 for client 1450 (REF658746674479): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15632",
+      "reason": "7937500 for client 1396 (REF146769005274): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15634",
+      "reason": "300000 for client 1469 (REF159612209844): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15641",
+      "reason": "300000 for client 1469 (REF810105777095): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15710",
+      "reason": "3000000 for client 1487 (REF704225369170): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15714",
+      "reason": "2000000 for client 1501 (REF864193985325): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15716",
+      "reason": "31079932 for client 1515 (REF921624204533): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15718",
+      "reason": "170068 for client 1515 (REF947085054414): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15724",
+      "reason": "1000000 for client 656 (REF526471316761): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15725",
+      "reason": "1000000 for client 656 (REF528166271422): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15796",
+      "reason": "65000 for client 71 (REF074710066957): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15829",
+      "reason": "2000000 for client 1493 (REF055977578892): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15831",
+      "reason": "1000000 for client 1482 (REF059227987493): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15839",
+      "reason": "500000 for client 1489 (REF874408331695): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15977",
+      "reason": "9623 for client 244 (REF568550221500): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15979",
+      "reason": "1000000 for client 1501 (REF100390807332): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "15980",
+      "reason": "100000 for client 1488 (REF103263297026): rejected — Information not completed"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16003",
+      "reason": "300000 for client 1469 (REF697681288803): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16024",
+      "reason": "3000000 for client 1487 (REF405303782293): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16110",
+      "reason": "100000 for client 1488 (REF205046443156): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16130",
+      "reason": "1000000 for client 1501 (REF689001497702): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16190",
+      "reason": "300000 for client 1469 (REF716913596639): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16284",
+      "reason": "4000000 for client 1487 (REF310989894472): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16325",
+      "reason": "1000000 for client 656 (REF457869874763): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16511",
+      "reason": "68048 for client 1561 (REF669269749826): rejected — ERROR"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16524",
+      "reason": "0 for client 1561 (PSST20260825-191519-741): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16631",
+      "reason": "1000000 for client 1493 (REF456916314444): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "16633",
+      "reason": "1000000 for client 1493 (REF461072729584): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "17205",
+      "reason": "300000 for client 1469 (REF388668417749): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "17206",
+      "reason": "500000 for client 1451 (REF392881100279): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "17620",
+      "reason": "200000 for client 1450 (REF453915173836): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "17786",
+      "reason": "3000000 for client 1501 (REF234261219935): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "17811",
+      "reason": "41079932 for client 1515 (REF439346831540): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "17869",
+      "reason": "170068 for client 1515 (REF050568333229): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "18199",
+      "reason": "4000000 for client 1487 (REF811305374207): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "18200",
+      "reason": "600000 for client 1451 (REF812279779982): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20324",
+      "reason": "78417 for client 1561 (REF514353555908): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20413",
+      "reason": "2000000 for client 1493 (REF101747007155): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20414",
+      "reason": "300000 for client 1469 (REF102856917593): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20415",
+      "reason": "100000 for client 1495 (REF104347394894): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20416",
+      "reason": "162000 for client 1450 (REF106953705279): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20418",
+      "reason": "600000 for client 1489 (REF108013065994): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20521",
+      "reason": "162000 for client 1485 (REF788659506126): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "20522",
+      "reason": "100000 for client 1473 (REF793415903766): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "21033",
+      "reason": "25104 for client 1561 (REF173842229713): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "21131",
+      "reason": "4255 for client 1561 (REF528037238312): rejected — Pyt"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "21136",
+      "reason": "20101 for client 1561 (REF530707483193): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "21501",
+      "reason": "3000000 for client 1501 (REF048207132185): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "21583",
+      "reason": "105981 for client 1561 (REF369719111510): rejected — Na"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "22474",
+      "reason": "1000000 for client 1473 (REF715319825352): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "23136",
+      "reason": "4000000 for client 1487 (REF016540814765): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "23642",
+      "reason": "0 for client 1561 (PSST20261029-214225-244): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "23693",
+      "reason": "265750 for client 1493 (REF508318813832): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "24311",
+      "reason": "0 for client 1561 (PSST20261103-101511-841): nothing credited"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "24411",
+      "reason": "3000000 for client 1501 (REF788661125404): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "25512",
+      "reason": "107445 for client 1561 (REF290293578408): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "25725",
+      "reason": "150000 for client 1488 (REF673555097031): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "25726",
+      "reason": "300000 for client 1469 (REF678564604186): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "26402",
+      "reason": "400000 for client 550 (REF879461992454): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "27120",
+      "reason": "4000000 for client 1487 (REF335117995950): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "27281",
+      "reason": "1756200 for client 71 (REF244058713395): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28038",
+      "reason": "600000 for client 1451 (REF477696614812): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28039",
+      "reason": "3000000 for client 1501 (REF485504880705): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28200",
+      "reason": "1559028 for client 1561 (REF471850116013): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28201",
+      "reason": "1173813 for client 1561 (REF472774667499): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28202",
+      "reason": "8941401 for client 1561 (REF473345095912): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28203",
+      "reason": "1544868 for client 1561 (REF474101930614): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28204",
+      "reason": "235692 for client 1561 (REF474817700560): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28438",
+      "reason": "200000 for client 71 (REF883606334706): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28440",
+      "reason": "300000 for client 71 (REF884258685097): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28442",
+      "reason": "300000 for client 71 (REF887505705919): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28443",
+      "reason": "120000 for client 71 (REF888132606243): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28445",
+      "reason": "150000 for client 71 (REF889369229940): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28448",
+      "reason": "150000 for client 71 (REF893178165004): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28450",
+      "reason": "65000 for client 71 (REF896801293105): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28451",
+      "reason": "200000 for client 71 (REF897440618256): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28458",
+      "reason": "200000 for client 550 (REF944200451993): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28460",
+      "reason": "2927000 for client 71 (REF945269435273): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28621",
+      "reason": "35256 for client 71 (REF803465857735): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28623",
+      "reason": "100000 for client 1495 (REF806260919854): waiting for approval in the old system, nothing credited — finish it there before the export, or enter it in the new app"
+    },
+    {
+      "table": "tbl_card_payment",
+      "oldId": "28628",
+      "reason": "3000000 for client 1473 (REF831299809232): approved with no card — the money went to the client, not to a card"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2",
+      "reason": "NOTE opening at 2025-01-01 is -10000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "3",
+      "reason": "NOTE opening at 2025-01-01 is -43742: the recorded history spends more than came in (balance -23742)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "5",
+      "reason": "NOTE opening at 2025-01-01 is -40000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "7",
+      "reason": "NOTE opening at 2025-01-01 is -60000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "11",
+      "reason": "NOTE opening at 2025-01-01 is -9000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "14",
+      "reason": "NOTE opening at 2025-01-01 is -10000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "15",
+      "reason": "NOTE opening at 2025-01-01 is -25000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "18",
+      "reason": "NOTE opening at 2025-01-01 is -8000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "19",
+      "reason": "NOTE opening at 2025-01-01 is -200100: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "21",
+      "reason": "NOTE opening at 2025-01-01 is -30100: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "25",
+      "reason": "NOTE opening at 2025-01-01 is -1100: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "28",
+      "reason": "NOTE opening at 2025-01-01 is -10000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "29",
+      "reason": "NOTE opening at 2025-01-01 is -88: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "30",
+      "reason": "NOTE opening at 2025-01-01 is -108977: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "34",
+      "reason": "NOTE opening at 2025-01-01 is -100: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "35",
+      "reason": "NOTE opening at 2025-01-01 is -100: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "36",
+      "reason": "NOTE opening at 2025-01-01 is -100: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "37",
+      "reason": "NOTE opening at 2025-01-01 is -16000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "76",
+      "reason": "NOTE opening at 2025-01-01 is -123292647: the recorded history spends more than came in (balance 1412807)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "79",
+      "reason": "NOTE opening at 2025-01-01 is -5000: the recorded history spends more than came in (balance 73774)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "133",
+      "reason": "NOTE opening at 2025-01-01 is -5385: the recorded history spends more than came in (balance 11118586)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "276",
+      "reason": "NOTE opening at 2025-01-01 is -20863: the recorded history spends more than came in (balance -20863)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "287",
+      "reason": "NOTE opening at 2025-01-01 is -7224694: the recorded history spends more than came in (balance 8728674)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "300",
+      "reason": "NOTE opening at 2025-01-01 is -987761: the recorded history spends more than came in (balance 10148418)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "334",
+      "reason": "NOTE opening at 2025-01-01 is -74405: the recorded history spends more than came in (balance 2711)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "348",
+      "reason": "NOTE opening at 2025-01-01 is -104756: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "536",
+      "reason": "NOTE opening at 2025-01-01 is -92662: the recorded history spends more than came in (balance 1192065)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "591",
+      "reason": "NOTE opening at 2025-01-01 is -17308704: the recorded history spends more than came in (balance 4513)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "838",
+      "reason": "NOTE opening at 2025-01-01 is -1104577: the recorded history spends more than came in (balance 7275851)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "1824",
+      "reason": "opening -200000 not written: the card has no assignment"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "1825",
+      "reason": "NOTE opening at 2025-01-01 is -200000: the recorded history spends more than came in (balance -200000)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2038",
+      "reason": "NOTE opening at 2025-01-01 is -10821637: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2048",
+      "reason": "NOTE opening at 2025-01-01 is -2179967: the recorded history spends more than came in (balance 9696968.76)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2070",
+      "reason": "NOTE opening at 2025-01-01 is -1486994: the recorded history spends more than came in (balance 9838735)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2071",
+      "reason": "NOTE opening at 2025-01-01 is -9000: the recorded history spends more than came in (balance 194654)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2093",
+      "reason": "NOTE opening at 2025-01-01 is -20000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2094",
+      "reason": "NOTE opening at 2025-01-01 is -4264732: the recorded history spends more than came in (balance 192611.2)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2129",
+      "reason": "NOTE opening at 2025-01-01 is -653565: the recorded history spends more than came in (balance 9024876)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2134",
+      "reason": "NOTE opening at 2025-01-01 is -308343: the recorded history spends more than came in (balance 7873)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2155",
+      "reason": "NOTE opening at 2025-01-01 is -48500: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2166",
+      "reason": "NOTE opening at 2025-01-01 is -690004: the recorded history spends more than came in (balance 10865787)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2184",
+      "reason": "NOTE opening at 2025-01-01 is -170372641.06: the recorded history spends more than came in (balance 760007.85)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2204",
+      "reason": "NOTE opening at 2025-01-01 is -583119: the recorded history spends more than came in (balance 4638374)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2205",
+      "reason": "NOTE opening at 2025-01-01 is -1870631.99: the recorded history spends more than came in (balance 2970814.32)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2210",
+      "reason": "NOTE opening at 2025-01-01 is -3913676: the recorded history spends more than came in (balance 5944311)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2213",
+      "reason": "NOTE opening at 2025-01-01 is -115296: the recorded history spends more than came in (balance 884704)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2219",
+      "reason": "NOTE opening at 2025-01-01 is -327751: the recorded history spends more than came in (balance 19715)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2232",
+      "reason": "NOTE opening at 2025-01-01 is -4546143: the recorded history spends more than came in (balance 20185272)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2241",
+      "reason": "NOTE opening at 2025-01-01 is -391197: the recorded history spends more than came in (balance 29608803)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2245",
+      "reason": "NOTE opening at 2025-01-01 is -203644: the recorded history spends more than came in (balance 5659)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2258",
+      "reason": "opening 888 not written: the card has no assignment"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2269",
+      "reason": "NOTE opening at 2025-01-01 is -100000: the recorded history spends more than came in (balance 8262385)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2271",
+      "reason": "NOTE opening at 2025-01-01 is -4500000: the recorded history spends more than came in (balance 20903793)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2272",
+      "reason": "NOTE opening at 2025-01-01 is -888: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2281",
+      "reason": "NOTE opening at 2025-01-01 is -1000000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2290",
+      "reason": "opening 3658750 not written: the card has no assignment"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2291",
+      "reason": "NOTE opening at 2025-01-01 is -11471424: the recorded history spends more than came in (balance 4070635)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2311",
+      "reason": "NOTE opening at 2025-01-01 is -830645: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2331",
+      "reason": "NOTE opening at 2025-01-01 is -3619982: the recorded history spends more than came in (balance 3882855)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2349",
+      "reason": "NOTE opening at 2025-01-01 is -563066: the recorded history spends more than came in (balance 2887342)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2357",
+      "reason": "NOTE opening at 2025-01-01 is -3556200: the recorded history spends more than came in (balance 8925616)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2368",
+      "reason": "NOTE opening at 2025-01-01 is -14688007.05: the recorded history spends more than came in (balance 485974.27)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2378",
+      "reason": "NOTE opening at 2025-01-01 is -485763.57: the recorded history spends more than came in (balance 5060962)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2382",
+      "reason": "NOTE opening at 2025-01-01 is -2048907: the recorded history spends more than came in (balance 7228837)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2384",
+      "reason": "NOTE opening at 2025-01-01 is -165733: the recorded history spends more than came in (balance 2788047)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2388",
+      "reason": "NOTE opening at 2025-01-01 is -430503: the recorded history spends more than came in (balance 1313227)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2401",
+      "reason": "NOTE opening at 2025-01-01 is -23: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2402",
+      "reason": "NOTE opening at 2025-01-01 is -766065: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2403",
+      "reason": "NOTE opening at 2025-01-01 is -736932: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2407",
+      "reason": "NOTE opening at 2025-01-01 is -900000: the recorded history spends more than came in (balance 64)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2408",
+      "reason": "NOTE opening at 2025-01-01 is -540005: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2423",
+      "reason": "NOTE opening at 2025-01-01 is -415370: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2424",
+      "reason": "NOTE opening at 2025-01-01 is -8: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2431",
+      "reason": "NOTE opening at 2025-01-01 is -80000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2440",
+      "reason": "NOTE opening at 2025-01-01 is -127500: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2477",
+      "reason": "NOTE opening at 2025-01-01 is -49700: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2478",
+      "reason": "NOTE opening at 2025-01-01 is -99694: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2482",
+      "reason": "NOTE opening at 2025-01-01 is -280172: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2483",
+      "reason": "NOTE opening at 2025-01-01 is -130605: the recorded history spends more than came in (balance 76532)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2484",
+      "reason": "NOTE opening at 2025-01-01 is -704236: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2488",
+      "reason": "NOTE opening at 2025-01-01 is -117343: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2490",
+      "reason": "NOTE opening at 2025-01-01 is -45: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2491",
+      "reason": "NOTE opening at 2025-01-01 is -25000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2499",
+      "reason": "NOTE opening at 2025-01-01 is -1440844.47: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2500",
+      "reason": "NOTE opening at 2025-01-01 is -23709: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2512",
+      "reason": "NOTE opening at 2025-01-01 is -458557: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2514",
+      "reason": "NOTE opening at 2025-01-01 is -1445892: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2515",
+      "reason": "NOTE opening at 2025-01-01 is -13000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2516",
+      "reason": "NOTE opening at 2025-01-01 is -97206: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2518",
+      "reason": "NOTE opening at 2025-01-01 is -52061: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2528",
+      "reason": "NOTE opening at 2025-01-01 is -107509: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2532",
+      "reason": "NOTE opening at 2025-01-01 is -50005: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2535",
+      "reason": "NOTE opening at 2025-01-01 is -57790: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2537",
+      "reason": "NOTE opening at 2025-01-01 is -178316: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2542",
+      "reason": "NOTE opening at 2025-01-01 is -50000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2545",
+      "reason": "NOTE opening at 2025-01-01 is -344: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2553",
+      "reason": "NOTE opening at 2025-01-01 is -93017: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2559",
+      "reason": "NOTE opening at 2025-01-01 is -44275: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2561",
+      "reason": "NOTE opening at 2025-01-01 is -1803624: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2565",
+      "reason": "NOTE opening at 2025-01-01 is -75069: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2581",
+      "reason": "NOTE opening at 2025-01-01 is -205367: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2584",
+      "reason": "NOTE opening at 2025-01-01 is -45000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2590",
+      "reason": "NOTE opening at 2025-01-01 is -259625: the recorded history spends more than came in (balance 22997)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2606",
+      "reason": "NOTE opening at 2025-01-01 is -37988: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2608",
+      "reason": "NOTE opening at 2025-01-01 is -105504: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2610",
+      "reason": "NOTE opening at 2025-01-01 is -100000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2612",
+      "reason": "NOTE opening at 2025-01-01 is -30000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2614",
+      "reason": "NOTE opening at 2025-01-01 is -46109: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2618",
+      "reason": "NOTE opening at 2025-01-01 is -3000: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2620",
+      "reason": "NOTE opening at 2025-01-01 is -46509: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2623",
+      "reason": "NOTE opening at 2025-01-01 is -152702: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2626",
+      "reason": "NOTE opening at 2025-01-01 is -579558: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2647",
+      "reason": "NOTE opening at 2025-01-01 is -72882: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2679",
+      "reason": "NOTE opening at 2025-01-01 is -86700: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2682",
+      "reason": "NOTE opening at 2025-01-01 is -129771: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2692",
+      "reason": "NOTE opening at 2025-01-01 is -88776: the recorded history spends more than came in (balance 3264938)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2697",
+      "reason": "NOTE opening at 2025-01-01 is -104991: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2700",
+      "reason": "NOTE opening at 2025-01-01 is -240003: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2728",
+      "reason": "NOTE opening at 2025-01-01 is -202046: the recorded history spends more than came in (balance 0)"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "*",
+      "reason": "NOTE 392 card ledgers set so they add up to the card's balance"
+    }
+  ],
+  "rejected": []
+}

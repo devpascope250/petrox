@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { pathOf } from "../items/items-catalogue.js";
+import { assertSignsStep, signsStep } from "../approvals/approvals.js";
 import type { ApprovalTypeName } from "./lubbay.schema.js";
 
 export type Db = PrismaClient | Prisma.TransactionClient;
@@ -20,24 +21,13 @@ export const presentItem = ({ itemClass, ...item }: ItemPayload) => ({
   ...item, path: pathOf({ name: item.name, itemClass }),
 });
 
-/** Whether this user may approve this kind of document. */
+/** Whether this user may approve this kind of document (LubBay kinds are approved in one step). */
 export async function isApprover(db: Db, userId: string, type: ApprovalTypeName) {
-  return Boolean(await db.moduleApprover.findFirst({ where: { userId, type, status: "active" }, select: { id: true } }));
+  return signsStep(db, userId, type, 1);
 }
 
-const APPROVES: Record<ApprovalTypeName, string> = {
-  LUBBAY_RECEIPT: "Orders (P.Os and opening stock)",
-  LUBBAY_TRANSFER: "Transfer Items",
-  LUBBAY_COUNT: "Stock Evaluation",
-  LUBBAY_SALE: "Bay sales",
-  LUBBAY_B2B: "LubBay B2B orders",
-  LUBBAY_REQUISITION: "LubBay requisitions",
-};
-
 export async function assertApprover(db: Db, userId: string, type: ApprovalTypeName) {
-  if (!(await isApprover(db, userId, type))) {
-    throw forbidden(`You are not an approver for ${APPROVES[type]}. Ask to be added on the Approvers page.`);
-  }
+  await assertSignsStep(db, userId, type, 1);
 }
 
 /** Whether this person works at the site: their home site, or one they are assigned to. */
@@ -121,53 +111,3 @@ export async function resolveLines<T extends { itemId: string; itemUnitId: strin
   });
 }
 
-export class ModuleApprovers {
-  constructor(private db: PrismaClient) {}
-
-  async list(type?: ApprovalTypeName) {
-    const rows = await this.db.moduleApprover.findMany({
-      where: type ? { type } : {},
-      orderBy: [{ type: "asc" }, { createdAt: "asc" }],
-      select: {
-        id: true, type: true, status: true, receiveEmail: true, createdAt: true,
-        user: { select: { id: true, firstName: true, lastName: true, email: true } },
-        creator: userName,
-      },
-    });
-    return rows;
-  }
-
-  /** The kinds of document this user may approve — for the pages to show their buttons. */
-  async mine(userId: string) {
-    const rows = await this.db.moduleApprover.findMany({ where: { userId, status: "active" }, select: { type: true } });
-    return rows.map((row) => row.type);
-  }
-
-  async add(userId: string, type: ApprovalTypeName, createdBy: string, receiveEmail = false) {
-    const user = await this.db.user.findUnique({ where: { id: userId }, select: { firstName: true, lastName: true } });
-    if (!user) throw new NotFoundError("User");
-    const existing = await this.db.moduleApprover.findUnique({ where: { userId_type: { userId, type } } });
-    if (existing?.status === "active") {
-      throw new ConflictError("APPROVER_EXISTS", `${user.firstName} ${user.lastName} already approves these`);
-    }
-    // Switched back on rather than added twice: the row keeps its history.
-    return existing
-      ? this.db.moduleApprover.update({ where: { id: existing.id }, data: { status: "active", createdBy, receiveEmail } })
-      : this.db.moduleApprover.create({ data: { userId, type, createdBy, receiveEmail } });
-  }
-
-  /** Whether this approver is also emailed, not only shown it under the bell. */
-  async setEmail(id: string, receiveEmail: boolean) {
-    const row = await this.db.moduleApprover.findUnique({ where: { id }, select: { id: true } });
-    if (!row) throw new NotFoundError("Approver");
-    return this.db.moduleApprover.update({ where: { id }, data: { receiveEmail } });
-  }
-
-  async toggle(id: string) {
-    const row = await this.db.moduleApprover.findUnique({ where: { id } });
-    if (!row) throw new NotFoundError("Approver");
-    return this.db.moduleApprover.update({
-      where: { id }, data: { status: row.status === "active" ? "inactive" : "active" },
-    });
-  }
-}

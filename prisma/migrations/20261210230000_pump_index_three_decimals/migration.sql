@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE `PumpIndex` MODIFY `startIndex` DECIMAL(18, 3) NOT NULL DEFAULT 0.0,
+    MODIFY `endIndex` DECIMAL(18, 3) NOT NULL DEFAULT 0.0;
+

@@ -1,0 +1,440 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48524",
+      "reason": "second reading for nozzle 22, shift 3, 2026-05-11 (1→1); kept reading 48699 (0→1350)"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "6507",
+      "reason": "second reading for nozzle 23, shift 2, 2025-08-16 (2361586.35→2361743.08); kept reading 6506 (2361586.35→2361743.08)"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "30",
+      "reason": "second reading for nozzle 57, shift 20, 2025-04-30 (0→0); kept reading 171 (0→1262547.17)"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "32",
+      "reason": "second reading for nozzle 58, shift 20, 2025-04-30 (0→0); kept reading 174 (0→1768911.549)"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "31",
+      "reason": "second reading for nozzle 59, shift 20, 2025-04-30 (0→0); kept reading 173 (0→136.68)"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "46",
+      "reason": "second reading for nozzle 60, shift 20, 2025-04-30 (0→0); kept reading 175 (0→719.19)"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "5910",
+      "reason": "NOTE kept as read: opens at 1318918, the reading before (5895, 2025-08-06) closed at 1318822"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "5909",
+      "reason": "NOTE kept as read: opens at 1318822, the reading before (5910, 2025-08-06) closed at 1318918"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "5919",
+      "reason": "NOTE kept as read: opens at 1318918, the reading before (5909, 2025-08-07) closed at 1319041"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77684",
+      "reason": "NOTE kept as read: opens at 2770841.67, the reading before (77573, 2026-11-15) closed at 2770697.69"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77663",
+      "reason": "NOTE kept as read: opens at 2770697.69, the reading before (77684, 2026-11-15) closed at 2770841.67"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77686",
+      "reason": "NOTE kept as read: opens at 2867407.65, the reading before (77581, 2026-11-15) closed at 2866785.86"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77676",
+      "reason": "NOTE kept as read: opens at 2866785.86, the reading before (77686, 2026-11-15) closed at 2867407.65"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77685",
+      "reason": "NOTE kept as read: opens at 2198323.14, the reading before (77574, 2026-11-15) closed at 2198205.93"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77664",
+      "reason": "NOTE kept as read: opens at 2198205.93, the reading before (77685, 2026-11-15) closed at 2198323.14"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77687",
+      "reason": "NOTE kept as read: opens at 2373286.74, the reading before (77582, 2026-11-15) closed at 2372424.73"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77677",
+      "reason": "NOTE kept as read: opens at 2372424.73, the reading before (77687, 2026-11-15) closed at 2373286.74"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77688",
+      "reason": "NOTE kept as read: opens at 713363.07, the reading before (77575, 2026-11-15) closed at 713265.58"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77665",
+      "reason": "NOTE kept as read: opens at 713265.58, the reading before (77688, 2026-11-15) closed at 713363.07"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77690",
+      "reason": "NOTE kept as read: opens at 4668731.02, the reading before (77583, 2026-11-15) closed at 4668045.87"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77678",
+      "reason": "NOTE kept as read: opens at 4668045.87, the reading before (77690, 2026-11-15) closed at 4668731.02"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77689",
+      "reason": "NOTE kept as read: opens at 967486.3, the reading before (77576, 2026-11-15) closed at 967197.21"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77666",
+      "reason": "NOTE kept as read: opens at 967197.21, the reading before (77689, 2026-11-15) closed at 967486.3"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77691",
+      "reason": "NOTE kept as read: opens at 874208.62, the reading before (77584, 2026-11-15) closed at 873466.7"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77679",
+      "reason": "NOTE kept as read: opens at 873466.7, the reading before (77691, 2026-11-15) closed at 874208.62"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77695",
+      "reason": "NOTE kept as read: opens at 3586777.4, the reading before (77578, 2026-11-15) closed at 3586613.57"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77668",
+      "reason": "NOTE kept as read: opens at 3586613.57, the reading before (77695, 2026-11-15) closed at 3586777.4"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77693",
+      "reason": "NOTE kept as read: opens at 2903995.28, the reading before (77585, 2026-11-15) closed at 2902413.37"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77680",
+      "reason": "NOTE kept as read: opens at 2902413.37, the reading before (77693, 2026-11-15) closed at 2903995.28"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77692",
+      "reason": "NOTE kept as read: opens at 1443676.91, the reading before (77577, 2026-11-15) closed at 1443653.48"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77667",
+      "reason": "NOTE kept as read: opens at 1443653.48, the reading before (77692, 2026-11-15) closed at 1443676.91"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77694",
+      "reason": "NOTE kept as read: opens at 5677929.08, the reading before (77586, 2026-11-15) closed at 5677257.06"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77681",
+      "reason": "NOTE kept as read: opens at 5677257.06, the reading before (77694, 2026-11-15) closed at 5677929.08"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48521",
+      "reason": "NOTE kept as read: opens at 0, the reading before (48517, 2026-05-09) closed at 305188.87"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48525",
+      "reason": "NOTE kept as read: opens at 0, the reading before (48521, 2026-05-11) closed at 1"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "50563",
+      "reason": "NOTE kept as read: opens at 36006.1, the reading before (50514, 2026-05-23) closed at 33380.58"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "50556",
+      "reason": "NOTE kept as read: opens at 33380.58, the reading before (50563, 2026-05-24) closed at 36006.1"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48522",
+      "reason": "NOTE kept as read: opens at 0, the reading before (48518, 2026-05-09) closed at 217751.11"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48699",
+      "reason": "NOTE kept as read: opens at 0, the reading before (48522, 2026-05-11) closed at 1"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "49219",
+      "reason": "NOTE kept as read: opens at 0, the reading before (48856, 2026-05-13) closed at 10344.89"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "50564",
+      "reason": "NOTE kept as read: opens at 16003.71, the reading before (50515, 2026-05-23) closed at 13489.11"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "50559",
+      "reason": "NOTE kept as read: opens at 13489.11, the reading before (50564, 2026-05-24) closed at 16003.71"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "72431",
+      "reason": "NOTE kept as read: opens at 102921.31, the reading before (72362, 2026-10-12) closed at 102721.31"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "72429",
+      "reason": "NOTE kept as read: opens at 102721.31, the reading before (72431, 2026-10-12) closed at 102921.31"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77700",
+      "reason": "NOTE kept as read: opens at 2555285.71, the reading before (77589, 2026-11-15) closed at 2555224.9"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77682",
+      "reason": "NOTE kept as read: opens at 2555224.9, the reading before (77700, 2026-11-15) closed at 2555285.71"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77698",
+      "reason": "NOTE kept as read: opens at 2430562.52, the reading before (77579, 2026-11-15) closed at 2430275.34"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77669",
+      "reason": "NOTE kept as read: opens at 2430275.34, the reading before (77698, 2026-11-15) closed at 2430562.52"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77701",
+      "reason": "NOTE kept as read: opens at 2242090.01, the reading before (77590, 2026-11-15) closed at 2241770.58"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77683",
+      "reason": "NOTE kept as read: opens at 2241770.58, the reading before (77701, 2026-11-15) closed at 2242090.01"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77699",
+      "reason": "NOTE kept as read: opens at 1620333.09, the reading before (77580, 2026-11-15) closed at 1620165.94"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "77675",
+      "reason": "NOTE kept as read: opens at 1620165.94, the reading before (77699, 2026-11-15) closed at 1620333.09"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "44355",
+      "reason": "NOTE kept as read: opens at 1840130.38, the reading before (44436, 2026-04-17) closed at 1840210.38"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "44574",
+      "reason": "NOTE kept as read: opens at 1840210.38, the reading before (44355, 2026-04-17) closed at 1840130.38"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "70993",
+      "reason": "NOTE kept as read: opens at 1903183.98, the reading before (70849, 2026-10-02) closed at 1903110.65"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "70981",
+      "reason": "NOTE kept as read: opens at 1903110.65, the reading before (70993, 2026-10-03) closed at 1903183.98"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "70995",
+      "reason": "NOTE kept as read: opens at 2328929.4, the reading before (70861, 2026-10-02) closed at 2328463.26"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "70985",
+      "reason": "NOTE kept as read: opens at 2328463.26, the reading before (70995, 2026-10-03) closed at 2328929.4"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "1945",
+      "reason": "NOTE kept as read: opens at 350838.94, the reading before (1929, 2025-05-18) closed at 350528.36"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "1937",
+      "reason": "NOTE kept as read: opens at 350528.36, the reading before (2144, 2025-05-23) closed at 354926.94"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "2159",
+      "reason": "NOTE kept as read: opens at 354926.94, the reading before (1937, 2025-05-24) closed at 350838.94"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "9354",
+      "reason": "NOTE kept as read: opens at 442872.83, the reading before (9115, 2025-09-05) closed at 442581.03"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "9346",
+      "reason": "NOTE kept as read: opens at 442581.03, the reading before (9362, 2025-09-06) closed at 443502.35"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "9483",
+      "reason": "NOTE kept as read: opens at 443502.35, the reading before (9346, 2025-09-07) closed at 442872.83"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18006",
+      "reason": "NOTE kept as read: opens at 0, the reading before (12883, 2025-10-03) closed at 464050.46"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18299",
+      "reason": "NOTE kept as read: opens at 0, the reading before (18267, 2025-11-02) closed at 14401.91"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "61558",
+      "reason": "NOTE kept as read: opens at 0, the reading before (61550, 2026-08-02) closed at 158528.76"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18008",
+      "reason": "NOTE kept as read: opens at 0, the reading before (12885, 2025-10-03) closed at 237235.2"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18301",
+      "reason": "NOTE kept as read: opens at 0, the reading before (18269, 2025-11-02) closed at 12981.09"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "61560",
+      "reason": "NOTE kept as read: opens at 0, the reading before (61552, 2026-08-02) closed at 122317.82"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18007",
+      "reason": "NOTE kept as read: opens at 0, the reading before (12884, 2025-10-03) closed at 699539.42"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18300",
+      "reason": "NOTE kept as read: opens at 0, the reading before (18268, 2025-11-02) closed at 22315.7"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "61559",
+      "reason": "NOTE kept as read: opens at 0, the reading before (61551, 2026-08-02) closed at 225931.13"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18009",
+      "reason": "NOTE kept as read: opens at 0, the reading before (12886, 2025-10-03) closed at 244910.25"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "18302",
+      "reason": "NOTE kept as read: opens at 0, the reading before (18270, 2025-11-02) closed at 10760.49"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "61561",
+      "reason": "NOTE kept as read: opens at 0, the reading before (61553, 2026-08-02) closed at 158747.47"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "1406",
+      "reason": "NOTE kept as read: opens at 1267499.549, the reading before (1402, 2025-05-13) closed at 1267964.467"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "2235",
+      "reason": "NOTE kept as read: opens at 1273680.48, the reading before (2231, 2025-05-27) closed at 1274178.471"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "2256",
+      "reason": "NOTE kept as read: opens at 1274178.471, the reading before (2239, 2025-05-27) closed at 1273930.6"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "3228",
+      "reason": "NOTE kept as read: opens at 0, the reading before (3095, 2025-06-20) closed at 5148.19"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "3229",
+      "reason": "NOTE kept as read: opens at 0, the reading before (3096, 2025-06-20) closed at 24118.8"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "14215",
+      "reason": "NOTE kept as read: opens at 948682.62, the reading before (13722, 2025-10-06) closed at 948617.12"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "13730",
+      "reason": "NOTE kept as read: opens at 948617.12, the reading before (14216, 2025-10-06) closed at 948682.62"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48908",
+      "reason": "NOTE kept as read: opens at 887678.49, the reading before (48874, 2026-05-01) closed at 887641.3"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48905",
+      "reason": "NOTE kept as read: opens at 887641.3, the reading before (48908, 2026-05-02) closed at 887678.49"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48735",
+      "reason": "NOTE kept as read: opens at 48517.12, the reading before (48717, 2026-05-09) closed at 48436.06"
+    },
+    {
+      "table": "tbl_pumpIndex",
+      "oldId": "48732",
+      "reason": "NOTE kept as read: opens at 48436.06, the reading before (48735, 2026-05-10) closed at 48517.12"
+    }
+  ],
+  "rejected": []
+}

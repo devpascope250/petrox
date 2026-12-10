@@ -12,6 +12,8 @@
  *
  *   pnpm modules:setup --module B2B --parent SUPPLY_CHAIN            # what it would do
  *   pnpm modules:setup --module B2B --parent SUPPLY_CHAIN --apply
+ *   pnpm modules:setup --module MODULE_APPROVERS --parent SYSTEM_SETTINGS --move --apply
+ *     --move: the module exists elsewhere; put it under --parent (last), with its seed name and icon
  */
 import "dotenv/config";
 import { PrismaClient } from "../prisma/generated/prisma/client.js";
@@ -21,6 +23,7 @@ const db = new PrismaClient();
 
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
+const move = args.includes("--move");
 const valueOf = (flag: string) => {
   const at = args.indexOf(flag);
   return at === -1 ? undefined : args[at + 1];
@@ -68,7 +71,13 @@ async function main() {
   const permissionCodes: string[] = [];
   for (const module of modules) {
     const existing = await db.module.findUnique({ where: { code: module.code }, select: { id: true } });
-    if (existing) {
+    if (existing && move && module.code === rootCode) {
+      const last = await db.module.aggregate({ where: { parentId: parent?.id ?? null }, _max: { sorting: true } });
+      const sorting = (last._max.sorting ?? -1) + 1;
+      say(`move module ${module.code} under ${parent?.code ?? "the top level"}, sorting ${sorting}, named "${module.name}"`);
+      ids.set(module.code, existing.id);
+      if (apply) await db.module.update({ where: { id: existing.id }, data: { parentId: parent?.id ?? null, sorting, name: module.name, icon: module.icon } });
+    } else if (existing) {
       say(`module ${module.code} exists — left where it is`);
       ids.set(module.code, existing.id);
     } else {

@@ -205,6 +205,9 @@ model User {
   notices                      NoticeRecipient[]
   tankDipsCreated              TankDip[]                  @relation("TankDipCreator")
   tankDipsUpdated              TankDip[]                  @relation("TankDipUpdater")
+  approvalDecisions            ApprovalDecision[]         @relation("ApprovalDecisionUser")
+  approvalLinks                ApprovalLink[]             @relation("ApprovalLinkUser")
+  walletDeposits               WalletDeposit[]            @relation("WalletDepositCreator")
 
   @@index([roleId])
   @@index([siteId])
@@ -247,6 +250,7 @@ model Client {
   clientCars          ClientCar[]
   generalTransactions GeneralTransaction[]
   lubBaySales         LubBaySale[]
+  walletDeposits      WalletDeposit[]
 }
 
 model RefreshToken {
@@ -1781,6 +1785,7 @@ model CompanyAccount {
   generalTransactionPayments GeneralTransactionPayment[]
   lubBayPoPayments           LubBayPoPayment[]
   lubBaySalePayments         LubBaySalePayment[]
+  walletDeposits             WalletDeposit[]
 }
 
 enum CompanyAccountType {
@@ -1858,8 +1863,9 @@ model Card {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  originalCards CardCopy[] @relation("originalCards")
-  copyCards     CardCopy[] @relation("copyCardFromCard")
+  originalCards  CardCopy[]      @relation("originalCards")
+  copyCards      CardCopy[]      @relation("copyCardFromCard")
+  walletDeposits WalletDeposit[]
 
   @@index([cardNumber])
   @@index([cardTypeId])
@@ -1940,6 +1946,10 @@ model CardCopyTransaction {
   type        CardTransactionType
   direction   CardCopyTransactionDirectionType
   amount      Decimal                          @default(0.0) @db.Decimal(18, 2)
+  /// The payment's own reference (bank or MoMo), when there is one.
+  reference   String?                          @db.VarChar(191)
+  /// Anything else said about it: the account paid into, the slip, who approved.
+  note        String?                          @db.Text
   createdById String
   user        User                             @relation(fields: [createdById], references: [id])
   createdAt   DateTime                         @default(now())
@@ -2681,11 +2691,12 @@ model PumpIndex {
   /// the meter and the sales can be read against each other.
   attendantId   String
   attendant     User         @relation(name: "pumpIndexAttendant", fields: [attendantId], references: [id])
-  /// Carried from the previous reading on this nozzle; typed only for the first.
-  startIndex    Decimal      @default(0.0) @db.Decimal(18, 2)
+  /// Carried from the previous reading on this nozzle; typed only for the first. Three
+  /// decimals: old meters were read to the millilitre, and a reading is never rounded.
+  startIndex    Decimal      @default(0.0) @db.Decimal(18, 3)
   /// What the counter stood at when the shift closed. The litres through the
   /// nozzle are `endIndex - startIndex`.
-  endIndex      Decimal      @default(0.0) @db.Decimal(18, 2)
+  endIndex      Decimal      @default(0.0) @db.Decimal(18, 3)
   createdBy     String
   user          User         @relation(name: "pumpIndexCreatedBy", fields: [createdBy], references: [id])
   /// Who approved it. Set once, and the reading is frozen from then on.
@@ -2938,6 +2949,8 @@ model Requisition {
   /// Why the station needs it. Read by whoever decides, so it is kept.
   reason        String?               @db.Text
   step          RequisitionStepName   @default(submitted)
+  /// How many of the approval steps (Review, Verify, Approve, Finalize) have signed while submitted.
+  approvalStep  Int                   @default(0)
   /// Who accepted or refused it. One decision, not a ladder of them.
   decidedBy     String?
   decider       User?                 @relation("RequisitionDecidedBy", fields: [decidedBy], references: [id])
@@ -3381,6 +3394,106 @@ enum ApprovalType {
   LUBBAY_B2B
   /// LubBay requisitions: a site's request, approved (quantities may be changed) or rejected.
   LUBBAY_REQUISITION
+  /// Wallet deposits (the old "top-ups"): Primary → Secondary → Final, as in the old system; credited at Final.
+  WALLET_DEPOSIT
+  /// Fuel requisitions: Review → Verify → Approve → Finalize, as in the old system.
+  FUEL_REQUISITION
+}
+
+enum ApprovalDecisionKind {
+  approved
+  rejected
+  /// Sent back to whoever raised it to change something; the steps start again.
+  changeRequested
+}
+
+/// One decision at one step of one document, for every kind that is approved
+/// in steps. Written once, never changed: the document's approval history.
+model ApprovalDecision {
+  id         String               @id @default(uuid())
+  type       ApprovalType
+  documentId String               @db.VarChar(64)
+  step       Int
+  /// The step's name when it was signed (Primary approval, Review…).
+  stepName   String               @db.VarChar(64)
+  decision   ApprovalDecisionKind
+  userId     String
+  user       User                 @relation("ApprovalDecisionUser", fields: [userId], references: [id])
+  comment    String?              @db.Text
+  /// Signed from the link in an email rather than in the app.
+  viaEmail   Boolean              @default(false)
+  createdAt  DateTime             @default(now())
+
+  @@index([type, documentId, createdAt])
+  @@index([userId])
+}
+
+/// A single-use link emailed to one approver for one step of one document.
+/// Only its hash is kept; it dies when used, when it expires, or when the
+/// document has moved past that step.
+model ApprovalLink {
+  id         String       @id @default(uuid())
+  tokenHash  String       @unique @db.Char(64)
+  type       ApprovalType
+  documentId String       @db.VarChar(64)
+  step       Int
+  userId     String
+  user       User         @relation("ApprovalLinkUser", fields: [userId], references: [id])
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([type, documentId])
+  @@index([userId])
+}
+
+enum WalletDepositStatus {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+/// Money a client paid in, for their wallet (the old system's "card top-up").
+/// Credited to the wallet only when the last step (Final) approves it; when a
+/// card is named it then moves on to that card at once, as a transfer.
+model WalletDeposit {
+  id                  String              @id @default(uuid())
+  /// `DEP-2026-0001`; `OLD-TU-<id>` for the old system's top-ups.
+  depositNo           String              @unique @db.VarChar(32)
+  clientId            String
+  client              Client              @relation(fields: [clientId], references: [id])
+  /// Moved on to this card after the wallet is credited (old top-ups: the card it went on).
+  cardId              BigInt?
+  card                Card?               @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  amount              Decimal             @db.Decimal(18, 2)
+  /// What the client paid when it differs from what is credited (old records).
+  paidAmount          Decimal?            @db.Decimal(18, 2)
+  /// The account it was paid into. Old records whose account was not carried say so in the note.
+  accountId           String?
+  account             CompanyAccount?     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  reference           String?             @db.VarChar(191)
+  documentRef         String?             @db.VarChar(191)
+  slipUrl             String?             @db.Text
+  paidOn              DateTime            @db.Date
+  note                String?             @db.Text
+  status              WalletDepositStatus @default(pending)
+  /// How many steps have signed (0 = none yet).
+  approvalStep        Int                 @default(0)
+  decidedAt           DateTime?
+  /// Why it was rejected or cancelled.
+  closeReason         String?             @db.Text
+  /// What the credit wrote, once approved: the wallet DEPOSIT, and the card's TRANSFER IN when moved on.
+  walletTransactionId String?
+  cardTransactionId   BigInt?
+  createdBy           String
+  creator             User                @relation("WalletDepositCreator", fields: [createdBy], references: [id])
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([status, createdAt])
+  @@index([clientId])
+  @@index([cardId])
 }
 
 /// Who may approve what, per user. Holding the module's permissions lets a
@@ -3390,6 +3503,8 @@ model ModuleApprover {
   userId       String
   user         User         @relation("ModuleApproverUser", fields: [userId], references: [id])
   type         ApprovalType
+  /// Which step this person signs (1 for kinds approved in one step).
+  step         Int          @default(1)
   status       StatusType   @default(active)
   /// Also emailed when something waits for them (the bell gets it either way).
   receiveEmail Boolean      @default(false)
@@ -3398,7 +3513,7 @@ model ModuleApprover {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
-  @@unique([userId, type])
+  @@unique([userId, type, step])
   @@index([type, status])
 }
 

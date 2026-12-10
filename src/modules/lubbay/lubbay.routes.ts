@@ -5,7 +5,7 @@ import { LubBayReceipts } from "./lubbay-receipts.js";
 import { LubBayTransfers } from "./lubbay-transfers.js";
 import { LubBayStock } from "./lubbay-stock.js";
 import { LubBayStockStatus } from "./lubbay-stock-status.js";
-import { ModuleApprovers } from "./lubbay-shared.js";
+import { ModuleApprovers } from "../approvals/approvals.routes.js";
 import { LubBayOrderPrices } from "./lubbay-order-prices.js";
 import { LubBaySitePrices } from "./lubbay-site-prices.js";
 import { LubBayPoPayments } from "./lubbay-po-payments.js";
@@ -18,14 +18,14 @@ import { LubBayB2BClients, LubBayB2BOrders, LubBayB2BQuotations } from "./lubbay
 import { readPaymentForm } from "../b2b/quotation-payments.js";
 import { documentUrl } from "../../utils/static-url.js";
 import {
-  approverBodySchema, approvalTypes, cancelBodySchema, deliverBodySchema, listQuerySchema, orderPriceBodySchema,
+  cancelBodySchema, deliverBodySchema, listQuerySchema, orderPriceBodySchema,
   orderPriceListQuerySchema, receiptBodySchema, sitePriceBodySchema, sitePriceListQuerySchema, sitePriceRefSchema, receiveBodySchema,
   stockStatusQuerySchema, transferBodySchema,
   paymentBodySchema, paymentListQuerySchema, payableQuerySchema,
   countBodySchema, countListQuerySchema, countSheetQuerySchema,
   saleBodySchema, saleListQuerySchema,
   transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema, itemSalesReportQuerySchema,
-  returnBodySchema, returnReceiveBodySchema, requisitionBodySchema, requisitionApproveSchema, approverEmailSchema,
+  returnBodySchema, returnReceiveBodySchema, requisitionBodySchema, requisitionApproveSchema,
   b2bClientBodySchema, b2bClientListQuerySchema, b2bListQuerySchema, b2bQuotationBodySchema, b2bQuotationStatusSchema,
   b2bPaymentBodySchema, b2bOrderBodySchema, b2bReportQuerySchema,
 } from "./lubbay.schema.js";
@@ -317,20 +317,4 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await b2bOrders.close(id(request), "cancelled", parseInput(cancelBodySchema, request.body).reason, user(request))));
   app.get("/b2b/report", { preHandler: [app.authenticate, app.authorize("lubbay.b2b.reports.read", "lubbay.b2b.reports.manage")] }, async (request) =>
     success(await b2bOrders.report(parseInput(b2bReportQuerySchema, request.query))));
-};
-
-/** `/api/v1/module-approvers` — who approves what, per user. */
-export const moduleApproverRoutes: FastifyPluginAsync = async (app) => {
-  const approvers = new ModuleApprovers(app.prisma);
-  const typeQuery = z.object({ type: z.enum(approvalTypes).optional() });
-  app.get("/", { preHandler: [app.authenticate, app.authorize("module.approvers.read", "module.approvers.manage")] }, async (request) =>
-    success(await approvers.list(parseInput(typeQuery, request.query).type)));
-  app.post("/", { preHandler: [app.authenticate, app.authorize("module.approvers.create", "module.approvers.manage")] }, async (request, reply) => {
-    const body = parseInput(approverBodySchema, request.body);
-    return created(reply, await approvers.add(body.userId, body.type, request.contextUser!.userId, body.receiveEmail));
-  });
-  app.put("/:id/email", { preHandler: [app.authenticate, app.authorize("module.approvers.edit", "module.approvers.manage")] }, async (request) =>
-    success(await approvers.setEmail(parseInput(idParamsSchema, request.params).id, parseInput(approverEmailSchema, request.body).receiveEmail)));
-  app.put("/status/:id", { preHandler: [app.authenticate, app.authorize("module.approvers.edit", "module.approvers.manage")] }, async (request) =>
-    success(await approvers.toggle(parseInput(idParamsSchema, request.params).id)));
 };

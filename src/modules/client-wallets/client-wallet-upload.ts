@@ -17,7 +17,7 @@ export async function parseWalletMovementMultipart(request: FastifyRequest) {
       continue;
     }
 
-    if (!["supportingDocUrl", "supportingDoc", "supportingDocument"].includes(part.fieldname)) {
+    if (!["supportingDocUrl", "supportingDoc", "supportingDocument", "slip"].includes(part.fieldname)) {
       part.file.resume();
       continue;
     }

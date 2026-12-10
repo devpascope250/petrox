@@ -88,11 +88,16 @@ export const MODULE_TREE: ModuleNode[] = [
       { id: "24977f79-d7f5-4992-97da-a53e77945375", code: "CARDS_COPY", name: "Card Copies", icon: "Copy", prefix: "cards.copy" },
       { id: "dc9d46aa-34d8-47e1-af13-09337412f428", code: "DISCOUNTS", name: "Discounts", icon: "Percent", prefix: "discounts" },
       { code: "SUBSIDIES", name: "Subsidies", icon: "HandCoins", prefix: "subsidies" },
+      // Who signs which step of every kind of document that is approved (LubBay,
+      // card top-ups, fuel requisitions…). Signing is being named here, not a permission.
+      { code: "MODULE_APPROVERS", name: "Approvals", icon: "BadgeCheck", prefix: "module.approvers" },
     ] },
   ] },
   { code: "CLIENT_MANAGEMENT", name: "Client Management", icon: "BriefcaseBusiness", children: [
     { code: "WALLETS", name: "Wallets", icon: "HandCoins", children: [
       { id: "761593dd-c11d-4cc2-bd80-0357d890282d", code: "CLIENT_WALLETS", name: "Client Wallets", icon: "Wallet", prefix: "client.wallets" },
+      // Money a client paid in (the old "top-ups"): Primary → Secondary → Final; credited to the wallet at Final.
+      { code: "WALLET_DEPOSITS", name: "Wallet Deposits", icon: "BanknoteArrowUp", prefix: "wallet.deposits" },
     ] },
     { id: "7e9e820a-3b87-45ca-8b9d-2b9f8382b3b9", code: "COUPON_PLANS", name: "Coupon Plans", icon: "Tags", prefix: "coupon.plans" },
     { id: "7f49a972-e3bb-4c7d-a6a8-ed61678d9f60", code: "CLIENT_COUPONS", name: "Client Coupons", icon: "Stamp", prefix: "client.coupons" },
@@ -226,7 +231,6 @@ export const MODULE_TREE: ModuleNode[] = [
       { code: "LUBBAY_B2B_ORDERS", name: "B2B Orders", icon: "ArrowRightLeft", prefix: "lubbay.b2b.orders" },
       { code: "LUBBAY_B2B_REPORT", name: "B2B Sales Report", icon: "FileChartColumn", prefix: "lubbay.b2b.reports" },
     ] },
-    { code: "MODULE_APPROVERS", name: "Approvers", icon: "BadgeCheck", prefix: "module.approvers" },
   ] },
 ];
 

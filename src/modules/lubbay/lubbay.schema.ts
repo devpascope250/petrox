@@ -12,15 +12,6 @@ const quantitySchema = z.coerce.number("Enter a quantity").positive("Must be mor
 
 export const approvalTypes = ["LUBBAY_RECEIPT", "LUBBAY_TRANSFER", "LUBBAY_COUNT", "LUBBAY_SALE", "LUBBAY_B2B", "LUBBAY_REQUISITION"] as const;
 
-export const approverBodySchema = z.object({
-  userId: uuidSchema,
-  type: z.enum(approvalTypes),
-  /** Also emailed when something waits for them. */
-  receiveEmail: z.boolean().default(false),
-});
-
-export const approverEmailSchema = z.object({ receiveEmail: z.boolean() });
-
 /** The U.P is never typed: it is copied from Order Pricing. */
 export const receiptLineSchema = z.object({
   itemId: uuidSchema,

@@ -19,6 +19,7 @@
  * signing levels of loading orders and B2B orders, and adding a role there
  * changes who must sign every order. Run again any time: it only adds what is missing.
  */
+import { APPROVAL_STEPS } from "../src/modules/approvals/approvals.js";
 import "dotenv/config";
 import { PrismaClient } from "../prisma/generated/prisma/client.js";
 import { ApprovalType } from "../prisma/generated/prisma/enums.js";
@@ -74,15 +75,17 @@ async function main() {
         }
       }
 
-      // 3. Approver of every approval type.
+      // 3. Approver of every step of every approval type.
       for (const type of Object.values(ApprovalType)) {
-        await tx.moduleApprover.upsert({
-          where: { userId_type: { userId: user.id, type } },
-          create: { userId: user.id, type },
-          update: { status: "active" },
-        });
+        for (let step = 1; step <= APPROVAL_STEPS[type].length; step++) {
+          await tx.moduleApprover.upsert({
+            where: { userId_type_step: { userId: user.id, type, step } },
+            create: { userId: user.id, type, step },
+            update: { status: "active" },
+          });
+        }
       }
-      console.log(`approver of: ${Object.values(ApprovalType).join(", ")}`);
+      console.log(`approver of every step of: ${Object.values(ApprovalType).join(", ")}`);
 
       if (!apply) throw new DryRun();
     });
