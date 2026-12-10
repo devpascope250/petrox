@@ -275,10 +275,10 @@ export class LubBayReports {
 
   /**
    * Feuille de Tour – Bay (Piste): the day sheet, with the site's stock info
-   * for that day under it, product by product in the unit it is stocked in:
+   * for that day under it, pack by pack in the base measure (litres, pieces):
    * Stock début, Réceptions (transfers received), Transferts (sent away),
-   * Ajustements (counts, packs opened), Quantité vendue, P.U vente, Total
-   * ventes, Stock fin. Stock moves are dated when entered, as on Stock status;
+   * Ajustements (counts), Quantité vendue, P.U vente (per litre / piece),
+   * Total ventes, Stock fin. Stock moves are dated when entered, as on Stock status;
    * the selling price and total come from the day's approved sales.
    */
   async daySheetPiste(query: DayReportQuery, actor: AuthUser) {
@@ -288,21 +288,22 @@ export class LubBayReports {
       { siteId: sheet.site.id, startDate: query.date, endDate: dayEnd, page: 1, pageSize: Number.MAX_SAFE_INTEGER, search: undefined },
       actor,
     );
-    const sold = new Map<string, { quantity: number; amount: number }>();
+    // A line is typed in any unit and drawn from any pack of the item, so the day's price is
+    // per item and per base unit (litre, piece), applied to what each pack gave.
+    const sold = new Map<string, { base: number; amount: number }>();
     for (const sale of sheet.sales) for (const line of sale.lines) {
       if (line.isService) continue;
-      // Keyed as Stock status keys its rows: the item and the unit it is stocked in.
-      const key = `${line.item.id}:${line.itemUnit.unit.id}`;
-      const row = sold.get(key) ?? { quantity: 0, amount: 0 };
-      row.quantity += line.quantity; row.amount += line.total; sold.set(key, row);
+      const row = sold.get(line.item.id) ?? { base: 0, amount: 0 };
+      row.base += line.quantity * (line.factor || 1); row.amount += line.total; sold.set(line.item.id, row);
     }
     const stock = status.items.map((row) => {
-      const sales = sold.get(row.key);
+      const sales = sold.get(row.item.id);
+      const perBase = sales && sales.base ? sales.amount / sales.base : null;
       return {
         item: row.item, unit: row.unit,
         opening: row.opening, received: row.in, transferred: row.out, adjust: row.adjust, sold: row.sold,
-        unitPrice: sales && sales.quantity ? round(sales.amount / sales.quantity) : null,
-        amount: round(sales?.amount ?? 0),
+        unitPrice: perBase === null ? null : round(perBase),
+        amount: perBase === null ? 0 : round(row.sold * perBase),
         closing: row.closing,
       };
     });

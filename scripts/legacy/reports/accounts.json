@@ -1,0 +1,90 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_accounts",
+      "oldId": "4",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "6",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "7",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "9",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "11",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "12",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "13",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "14",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "15",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "16",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "17",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "18",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "21",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "22",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "23",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "24",
+      "reason": "0 sales since 2025-01-01"
+    },
+    {
+      "table": "tbl_accounts",
+      "oldId": "25",
+      "reason": "0 sales since 2025-01-01"
+    }
+  ],
+  "rejected": []
+}

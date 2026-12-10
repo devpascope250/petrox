@@ -1,0 +1,15 @@
+old_id,old_name,action,new_id,new_name,note
+1,ADMIN,match,db2a3ce0-8e6f-4e2d-b410-2cc57c559c4d,System Administrator,admin
+2,Operation Manager,create,,,created without permissions: grant them in Roles
+3,Quality Assurance,create,,,created without permissions: grant them in Roles
+4,GENERAL MANAGER,create,,,created without permissions: grant them in Roles
+5,SITE MANAGER,create,,,created without permissions: grant them in Roles
+6,PUMP ATTENDANT,create,,,created without permissions: grant them in Roles
+7,CLIENT,skip,,,client logins come with their client
+8,CEO,create,,,created without permissions: grant them in Roles
+9,STOCK WAITER,create,,,created without permissions: grant them in Roles
+10,E-card Manager,create,,,created without permissions: grant them in Roles
+11,Wosher,create,,,created without permissions: grant them in Roles
+12,Technician,create,,,created without permissions: grant them in Roles
+13,ReportCenter,create,,,created without permissions: grant them in Roles
+14,External Partner,create,,,created without permissions: grant them in Roles

@@ -1,0 +1,940 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_categories",
+      "oldId": "974",
+      "reason": "workbook row 4 (12KG CYLINDER RUBIS / Kilogram): the old product has no pack — nothing to carry"
+    },
+    {
+      "table": "tbl_categories",
+      "oldId": "975",
+      "reason": "workbook row 5 (6KG CYLINDER RUBIS / Kilogram): the old product has no pack — nothing to carry"
+    },
+    {
+      "table": "tbl_categories",
+      "oldId": "893",
+      "reason": "workbook row 6 (CYLINDER rubis 35Kg / Kilogram): the old product has no pack — nothing to carry"
+    },
+    {
+      "table": "tbl_categories",
+      "oldId": "419",
+      "reason": "workbook row 10 (Gas Engine 12Kg / Kilogram): the old product has no pack — nothing to carry"
+    },
+    {
+      "table": "tbl_categories",
+      "oldId": "996",
+      "reason": "workbook row 23 (RUBIA FLEET HD 50015W40 / 3X5L(15)): the old product has no pack — nothing to carry"
+    },
+    {
+      "table": "tbl_categories",
+      "oldId": "843",
+      "reason": "workbook row 163 (SAILUN 185/70r14 / Piece): the old product has no pack — nothing to carry"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "726",
+      "reason": "its product no longer exists in the old system"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "668",
+      "reason": "its product no longer exists in the old system"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "669",
+      "reason": "its product no longer exists in the old system"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "635",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "732",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "733",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "806",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "855",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "985",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "710",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "651",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "643",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "647",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "819",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "815",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "840",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "748",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "405",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "538",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "404",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "537",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "747",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "655",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "597",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "598",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "601",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "574",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "612",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "605",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "604",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "606",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "610",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "607",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "608",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "609",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "614",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "613",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "768",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "427",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "431",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "430",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "458",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "879",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "878",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "698",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "686",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "744",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "745",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "432",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "433",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "434",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "452",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "453",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "435",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "436",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "437",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "438",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "439",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "440",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "441",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "456",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "463",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "464",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "442",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "443",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "444",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "846",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "680",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "682",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "809",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "460",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "461",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "445",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "446",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "455",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "457",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "459",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "454",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "771",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "448",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "449",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "749",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "949",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "807",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "810",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "564",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "565",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "566",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "567",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "568",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "741",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "862",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "422",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "599",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "417",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "736",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "424",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "616",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "425",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "731",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "426",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "406",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "665",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "539",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "541",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "542",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "544",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "415",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "619",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "620",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "621",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "624",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "903",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "904",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "884",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "894",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "895",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "902",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "917",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "465",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "466",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "467",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "468",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "469",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "470",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "471",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "472",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "473",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "474",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "475",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "476",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "477",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "478",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "479",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "480",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "481",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "482",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "483",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "484",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "485",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "486",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "487",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "488",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "489",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "715",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "716",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "954",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "491",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "492",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "493",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "495",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "496",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "790",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "498",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "499",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "500",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "501",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "502",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "503",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "504",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "505",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "506",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "507",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "508",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "509",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "510",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "511",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "512",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "513",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "514",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "515",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "516",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "517",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "518",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "519",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "520",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "521",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "522",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "523",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "524",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    },
+    {
+      "table": "tbl_item_assign",
+      "oldId": "859",
+      "reason": "no stock, nothing sold, received, ordered or sent since 2025-01-01"
+    }
+  ],
+  "rejected": []
+}

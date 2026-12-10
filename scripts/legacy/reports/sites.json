@@ -1,0 +1,10 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_sites",
+      "oldId": "20",
+      "reason": "test site"
+    }
+  ],
+  "rejected": []
+}

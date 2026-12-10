@@ -97,6 +97,13 @@ export const MODULE_TREE: ModuleNode[] = [
     { id: "7e9e820a-3b87-45ca-8b9d-2b9f8382b3b9", code: "COUPON_PLANS", name: "Coupon Plans", icon: "Tags", prefix: "coupon.plans" },
     { id: "7f49a972-e3bb-4c7d-a6a8-ed61678d9f60", code: "CLIENT_COUPONS", name: "Client Coupons", icon: "Stamp", prefix: "client.coupons" },
     { id: "cd3af1b2-3506-4269-9534-ff5da96a7431", code: "COUPON_SALES", name: "Coupon Sales", icon: "Ticket", prefix: "coupon.sales" },
+    // Who may earn a subsidy, and what they earned. The rates themselves stay
+    // under System Settings > Subsidies. Putting a subsidy on a past sale is
+    // its own grant (`apply`), apart from reading the list.
+    { code: "SUBSIDY_MANAGEMENT", name: "Subsidies", icon: "HandCoins", children: [
+      { code: "SUBSIDY_VEHICLES", name: "Subsidy Vehicles", icon: "CarFront", prefix: "subsidy.vehicles" },
+      { code: "SUBSIDY_TRANSACTIONS", name: "Subsidy Transactions", icon: "ReceiptText", prefix: "subsidy.transactions", extraActions: ["apply"] },
+    ] },
   ] },
   { id: "a3d0a204-7a15-451a-baac-ae78815a16ef", code: "SUPPLY_CHAIN", name: "Supply Chain", icon: "Workflow", children: [
     { id: "349089d1-bc1e-49f8-b337-3b0e5470bddd", code: "SUPPLY_CHAIN_SETTINGS", name: "Supply Chain Settings", icon: "SlidersHorizontal", children: [
@@ -132,6 +139,8 @@ export const MODULE_TREE: ModuleNode[] = [
         { code: "PSS_STOCK", name: "PSS Stock", icon: "PackagePlus", children: [
           { code: "LOADING_ORDERS", name: "Loading Orders", icon: "Forklift", prefix: "loading.orders" },
           { code: "CUVE_STOCK", name: "Cuve Stock", icon: "Fuel", prefix: "cuve.stock" },
+          // Litres measured in each tank per day: what the balance is reconciled against.
+          { code: "TANK_DIPS", name: "Tank Dips", icon: "Ruler", prefix: "tank.dips" },
           { code: "SALES", name: "Sales", icon: "ReceiptText", children: [
             { code: "FUEL_SALES", name: "Fuel Sales", icon: "Droplets", prefix: "fuel.sales" },
             { code: "FUEL_SALES_REPORT", name: "Fuel Sales Report", icon: "ChartColumn", prefix: "fuel.sales.report" },
@@ -202,9 +211,21 @@ export const MODULE_TREE: ModuleNode[] = [
     { code: "LUBBAY_RECEIPTS", name: "Orders", icon: "PackagePlus", prefix: "lubbay.receipts", extraActions: ["receive"] },
     { code: "LUBBAY_PAY_PO", name: "Pay PO", icon: "Wallet", prefix: "lubbay.payments" },
     { code: "LUBBAY_STOCK_EVALUATION", name: "Stock Evaluation", icon: "ClipboardCheck", prefix: "lubbay.counts" },
+    // A site asks central for stock; approved by LUBBAY_REQUISITION approvers; its transfer sends what was approved.
+    { code: "LUBBAY_REQUISITIONS", name: "Requisitions", icon: "ClipboardList", prefix: "lubbay.requisitions" },
     { code: "LUBBAY_TRANSFERS", name: "Transfer Items", icon: "Truck", prefix: "lubbay.transfers", extraActions: ["receive"] },
+    // A site sends a received transfer back; `receive` is central taking it in.
+    { code: "LUBBAY_TRANSFER_RETURNS", name: "Transfer Returns", icon: "Undo2", prefix: "lubbay.transfer.returns", extraActions: ["receive"] },
     { code: "LUBBAY_SALES", name: "Selling Items", icon: "ShoppingCart", prefix: "lubbay.sales" },
     { code: "LUBBAY_REPORTS", name: "Main stock report", icon: "FileChartColumn", prefix: "lubbay.reports" },
+    // Lubricants sold to other companies from central, with their own clients. Paid before
+    // anything goes; `payment` records and confirms it. Orders are approved by LUBBAY_B2B approvers.
+    { code: "LUBBAY_B2B", name: "LubBay B2B", icon: "Handshake", children: [
+      { code: "LUBBAY_B2B_CLIENTS", name: "B2B Clients", icon: "Building", prefix: "lubbay.b2b.clients" },
+      { code: "LUBBAY_B2B_QUOTATIONS", name: "Quotations", icon: "FileText", prefix: "lubbay.b2b.quotations", extraActions: ["payment"] },
+      { code: "LUBBAY_B2B_ORDERS", name: "B2B Orders", icon: "ArrowRightLeft", prefix: "lubbay.b2b.orders" },
+      { code: "LUBBAY_B2B_REPORT", name: "B2B Sales Report", icon: "FileChartColumn", prefix: "lubbay.b2b.reports" },
+    ] },
     { code: "MODULE_APPROVERS", name: "Approvers", icon: "BadgeCheck", prefix: "module.approvers" },
   ] },
 ];

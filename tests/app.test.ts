@@ -47,13 +47,13 @@ describe("HTTP API", () => {
     expect(response.body).toEqual({ success: true, data: { status: "ok" } });
   });
   it("returns structured Zod validation failures", async () => {
-    const response = await request(app.server).post("/api/v1/auth/login").send({ email: "bad", password: "short" });
+    const response = await request(app.server).post("/api/v1/auth/login").send({ email: "bad", password: "" });
     expect(response.status).toBe(400);
     expect(response.body.error).toMatchObject({ statusCode: 400, code: "VALIDATION_ERROR" });
     expect(response.body.error.requestId).toEqual(expect.any(String));
     expect(response.body.error.details).toEqual([
       { field: "email", code: "invalid_format", message: "Must be a valid email address" },
-      { field: "password", code: "too_small", message: "Must contain at least 8 characters" }
+      { field: "password", code: "too_small", message: "Your password is required" }
     ]);
     expect(response.body.error).not.toHaveProperty("data");
   });

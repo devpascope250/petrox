@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
+import { exportablePaginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 
 /** A working day, "YYYY-MM-DD" — the same day the time table uses. */
 const daySchema = z.iso.date("Must be a date like 2026-10-05");
@@ -64,7 +64,7 @@ export const fuelSaleQuoteQuerySchema = z.object({
   quantity: z.coerce.number("Quantity must be a number").positive("Quantity must be more than zero"),
 });
 
-export const fuelSaleListQuerySchema = paginationQuerySchema.extend({
+export const fuelSaleListQuerySchema = exportablePaginationQuerySchema.extend({
   siteId: uuidSchema.optional(),
   startDate: daySchema.optional(),
   endDate: daySchema.optional(),

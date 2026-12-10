@@ -1,0 +1,95 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@11",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@2",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@2",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@10",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@10",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@11",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@8",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@8",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@9",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@9",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@4",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@4",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@26",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@26",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "1@25",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@25",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "3@1",
+      "reason": "fuel: carried over as tank levels"
+    },
+    {
+      "table": "tbl_item_stock",
+      "oldId": "*",
+      "reason": "rounding to 0.01 of the new unit moved 0.311 units in total"
+    }
+  ],
+  "rejected": []
+}

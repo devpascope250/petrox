@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= heading %></title>
+  </head>
+  <body style="margin: 0; padding: 0; font-family: &quot;Segoe UI&quot;, Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6fb">
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #f4f6fb">
+      <tr>
+        <td align="center" style="padding: 40px 20px">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%"
+            style="max-width: 640px; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); overflow: hidden">
+            <%- include('partials/brand-header') %>
+            <tr>
+              <td style="padding: 28px 40px; background-color: #034ea2; color: #ffffff">
+                <h1 style="margin: 0; font-size: 20px; font-weight: 600"><%= heading %></h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px 40px">
+                <p style="margin: 0 0 16px 0; color: #344054; font-size: 15px; line-height: 24px">Hello <%= recipientName %>,</p>
+                <p style="margin: 0 0 24px 0; color: #475467; font-size: 14px; line-height: 23px; white-space: pre-line"><%= description %></p>
+                <% if (actionLink) { %>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                  <tr>
+                    <td align="center">
+                      <a href="<%= actionLink %>"
+                        style="display: inline-block; padding: 13px 32px; background-color: #034ea2; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600">
+                        <%= actionLabel %>
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin: 16px 0 0 0; color: #667085; font-size: 12px; line-height: 20px; text-align: center">
+                  If you are not signed in you will be asked to, and brought straight back to it.
+                </p>
+                <% } %>
+                <p style="margin: 16px 0 0 0; color: #98a2b3; font-size: 12px; line-height: 20px; text-align: center">
+                  You get this email because you are an approver who asked for emails. It is also under the bell in the app.
+                </p>
+              </td>
+            </tr>
+            <%- include('partials/company-footer') %>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

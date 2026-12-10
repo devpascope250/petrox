@@ -1,0 +1,10 @@
+{
+  "skipped": [],
+  "rejected": [
+    {
+      "table": "tbl_po_transaction",
+      "oldId": "3977",
+      "reason": "quantity 0 is not a delivery"
+    }
+  ]
+}

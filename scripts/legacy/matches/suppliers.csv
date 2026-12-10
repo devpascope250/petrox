@@ -1,0 +1,33 @@
+old_id,old_name,action,new_id,new_name,note
+12,GASTON SPARE PARTS LTD,create,,,
+24,1 SUN LTD,create,,,
+28,AKAGERA BUSINESS GROUP,create,,,
+23,ASHARAMI ENERGY RWANDA LTD,match,74ce3b85-9c67-4477-b73c-2f66250cd84d,ASHARAMI ENERGY RWANDA LTD,same name
+20,AUTO XPRESS,create,,,
+30,BIZIMANA MAURICE,create,,,
+36,CPS SPARE PARTS LTD,create,,,
+33,DP BUSINESS LTD,create,,,
+19,EATS HARJIT,create,,,
+3,ENGEN PETROLEUM,create,,,
+14,from Kacyiru,skip,,,not a supplier: opening stock / transfer from a site
+13,From Nyabugogo,skip,,,not a supplier: opening stock / transfer from a site
+15,GIL GAL,create,,,
+31,GLORY BE TO GOD LTD,create,,,
+25,HATUNGURAMYE EMMANUEL,create,,,
+18,IKWIM ENERGY,create,,,
+26,KALIBU LTD,create,,,
+16,karibu,create,,,
+29,M.A.S PARTS LTD,create,,,
+11,NGOGA FRED,create,,,
+7,Opening Stock,skip,,,not a supplier: opening stock / transfer from a site
+2,ORYX Energies,match,052bf10a-84ab-42d6-b2d6-534ff156cb60,Oryx,CHECK: only the first word agrees
+32,RIEX MOTORS Ltd,create,,,
+17,RIVA TRADING COMPANY,create,,,
+22,RUBIS,match,4dce945d-476b-4220-accb-b699bcd97089,RUBIS ENERGY RWANDA LTD,CHECK: only the first word agrees
+27,SANDRA LTD,create,,,
+4,Theoneste,create,,,
+10,TOTAL ENERGIES,create,,,
+21,TRADE-PRO CO. LTD,create,,,
+34,UMUGANDA LTD,create,,,
+35,UMUGANI LTD,create,,,
+1,VIVO energy rwanda lts,create,,,

@@ -1,0 +1,110 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6829",
+      "reason": "NOTE: -1607.26 L moved after the last dip (2026-12-06); balance 7968.74 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6830",
+      "reason": "NOTE: -1405.33 L moved after the last dip (2026-12-06); balance 7449.67 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6833",
+      "reason": "NOTE: -49.37 L moved after the last dip (2026-12-06); balance 3126.63 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6834",
+      "reason": "NOTE: -1935.79 L moved after the last dip (2026-12-06); balance 7630.21 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6835",
+      "reason": "NOTE: -896.23 L moved after the last dip (2026-12-06); balance 10833.77 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6844",
+      "reason": "NOTE: -798.09 L moved after the last dip (2026-12-06); balance 8496.91 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6832",
+      "reason": "NOTE: -946.59 L moved after the last dip (2026-12-06); balance 1383.41 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6842",
+      "reason": "NOTE: -511.28 L moved after the last dip (2026-12-06); balance 8448.72 L"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "12",
+      "reason": "TANK 1: no dip in the old system; balance left at 0 (its recorded history nets 0 L)"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "13",
+      "reason": "TANK 2: no dip in the old system; balance left at 0 (its recorded history nets 0 L)"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6836",
+      "reason": "NOTE: -11.13 L moved after the last dip (2026-12-06); balance 5488.87 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6837",
+      "reason": "NOTE: -2225.09 L moved after the last dip (2026-12-06); balance 5051.91 L"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "16",
+      "reason": "CUVE 1 (site 19) was not carried over; it has no dip or delivery"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "17",
+      "reason": "CUVE 2 (site 19) was not carried over; it has no dip or delivery"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "18",
+      "reason": "CUVE 1 (site 20) was not carried over; it has no dip or delivery"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "19",
+      "reason": "CUVE 1: no dip in the old system; balance left at 0 (its recorded history nets 0 L)"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "20",
+      "reason": "CUVE 2: no dip in the old system; balance left at 0 (its recorded history nets 0 L)"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "3982",
+      "reason": "CHECK: last dip is old (2026-05-13)"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "3981",
+      "reason": "CHECK: last dip is old (2026-05-13)"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "4823",
+      "reason": "CHECK: last dip is old (2026-05-11)"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "4479",
+      "reason": "CHECK: last dip is old (2026-05-11)"
+    }
+  ],
+  "rejected": []
+}

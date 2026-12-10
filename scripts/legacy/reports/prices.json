@@ -1,0 +1,1475 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_item_price",
+      "oldId": "1876",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1858",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1855",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1754",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1736",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1734",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1723",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1706",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1629",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1628",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1592",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1547",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1516",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1460",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1452",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1437",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1418",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1351",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1331",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1328",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1327",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1324",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1323",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1319",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1312",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1309",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1292",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1291",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1290",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1288",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1287",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1284",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1276",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1275",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1274",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1269",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1268",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1267",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1266",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1265",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1264",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1260",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1259",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1258",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1253",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1252",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1241",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1229",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1225",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1223",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1221",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1219",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1212",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1211",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1208",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1206",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1198",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1194",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1190",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1186",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1184",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1178",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1174",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1172",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1164",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1163",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1162",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1159",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1158",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1157",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1156",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1155",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1154",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1153",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1152",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1151",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1150",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1149",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1147",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1146",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1145",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1144",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1142",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1141",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1138",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1137",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1136",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1135",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1130",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1128",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1127",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1126",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1125",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1124",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1123",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1122",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1121",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1120",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1119",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1118",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1117",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1116",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1115",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1114",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1113",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1112",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1111",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1110",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1109",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1108",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1107",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1106",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1105",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1104",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1103",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1102",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1101",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1100",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1099",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1098",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1097",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1096",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1094",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1093",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1091",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1090",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1089",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1087",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1086",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1085",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1084",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1083",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1082",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1081",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1080",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1079",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1078",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1077",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1076",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1075",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1074",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1073",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1072",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1071",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1070",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1069",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1068",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1067",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1066",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1065",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1064",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1063",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1062",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1061",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1059",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1058",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1057",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1056",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1055",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1054",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1053",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1052",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1051",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1050",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1047",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1046",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1044",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1043",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1042",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1041",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1040",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1039",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1038",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1037",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1036",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1035",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1034",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1033",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1032",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1031",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1030",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1029",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1028",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1025",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1024",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1023",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1022",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1020",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1017",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1015",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1013",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1008",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1004",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1003",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1002",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1001",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3710",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3526",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3430",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3418",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3414",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3410",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3406",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3372",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3366",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3364",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3336",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3322",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3266",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3256",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3250",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3248",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3006",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3004",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3002",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2921",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2891",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2871",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2861",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2843",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2841",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2839",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2829",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2823",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2793",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2791",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2765",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2763",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2729",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2721",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2719",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2677",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2663",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2661",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2659",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2657",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2543",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2531",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2485",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2401",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2377",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2357",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2353",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2297",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2295",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2281",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2279",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2247",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2245",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2213",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2211",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2166",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2138",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2136",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2080",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2076",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2068",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2064",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2046",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2042",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2040",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2036",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2022",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2020",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1984",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1920",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1820",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1818",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1786",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1784",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1629",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "866",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "864",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "538",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "536",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "530",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "528",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "522",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "520",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "514",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "512",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "506",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "504",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "490",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "488",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "482",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "480",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "264",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "258",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "252",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "246",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "172",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "66",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "26",
+      "reason": "an older price for the same site and unit"
+    }
+  ],
+  "rejected": []
+}

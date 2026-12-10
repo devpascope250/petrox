@@ -1,0 +1,165 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_cuve",
+      "oldId": "16",
+      "reason": "old site 19 was not carried over"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "17",
+      "reason": "old site 19 was not carried over"
+    },
+    {
+      "table": "tbl_cuve",
+      "oldId": "18",
+      "reason": "old site 20 was not carried over"
+    },
+    {
+      "table": "tbl_pomp",
+      "oldId": "21",
+      "reason": "old site 19 was not carried over"
+    },
+    {
+      "table": "tbl_pomp",
+      "oldId": "22",
+      "reason": "old site 19 was not carried over"
+    },
+    {
+      "table": "tbl_pomp",
+      "oldId": "23",
+      "reason": "old site 19 was not carried over"
+    },
+    {
+      "table": "tbl_pomp",
+      "oldId": "24",
+      "reason": "old site 19 was not carried over"
+    },
+    {
+      "table": "tbl_pomp",
+      "oldId": "25",
+      "reason": "old site 20 was not carried over"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "22",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "23",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "25",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "26",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "27",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "28",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "31",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "32",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "35",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "36",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "37",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "38",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "39",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "40",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "41",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "42",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "69",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "71",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "72",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "73",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "74",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "81",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "82",
+      "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_display",
+      "oldId": "83",
+      "reason": "no pump and no nozzle"
+    }
+  ],
+  "rejected": []
+}

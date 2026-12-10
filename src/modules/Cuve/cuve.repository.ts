@@ -21,7 +21,7 @@ function stockNumbers(cuve: Prisma.TblCuveGetPayload<{ select: typeof stockSelec
 const transactionInclude = {
   user: { select: { id: true, firstName: true, lastName: true } },
   sale: { select: saleSelect },
-  orderReception: { select: { id: true, loadingOrderId: true } },
+  orderReception: { select: { id: true, loadingOrderId: true, poNumber: true, supplier: { select: { id: true, name: true } } } },
 } satisfies Prisma.CuveTransactionInclude;
 
 function presentTransaction(row: Prisma.CuveTransactionGetPayload<{ include: typeof transactionInclude }>) {
@@ -73,7 +73,7 @@ export class CuveRepository {
     const createdAt = { gte: query.startDate, lte: query.endDate };
     /** Litres and number of movements per tank and direction. */
     const grouped = (where: Prisma.CuveTransactionWhereInput) => this.db.cuveTransaction.groupBy({
-      by: ["cuveId", "direction"], where, _sum: { quantity: true }, _count: { _all: true },
+      by: ["cuveId", "direction", "type"], where, _sum: { quantity: true }, _count: { _all: true },
     });
 
     const [moved, movedLater, movedEver, sales] = await Promise.all([
@@ -87,23 +87,29 @@ export class CuveRepository {
     ]);
 
     const zero = new Prisma.Decimal(0);
-    const pick = (rows: typeof moved, id: string, direction: "IN" | "OUT") =>
-      rows.find((row) => row.cuveId === id && row.direction === direction);
-    const quantity = (rows: typeof moved, id: string, direction: "IN" | "OUT") =>
-      pick(rows, id, direction)?._sum.quantity ?? zero;
-    const net = (rows: typeof moved, id: string) => quantity(rows, id, "IN").minus(quantity(rows, id, "OUT"));
+    // Deliveries and sales; an `adjusted` row (a tank set to its dip) is neither and is kept apart.
+    const of = (rows: typeof moved, id: string, direction: "IN" | "OUT", adjusted = false) =>
+      rows.filter((row) => row.cuveId === id && row.direction === direction && (row.type === "adjusted") === adjusted);
+    const count = (rows: typeof moved, id: string, direction: "IN" | "OUT") =>
+      of(rows, id, direction).reduce((n, row) => n + row._count._all, 0);
+    const quantity = (rows: typeof moved, id: string, direction: "IN" | "OUT", adjusted = false) =>
+      of(rows, id, direction, adjusted).reduce((sum, row) => sum.plus(row._sum.quantity ?? 0), zero);
+    const adjustment = (rows: typeof moved, id: string) => quantity(rows, id, "IN", true).minus(quantity(rows, id, "OUT", true));
+    const net = (rows: typeof moved, id: string) =>
+      quantity(rows, id, "IN").minus(quantity(rows, id, "OUT")).plus(adjustment(rows, id));
 
     const rows = cuves.map(({ _count, ...cuve }, index) => {
       const received = quantity(moved, cuve.id, "IN");
       const sold = quantity(moved, cuve.id, "OUT");
+      const adjusted = adjustment(moved, cuve.id);
       // Work back from today's balance: undo what moved after the period to get
       // the closing figure, then undo the period itself to get the opening one.
       const closing = cuve.balance.minus(net(movedLater, cuve.id));
-      const opening = closing.minus(received).plus(sold);
+      const opening = closing.minus(received).plus(sold).minus(adjusted);
       return {
-        cuve, nozzleCount: _count.nozzles, opening, received, sold, closing,
-        receptionCount: pick(moved, cuve.id, "IN")?._count._all ?? 0,
-        saleCount: pick(moved, cuve.id, "OUT")?._count._all ?? 0,
+        cuve, nozzleCount: _count.nozzles, opening, received, sold, adjusted, closing,
+        receptionCount: count(moved, cuve.id, "IN"),
+        saleCount: count(moved, cuve.id, "OUT"),
         salesAmount: sales[index]._sum.amount ?? zero,
         // Stock the ledger cannot explain: a balance that was set by hand, say.
         unrecorded: cuve.balance.minus(net(movedEver, cuve.id)),
@@ -111,8 +117,10 @@ export class CuveRepository {
     });
 
     type Row = (typeof rows)[number];
-    const figures = (row: Pick<Row, "opening" | "received" | "sold" | "closing" | "salesAmount" | "receptionCount" | "saleCount" | "unrecorded">) => ({
+    const figures = (row: Pick<Row, "opening" | "received" | "sold" | "adjusted" | "closing" | "salesAmount" | "receptionCount" | "saleCount" | "unrecorded">) => ({
       opening: Number(row.opening), received: Number(row.received), sold: Number(row.sold),
+      /** Set to a dip (signed): the old system's opening levels. */
+      adjusted: Number(row.adjusted),
       closing: Number(row.closing), totalStock: Number(row.opening.plus(row.received)),
       salesAmount: Number(row.salesAmount), receptionCount: row.receptionCount, saleCount: row.saleCount,
       unrecorded: Number(row.unrecorded),
@@ -130,10 +138,10 @@ export class CuveRepository {
     };
     const add = (list: Row[]) => list.reduce((total, row) => ({
       opening: total.opening.plus(row.opening), received: total.received.plus(row.received),
-      sold: total.sold.plus(row.sold), closing: total.closing.plus(row.closing),
+      sold: total.sold.plus(row.sold), adjusted: total.adjusted.plus(row.adjusted), closing: total.closing.plus(row.closing),
       salesAmount: total.salesAmount.plus(row.salesAmount), unrecorded: total.unrecorded.plus(row.unrecorded),
       receptionCount: total.receptionCount + row.receptionCount, saleCount: total.saleCount + row.saleCount,
-    }), { opening: zero, received: zero, sold: zero, closing: zero, salesAmount: zero, unrecorded: zero, receptionCount: 0, saleCount: 0 });
+    }), { opening: zero, received: zero, sold: zero, adjusted: zero, closing: zero, salesAmount: zero, unrecorded: zero, receptionCount: 0, saleCount: 0 });
 
     const byItem = new Map<string, Row[]>();
     for (const row of rows) byItem.set(row.cuve.itemId, [...(byItem.get(row.cuve.itemId) ?? []), row]);

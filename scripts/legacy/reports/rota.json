@@ -1,0 +1,2640 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_time_table",
+      "oldId": "6256",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6244",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6245",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6246",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6247",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6248",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6249",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6250",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6251",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6252",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6253",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6254",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "6255",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "20747",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "20748",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "20749",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_time_table",
+      "oldId": "20751",
+      "reason": "withdrawn in the old system (status 0)"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1491",
+      "reason": "no rota row for user 2235 on site shift 1, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1492",
+      "reason": "no rota row for user 2236 on site shift 1, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1493",
+      "reason": "no rota row for user 2264 on site shift 1, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1494",
+      "reason": "no rota row for user 2218 on site shift 1, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1495",
+      "reason": "no rota row for user 2318 on site shift 1, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1496",
+      "reason": "no rota row for user 2257 on site shift 1, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1498",
+      "reason": "no rota row for user 2319 on site shift 2, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1499",
+      "reason": "no rota row for user 2236 on site shift 2, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1500",
+      "reason": "no rota row for user 2231 on site shift 2, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1501",
+      "reason": "no rota row for user 2260 on site shift 2, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1502",
+      "reason": "no rota row for user 2318 on site shift 2, 2025-03-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1520",
+      "reason": "no rota row for user 2257 on site shift 2, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1521",
+      "reason": "no rota row for user 2264 on site shift 2, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1522",
+      "reason": "no rota row for user 2236 on site shift 2, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1523",
+      "reason": "no rota row for user 2260 on site shift 2, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1524",
+      "reason": "no rota row for user 2235 on site shift 2, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1525",
+      "reason": "no rota row for user 2235 on site shift 3, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1527",
+      "reason": "no rota row for user 2235 on site shift 3, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1528",
+      "reason": "no rota row for user 2235 on site shift 3, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1530",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1531",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-03-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1497",
+      "reason": "no rota row for user 2218 on site shift 2, 2025-03-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1505",
+      "reason": "no rota row for user 2231 on site shift 1, 2025-03-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1510",
+      "reason": "no rota row for user 2318 on site shift 1, 2025-03-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1511",
+      "reason": "no rota row for user 2257 on site shift 1, 2025-03-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1513",
+      "reason": "no rota row for user 2277 on site shift 1, 2025-03-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1514",
+      "reason": "no rota row for user 2319 on site shift 1, 2025-03-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1509",
+      "reason": "no rota row for user 2235 on site shift 3, 2025-03-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1537",
+      "reason": "no rota row for user 2273 on site shift 2, 2025-03-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1538",
+      "reason": "no rota row for user 2393 on site shift 3, 2025-03-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1539",
+      "reason": "no rota row for user 2386 on site shift 3, 2025-03-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1526",
+      "reason": "no rota row for user 2208 on site shift 1, 2025-03-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1529",
+      "reason": "no rota row for user 2218 on site shift 1, 2025-03-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1532",
+      "reason": "no rota row for user 2231 on site shift 1, 2025-03-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1533",
+      "reason": "no rota row for user 2235 on site shift 1, 2025-03-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1540",
+      "reason": "no rota row for user 2208 on site shift 1, 2025-03-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1541",
+      "reason": "no rota row for user 2218 on site shift 1, 2025-03-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1542",
+      "reason": "no rota row for user 2231 on site shift 1, 2025-03-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1543",
+      "reason": "no rota row for user 2394 on site shift 2, 2025-03-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1544",
+      "reason": "no rota row for user 2393 on site shift 1, 2025-03-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1545",
+      "reason": "no rota row for user 2394 on site shift 2, 2025-03-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1546",
+      "reason": "no rota row for user 2222 on site shift 7, 2025-03-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1547",
+      "reason": "no rota row for user 2222 on site shift 7, 2025-03-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1548",
+      "reason": "no rota row for user 2222 on site shift 7, 2025-03-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1549",
+      "reason": "no rota row for user 2208 on site shift 1, 2025-03-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1550",
+      "reason": "no rota row for user 2208 on site shift 1, 2025-03-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1551",
+      "reason": "no rota row for user 2218 on site shift 1, 2025-03-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1552",
+      "reason": "no rota row for user 2218 on site shift 1, 2025-03-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1553",
+      "reason": "no rota row for user 2218 on site shift 1, 2025-03-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1554",
+      "reason": "no rota row for user 2249 on site shift 1, 2025-03-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1555",
+      "reason": "no rota row for user 2218 on site shift 1, 2025-03-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1556",
+      "reason": "no rota row for user 2231 on site shift 1, 2025-04-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1557",
+      "reason": "no rota row for user 2235 on site shift 1, 2025-04-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1558",
+      "reason": "no rota row for user 2236 on site shift 1, 2025-04-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1559",
+      "reason": "no rota row for user 2245 on site shift 1, 2025-04-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1560",
+      "reason": "no rota row for user 2245 on site shift 1, 2025-04-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1561",
+      "reason": "no rota row for user 2224 on site shift 16, 2025-04-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1562",
+      "reason": "no rota row for user 2232 on site shift 16, 2025-04-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1595",
+      "reason": "no rota row for user 2428 on site shift 7, 2025-05-01"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1725",
+      "reason": "no rota row for user 2231 on site shift 3, 2025-05-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1726",
+      "reason": "no rota row for user 2231 on site shift 3, 2025-05-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1716",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1717",
+      "reason": "no rota row for user 2419 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1718",
+      "reason": "no rota row for user 2418 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1719",
+      "reason": "no rota row for user 2416 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1720",
+      "reason": "no rota row for user 2239 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1721",
+      "reason": "no rota row for user 2417 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1898",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1899",
+      "reason": "no rota row for user 2419 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1900",
+      "reason": "no rota row for user 2418 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1901",
+      "reason": "no rota row for user 2416 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1902",
+      "reason": "no rota row for user 2239 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1903",
+      "reason": "no rota row for user 2417 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1910",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1911",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1912",
+      "reason": "no rota row for user 2418 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1913",
+      "reason": "no rota row for user 2239 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1914",
+      "reason": "no rota row for user 2417 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1915",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1916",
+      "reason": "no rota row for user 2419 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1917",
+      "reason": "no rota row for user 2418 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1918",
+      "reason": "no rota row for user 2416 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1919",
+      "reason": "no rota row for user 2239 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1920",
+      "reason": "no rota row for user 2417 on site shift 24, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1921",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1922",
+      "reason": "no rota row for user 2416 on site shift 23, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1923",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-05-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1904",
+      "reason": "no rota row for user 2419 on site shift 22, 2025-05-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1905",
+      "reason": "no rota row for user 2416 on site shift 22, 2025-05-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "1986",
+      "reason": "no rota row for user 2225 on site shift 15, 2025-05-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2339",
+      "reason": "no rota row for user 2244 on site shift 19, 2025-05-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2163",
+      "reason": "no rota row for user 2236 on site shift 1, 2025-05-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2164",
+      "reason": "no rota row for user 2255 on site shift 1, 2025-05-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2165",
+      "reason": "no rota row for user 2260 on site shift 1, 2025-05-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2374",
+      "reason": "no rota row for user 2244 on site shift 21, 2025-05-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2411",
+      "reason": "no rota row for user 2427 on site shift 15, 2025-05-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2437",
+      "reason": "no rota row for user 2244 on site shift 19, 2025-05-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2600",
+      "reason": "no rota row for user 2427 on site shift 15, 2025-06-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2601",
+      "reason": "no rota row for user 2428 on site shift 15, 2025-06-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2607",
+      "reason": "no rota row for user 2233 on site shift 13, 2025-06-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2589",
+      "reason": "no rota row for user 2259 on site shift 19, 2025-06-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2699",
+      "reason": "no rota row for user 2244 on site shift 19, 2025-06-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2717",
+      "reason": "no rota row for user 2240 on site shift 19, 2025-06-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2748",
+      "reason": "no rota row for user 2266 on site shift 15, 2025-06-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "2901",
+      "reason": "no rota row for user 2233 on site shift 13, 2025-07-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3196",
+      "reason": "no rota row for user 2265 on site shift 21, 2025-07-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3097",
+      "reason": "no rota row for user 2265 on site shift 19, 2025-07-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3317",
+      "reason": "no rota row for user 2232 on site shift 16, 2025-07-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3319",
+      "reason": "no rota row for user 2232 on site shift 16, 2025-07-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3180",
+      "reason": "no rota row for user 2255 on site shift 1, 2025-07-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3240",
+      "reason": "no rota row for user 2231 on site shift 1, 2025-08-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3364",
+      "reason": "no rota row for user 2416 on site shift 23, 2025-08-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3371",
+      "reason": "no rota row for user 2416 on site shift 23, 2025-08-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3393",
+      "reason": "no rota row for user 2232 on site shift 16, 2025-08-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3486",
+      "reason": "no rota row for user 2234 on site shift 13, 2025-08-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3489",
+      "reason": "no rota row for user 2222 on site shift 14, 2025-08-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3646",
+      "reason": "no rota row for user 2235 on site shift 2, 2025-08-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3648",
+      "reason": "no rota row for user 2245 on site shift 2, 2025-08-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3650",
+      "reason": "no rota row for user 2231 on site shift 3, 2025-08-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3651",
+      "reason": "no rota row for user 2231 on site shift 3, 2025-08-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3681",
+      "reason": "no rota row for user 2260 on site shift 3, 2025-08-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3682",
+      "reason": "no rota row for user 2260 on site shift 3, 2025-08-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3699",
+      "reason": "no rota row for user 2411 on site shift 23, 2025-08-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3887",
+      "reason": "no rota row for user 2260 on site shift 2, 2025-08-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3823",
+      "reason": "no rota row for user 2240 on site shift 20, 2025-08-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3997",
+      "reason": "no rota row for user 2260 on site shift 1, 2025-08-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "3832",
+      "reason": "no rota row for user 2230 on site shift 19, 2025-08-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4011",
+      "reason": "no rota row for user 2264 on site shift 1, 2025-08-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4057",
+      "reason": "no rota row for user 2247 on site shift 14, 2025-08-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4185",
+      "reason": "no rota row for user 2228 on site shift 10, 2025-08-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4157",
+      "reason": "no rota row for user 2409 on site shift 19, 2025-08-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4159",
+      "reason": "no rota row for user 2416 on site shift 20, 2025-08-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4205",
+      "reason": "no rota row for user 2248 on site shift 10, 2025-08-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4206",
+      "reason": "no rota row for user 2248 on site shift 10, 2025-08-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4168",
+      "reason": "no rota row for user 2240 on site shift 21, 2025-08-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4210",
+      "reason": "no rota row for user 2248 on site shift 10, 2025-08-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4320",
+      "reason": "no rota row for user 2264 on site shift 3, 2025-08-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4323",
+      "reason": "no rota row for user 2264 on site shift 3, 2025-08-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4324",
+      "reason": "no rota row for user 2264 on site shift 3, 2025-08-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4860",
+      "reason": "no rota row for user 2411 on site shift 23, 2025-09-01"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4824",
+      "reason": "no rota row for user 2246 on site shift 16, 2025-09-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4825",
+      "reason": "no rota row for user 2232 on site shift 17, 2025-09-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4834",
+      "reason": "no rota row for user 2246 on site shift 18, 2025-09-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4839",
+      "reason": "no rota row for user 2497 on site shift 18, 2025-09-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4770",
+      "reason": "no rota row for user 2236 on site shift 3, 2025-09-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "4771",
+      "reason": "no rota row for user 2236 on site shift 3, 2025-09-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5003",
+      "reason": "no rota row for user 2235 on site shift 2, 2025-09-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5007",
+      "reason": "no rota row for user 2249 on site shift 1, 2025-09-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5025",
+      "reason": "no rota row for user 2250 on site shift 2, 2025-09-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5085",
+      "reason": "no rota row for user 2224 on site shift 18, 2025-09-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5047",
+      "reason": "no rota row for user 2250 on site shift 1, 2025-09-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5152",
+      "reason": "no rota row for user 2263 on site shift 24, 2025-09-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5365",
+      "reason": "no rota row for user 2416 on site shift 20, 2025-09-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5253",
+      "reason": "no rota row for user 2255 on site shift 2, 2025-09-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5265",
+      "reason": "no rota row for user 2235 on site shift 2, 2025-09-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5317",
+      "reason": "no rota row for user 2223 on site shift 3, 2025-09-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5466",
+      "reason": "no rota row for user 2236 on site shift 3, 2025-09-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5469",
+      "reason": "no rota row for user 2236 on site shift 3, 2025-09-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5470",
+      "reason": "no rota row for user 2236 on site shift 3, 2025-09-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5665",
+      "reason": "no rota row for user 2418 on site shift 22, 2025-09-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5666",
+      "reason": "no rota row for user 2411 on site shift 23, 2025-09-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5667",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-09-23"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5477",
+      "reason": "no rota row for user 2235 on site shift 2, 2025-09-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5674",
+      "reason": "no rota row for user 2415 on site shift 22, 2025-09-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5676",
+      "reason": "no rota row for user 2418 on site shift 23, 2025-09-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5642",
+      "reason": "no rota row for user 2414 on site shift 16, 2025-09-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5644",
+      "reason": "no rota row for user 2224 on site shift 17, 2025-09-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5508",
+      "reason": "no rota row for user 2235 on site shift 2, 2025-09-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5686",
+      "reason": "no rota row for user 2419 on site shift 22, 2025-09-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5688",
+      "reason": "no rota row for user 2415 on site shift 23, 2025-09-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6010",
+      "reason": "no rota row for user 2221 on site shift 12, 2025-09-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6011",
+      "reason": "no rota row for user 2221 on site shift 12, 2025-09-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6012",
+      "reason": "no rota row for user 2221 on site shift 12, 2025-09-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5712",
+      "reason": "no rota row for user 2411 on site shift 22, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5992",
+      "reason": "no rota row for user 2228 on site shift 10, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5993",
+      "reason": "no rota row for user 2248 on site shift 10, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5994",
+      "reason": "no rota row for user 2248 on site shift 10, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5995",
+      "reason": "no rota row for user 2228 on site shift 11, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5996",
+      "reason": "no rota row for user 2248 on site shift 11, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5997",
+      "reason": "no rota row for user 2248 on site shift 11, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5998",
+      "reason": "no rota row for user 2221 on site shift 12, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5999",
+      "reason": "no rota row for user 2615 on site shift 12, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6000",
+      "reason": "no rota row for user 2615 on site shift 12, 2025-09-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5697",
+      "reason": "no rota row for user 2410 on site shift 22, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6001",
+      "reason": "no rota row for user 2226 on site shift 10, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6002",
+      "reason": "no rota row for user 2228 on site shift 10, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6003",
+      "reason": "no rota row for user 2228 on site shift 10, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6004",
+      "reason": "no rota row for user 2226 on site shift 11, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6005",
+      "reason": "no rota row for user 2228 on site shift 11, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6006",
+      "reason": "no rota row for user 2228 on site shift 11, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6007",
+      "reason": "no rota row for user 2221 on site shift 12, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6008",
+      "reason": "no rota row for user 2615 on site shift 12, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6009",
+      "reason": "no rota row for user 2615 on site shift 12, 2025-09-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5722",
+      "reason": "no rota row for user 2225 on site shift 14, 2025-09-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5734",
+      "reason": "no rota row for user 2256 on site shift 14, 2025-10-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5739",
+      "reason": "no rota row for user 2225 on site shift 14, 2025-10-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5740",
+      "reason": "no rota row for user 2256 on site shift 14, 2025-10-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6093",
+      "reason": "no rota row for user 2241 on site shift 12, 2025-10-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5744",
+      "reason": "no rota row for user 2256 on site shift 13, 2025-10-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5745",
+      "reason": "no rota row for user 2234 on site shift 14, 2025-10-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5751",
+      "reason": "no rota row for user 2256 on site shift 14, 2025-10-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "5754",
+      "reason": "no rota row for user 2229 on site shift 15, 2025-10-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6103",
+      "reason": "no rota row for user 2259 on site shift 21, 2025-10-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6327",
+      "reason": "no rota row for user 2614 on site shift 11, 2025-10-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6328",
+      "reason": "no rota row for user 2226 on site shift 11, 2025-10-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6329",
+      "reason": "no rota row for user 2614 on site shift 11, 2025-10-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6317",
+      "reason": "no rota row for user 2419 on site shift 23, 2025-10-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "6746",
+      "reason": "no rota row for user 2609 on site shift 12, 2025-10-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7033",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-10-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7132",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-10-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7146",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-10-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7148",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-10-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7149",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-10-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7150",
+      "reason": "no rota row for user 2264 on site shift 3, 2025-10-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7232",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-10-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7151",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-10-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7152",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-10-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7153",
+      "reason": "no rota row for user 2249 on site shift 3, 2025-10-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7379",
+      "reason": "no rota row for user 2228 on site shift 10, 2025-10-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7195",
+      "reason": "no rota row for user 2235 on site shift 3, 2025-10-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7398",
+      "reason": "no rota row for user 2615 on site shift 12, 2025-11-01"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7264",
+      "reason": "no rota row for user 2419 on site shift 23, 2025-11-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7406",
+      "reason": "no rota row for user 2612 on site shift 10, 2025-11-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7408",
+      "reason": "no rota row for user 2612 on site shift 10, 2025-11-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7518",
+      "reason": "no rota row for user 2260 on site shift 3, 2025-11-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7519",
+      "reason": "no rota row for user 2260 on site shift 3, 2025-11-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7733",
+      "reason": "no rota row for user 2612 on site shift 10, 2025-11-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7734",
+      "reason": "no rota row for user 2615 on site shift 10, 2025-11-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7552",
+      "reason": "no rota row for user 2249 on site shift 1, 2025-11-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7560",
+      "reason": "no rota row for user 2264 on site shift 2, 2025-11-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7563",
+      "reason": "no rota row for user 2223 on site shift 3, 2025-11-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7564",
+      "reason": "no rota row for user 2223 on site shift 3, 2025-11-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7603",
+      "reason": "no rota row for user 2498 on site shift 17, 2025-11-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8003",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-11-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8005",
+      "reason": "no rota row for user 2410 on site shift 23, 2025-11-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7862",
+      "reason": "no rota row for user 2260 on site shift 2, 2025-11-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8036",
+      "reason": "no rota row for user 2244 on site shift 23, 2025-11-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7837",
+      "reason": "no rota row for user 2253 on site shift 16, 2025-11-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "7983",
+      "reason": "no rota row for user 2259 on site shift 21, 2025-11-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8040",
+      "reason": "no rota row for user 2410 on site shift 22, 2025-11-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8385",
+      "reason": "no rota row for user 2263 on site shift 22, 2025-11-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8387",
+      "reason": "no rota row for user 2410 on site shift 23, 2025-11-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8270",
+      "reason": "no rota row for user 2240 on site shift 19, 2025-11-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8416",
+      "reason": "no rota row for user 2411 on site shift 22, 2025-11-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8424",
+      "reason": "no rota row for user 2419 on site shift 23, 2025-11-23"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8605",
+      "reason": "no rota row for user 2634 on site shift 19, 2025-11-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8612",
+      "reason": "no rota row for user 2416 on site shift 20, 2025-11-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8759",
+      "reason": "no rota row for user 2244 on site shift 24, 2025-11-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8891",
+      "reason": "no rota row for user 2613 on site shift 12, 2025-12-01"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8826",
+      "reason": "no rota row for user 2416 on site shift 19, 2025-12-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8921",
+      "reason": "no rota row for user 2613 on site shift 12, 2025-12-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "8935",
+      "reason": "no rota row for user 2613 on site shift 11, 2025-12-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9423",
+      "reason": "no rota row for user 2614 on site shift 12, 2025-12-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9424",
+      "reason": "no rota row for user 2228 on site shift 12, 2025-12-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9425",
+      "reason": "no rota row for user 2228 on site shift 12, 2025-12-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9354",
+      "reason": "no rota row for user 2610 on site shift 12, 2025-12-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9355",
+      "reason": "no rota row for user 2614 on site shift 12, 2025-12-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9356",
+      "reason": "no rota row for user 2610 on site shift 12, 2025-12-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9228",
+      "reason": "no rota row for user 2416 on site shift 20, 2025-12-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9608",
+      "reason": "no rota row for user 2634 on site shift 19, 2025-12-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9527",
+      "reason": "no rota row for user 2231 on site shift 3, 2025-12-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9737",
+      "reason": "no rota row for user 2634 on site shift 20, 2025-12-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9741",
+      "reason": "no rota row for user 2415 on site shift 23, 2025-12-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9539",
+      "reason": "no rota row for user 2231 on site shift 3, 2025-12-19"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10046",
+      "reason": "no rota row for user 2634 on site shift 20, 2025-12-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10001",
+      "reason": "no rota row for user 2642 on site shift 23, 2025-12-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "9768",
+      "reason": "no rota row for user 2266 on site shift 13, 2025-12-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10256",
+      "reason": "no rota row for user 2612 on site shift 11, 2025-12-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10257",
+      "reason": "no rota row for user 2612 on site shift 11, 2025-12-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10258",
+      "reason": "no rota row for user 2248 on site shift 11, 2025-12-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10259",
+      "reason": "no rota row for user 2228 on site shift 12, 2025-12-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10260",
+      "reason": "no rota row for user 2613 on site shift 12, 2025-12-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10261",
+      "reason": "no rota row for user 2228 on site shift 12, 2025-12-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10316",
+      "reason": "no rota row for user 2419 on site shift 22, 2025-12-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10439",
+      "reason": "no rota row for user 2612 on site shift 10, 2025-12-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10911",
+      "reason": "no rota row for user 2240 on site shift 19, 2026-01-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10912",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-01-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10961",
+      "reason": "no rota row for user 2643 on site shift 22, 2026-01-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10832",
+      "reason": "no rota row for user 2318 on site shift 3, 2026-01-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10833",
+      "reason": "no rota row for user 2318 on site shift 3, 2026-01-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10924",
+      "reason": "no rota row for user 2240 on site shift 19, 2026-01-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10966",
+      "reason": "no rota row for user 2643 on site shift 22, 2026-01-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11065",
+      "reason": "no rota row for user 2249 on site shift 2, 2026-01-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10558",
+      "reason": "no rota row for user 2229 on site shift 14, 2026-01-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10931",
+      "reason": "no rota row for user 2259 on site shift 20, 2026-01-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10980",
+      "reason": "no rota row for user 2244 on site shift 23, 2026-01-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11075",
+      "reason": "no rota row for user 2613 on site shift 12, 2026-01-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10568",
+      "reason": "no rota row for user 2225 on site shift 13, 2026-01-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10943",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-01-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10577",
+      "reason": "no rota row for user 2225 on site shift 14, 2026-01-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "10578",
+      "reason": "no rota row for user 2407 on site shift 15, 2026-01-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11336",
+      "reason": "no rota row for user 2230 on site shift 19, 2026-01-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11411",
+      "reason": "no rota row for user 2228 on site shift 12, 2026-01-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11413",
+      "reason": "no rota row for user 2228 on site shift 12, 2026-01-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11474",
+      "reason": "no rota row for user 2222 on site shift 13, 2026-01-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11967",
+      "reason": "no rota row for user 2615 on site shift 10, 2026-02-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12088",
+      "reason": "no rota row for user 2263 on site shift 22, 2026-02-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "11919",
+      "reason": "no rota row for user 2653 on site shift 21, 2026-02-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12274",
+      "reason": "no rota row for user 2244 on site shift 23, 2026-02-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12277",
+      "reason": "no rota row for user 2411 on site shift 24, 2026-02-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12245",
+      "reason": "no rota row for user 2230 on site shift 19, 2026-02-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12376",
+      "reason": "no rota row for user 2414 on site shift 18, 2026-02-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12431",
+      "reason": "no rota row for user 2614 on site shift 12, 2026-02-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12433",
+      "reason": "no rota row for user 2614 on site shift 12, 2026-02-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12341",
+      "reason": "no rota row for user 2419 on site shift 22, 2026-02-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12649",
+      "reason": "no rota row for user 2253 on site shift 18, 2026-02-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12654",
+      "reason": "no rota row for user 2253 on site shift 18, 2026-02-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12755",
+      "reason": "no rota row for user 2642 on site shift 22, 2026-02-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12757",
+      "reason": "no rota row for user 2419 on site shift 23, 2026-02-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12758",
+      "reason": "no rota row for user 2642 on site shift 23, 2026-02-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12759",
+      "reason": "no rota row for user 2418 on site shift 24, 2026-02-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12768",
+      "reason": "no rota row for user 2643 on site shift 22, 2026-02-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12533",
+      "reason": "no rota row for user 2250 on site shift 2, 2026-02-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12986",
+      "reason": "no rota row for user 2407 on site shift 13, 2026-02-23"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13071",
+      "reason": "no rota row for user 2411 on site shift 22, 2026-02-23"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12994",
+      "reason": "no rota row for user 2407 on site shift 14, 2026-02-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12996",
+      "reason": "no rota row for user 2256 on site shift 15, 2026-02-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12998",
+      "reason": "no rota row for user 2233 on site shift 13, 2026-02-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13002",
+      "reason": "no rota row for user 2256 on site shift 15, 2026-02-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13035",
+      "reason": "no rota row for user 2246 on site shift 17, 2026-02-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13007",
+      "reason": "no rota row for user 2407 on site shift 14, 2026-02-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13049",
+      "reason": "no rota row for user 2253 on site shift 18, 2026-02-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13053",
+      "reason": "no rota row for user 2498 on site shift 17, 2026-02-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12956",
+      "reason": "no rota row for user 2249 on site shift 1, 2026-02-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "12958",
+      "reason": "no rota row for user 2223 on site shift 1, 2026-02-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13061",
+      "reason": "no rota row for user 2232 on site shift 18, 2026-02-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13040",
+      "reason": "no rota row for user 2229 on site shift 14, 2026-03-01"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13368",
+      "reason": "no rota row for user 2263 on site shift 23, 2026-03-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13430",
+      "reason": "no rota row for user 2418 on site shift 22, 2026-03-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14034",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-03-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "13973",
+      "reason": "no rota row for user 2246 on site shift 16, 2026-03-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14015",
+      "reason": "no rota row for user 2419 on site shift 22, 2026-03-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14357",
+      "reason": "no rota row for user 2228 on site shift 10, 2026-03-23"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14372",
+      "reason": "no rota row for user 2633 on site shift 19, 2026-03-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14187",
+      "reason": "no rota row for user 2264 on site shift 3, 2026-03-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14447",
+      "reason": "no rota row for user 2248 on site shift 12, 2026-03-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14448",
+      "reason": "no rota row for user 2248 on site shift 12, 2026-03-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14214",
+      "reason": "no rota row for user 2231 on site shift 3, 2026-03-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14215",
+      "reason": "no rota row for user 2231 on site shift 3, 2026-03-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14233",
+      "reason": "no rota row for user 2260 on site shift 3, 2026-03-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15454",
+      "reason": "no rota row for user 2264 on site shift 28, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15455",
+      "reason": "no rota row for user 2264 on site shift 29, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15456",
+      "reason": "no rota row for user 2264 on site shift 30, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15457",
+      "reason": "no rota row for user 2264 on site shift 30, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15458",
+      "reason": "no rota row for user 2264 on site shift 29, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15459",
+      "reason": "no rota row for user 2264 on site shift 28, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15460",
+      "reason": "no rota row for user 2264 on site shift 31, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15461",
+      "reason": "no rota row for user 2264 on site shift 31, 2026-03-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14620",
+      "reason": "no rota row for user 2224 on site shift 17, 2026-03-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14768",
+      "reason": "no rota row for user 2248 on site shift 10, 2026-04-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "14604",
+      "reason": "no rota row for user 2419 on site shift 24, 2026-04-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15418",
+      "reason": "no rota row for user 2612 on site shift 12, 2026-04-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15434",
+      "reason": "no rota row for user 2614 on site shift 11, 2026-04-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15334",
+      "reason": "no rota row for user 2633 on site shift 19, 2026-04-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15263",
+      "reason": "no rota row for user 2642 on site shift 23, 2026-04-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15678",
+      "reason": "no rota row for user 2246 on site shift 17, 2026-04-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15679",
+      "reason": "no rota row for user 2253 on site shift 16, 2026-04-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15645",
+      "reason": "no rota row for user 2244 on site shift 24, 2026-04-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15800",
+      "reason": "no rota row for user 2666 on site shift 31, 2026-04-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15771",
+      "reason": "no rota row for user 2230 on site shift 21, 2026-04-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15672",
+      "reason": "no rota row for user 2418 on site shift 22, 2026-04-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15673",
+      "reason": "no rota row for user 2643 on site shift 23, 2026-04-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15674",
+      "reason": "no rota row for user 2244 on site shift 23, 2026-04-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "15675",
+      "reason": "no rota row for user 2419 on site shift 24, 2026-04-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16020",
+      "reason": "no rota row for user 2416 on site shift 20, 2026-04-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16040",
+      "reason": "no rota row for user 2634 on site shift 20, 2026-04-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16329",
+      "reason": "no rota row for user 2416 on site shift 20, 2026-05-01"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16311",
+      "reason": "no rota row for user 2228 on site shift 10, 2026-05-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16312",
+      "reason": "no rota row for user 2614 on site shift 10, 2026-05-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16120",
+      "reason": "no rota row for user 2642 on site shift 22, 2026-05-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16167",
+      "reason": "no rota row for user 2665 on site shift 31, 2026-05-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16168",
+      "reason": "no rota row for user 2665 on site shift 31, 2026-05-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16413",
+      "reason": "no rota row for user 2634 on site shift 21, 2026-05-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16606",
+      "reason": "no rota row for user 2642 on site shift 22, 2026-05-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16874",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-05-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16780",
+      "reason": "no rota row for user 2225 on site shift 14, 2026-05-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16708",
+      "reason": "no rota row for user 2223 on site shift 3, 2026-05-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "16789",
+      "reason": "no rota row for user 2225 on site shift 13, 2026-05-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17238",
+      "reason": "no rota row for user 2248 on site shift 12, 2026-05-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17224",
+      "reason": "no rota row for user 2612 on site shift 10, 2026-05-19"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17225",
+      "reason": "no rota row for user 2248 on site shift 11, 2026-05-19"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17227",
+      "reason": "no rota row for user 2609 on site shift 11, 2026-05-19"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17234",
+      "reason": "no rota row for user 2248 on site shift 12, 2026-05-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17236",
+      "reason": "no rota row for user 2248 on site shift 12, 2026-05-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17245",
+      "reason": "no rota row for user 2248 on site shift 12, 2026-05-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17247",
+      "reason": "no rota row for user 2248 on site shift 12, 2026-05-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17311",
+      "reason": "no rota row for user 2653 on site shift 20, 2026-05-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17692",
+      "reason": "no rota row for user 2613 on site shift 10, 2026-05-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17410",
+      "reason": "no rota row for user 2222 on site shift 14, 2026-05-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17558",
+      "reason": "no rota row for user 2235 on site shift 1, 2026-05-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17627",
+      "reason": "no rota row for user 2497 on site shift 18, 2026-05-31"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17937",
+      "reason": "no rota row for user 2428 on site shift 13, 2026-06-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "17950",
+      "reason": "no rota row for user 2229 on site shift 14, 2026-06-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18057",
+      "reason": "no rota row for user 2223 on site shift 1, 2026-06-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18317",
+      "reason": "no rota row for user 2230 on site shift 19, 2026-06-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18320",
+      "reason": "no rota row for user 2230 on site shift 20, 2026-06-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18507",
+      "reason": "no rota row for user 2653 on site shift 20, 2026-06-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18569",
+      "reason": "no rota row for user 2428 on site shift 13, 2026-06-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18600",
+      "reason": "no rota row for user 2256 on site shift 13, 2026-06-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18722",
+      "reason": "no rota row for user 2609 on site shift 12, 2026-06-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18613",
+      "reason": "no rota row for user 2256 on site shift 14, 2026-06-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18862",
+      "reason": "no rota row for user 2235 on site shift 3, 2026-06-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18863",
+      "reason": "no rota row for user 2235 on site shift 3, 2026-06-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18864",
+      "reason": "no rota row for user 2235 on site shift 3, 2026-06-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "18994",
+      "reason": "no rota row for user 2410 on site shift 24, 2026-06-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19362",
+      "reason": "no rota row for user 2612 on site shift 12, 2026-06-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19363",
+      "reason": "no rota row for user 2612 on site shift 12, 2026-06-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19364",
+      "reason": "no rota row for user 2228 on site shift 12, 2026-06-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19327",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-07-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19333",
+      "reason": "no rota row for user 2653 on site shift 19, 2026-07-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19214",
+      "reason": "no rota row for user 2263 on site shift 22, 2026-07-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19341",
+      "reason": "no rota row for user 2416 on site shift 20, 2026-07-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19862",
+      "reason": "no rota row for user 2653 on site shift 21, 2026-07-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19864",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-07-14"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19869",
+      "reason": "no rota row for user 2633 on site shift 21, 2026-07-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19875",
+      "reason": "no rota row for user 2230 on site shift 19, 2026-07-16"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "19888",
+      "reason": "no rota row for user 2240 on site shift 21, 2026-07-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20198",
+      "reason": "no rota row for user 2230 on site shift 20, 2026-07-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20379",
+      "reason": "no rota row for user 2609 on site shift 10, 2026-07-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20380",
+      "reason": "no rota row for user 2614 on site shift 10, 2026-07-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20209",
+      "reason": "no rota row for user 2634 on site shift 20, 2026-07-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20214",
+      "reason": "no rota row for user 2633 on site shift 19, 2026-07-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20216",
+      "reason": "no rota row for user 2633 on site shift 20, 2026-07-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20734",
+      "reason": "no rota row for user 2231 on site shift 1, 2026-08-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20736",
+      "reason": "no rota row for user 2231 on site shift 1, 2026-08-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21034",
+      "reason": "no rota row for user 2610 on site shift 10, 2026-08-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21042",
+      "reason": "no rota row for user 2225 on site shift 15, 2026-08-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21047",
+      "reason": "no rota row for user 2614 on site shift 10, 2026-08-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20775",
+      "reason": "no rota row for user 2264 on site shift 3, 2026-08-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21043",
+      "reason": "no rota row for user 2225 on site shift 15, 2026-08-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20818",
+      "reason": "no rota row for user 2255 on site shift 2, 2026-08-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "20820",
+      "reason": "no rota row for user 2236 on site shift 3, 2026-08-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21270",
+      "reason": "no rota row for user 2677 on site shift 10, 2026-08-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21201",
+      "reason": "no rota row for user 2642 on site shift 22, 2026-08-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21203",
+      "reason": "no rota row for user 2643 on site shift 23, 2026-08-12"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21394",
+      "reason": "no rota row for user 2609 on site shift 10, 2026-08-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21606",
+      "reason": "no rota row for user 2232 on site shift 16, 2026-08-17"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21613",
+      "reason": "no rota row for user 2258 on site shift 16, 2026-08-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21615",
+      "reason": "no rota row for user 2497 on site shift 18, 2026-08-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21490",
+      "reason": "no rota row for user 2318 on site shift 3, 2026-08-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21494",
+      "reason": "no rota row for user 2318 on site shift 3, 2026-08-21"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21691",
+      "reason": "no rota row for user 2633 on site shift 19, 2026-08-23"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22047",
+      "reason": "no rota row for user 2230 on site shift 21, 2026-08-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21840",
+      "reason": "no rota row for user 2223 on site shift 3, 2026-08-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "21841",
+      "reason": "no rota row for user 2223 on site shift 3, 2026-08-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22279",
+      "reason": "no rota row for user 2498 on site shift 17, 2026-09-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22721",
+      "reason": "no rota row for user 2634 on site shift 20, 2026-09-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22578",
+      "reason": "no rota row for user 2615 on site shift 11, 2026-09-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22467",
+      "reason": "no rota row for user 2264 on site shift 2, 2026-09-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22627",
+      "reason": "no rota row for user 2240 on site shift 19, 2026-09-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22713",
+      "reason": "no rota row for user 2419 on site shift 22, 2026-09-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22714",
+      "reason": "no rota row for user 2642 on site shift 22, 2026-09-13"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "22933",
+      "reason": "no rota row for user 2643 on site shift 23, 2026-09-18"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "23135",
+      "reason": "no rota row for user 2235 on site shift 3, 2026-09-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "23412",
+      "reason": "no rota row for user 2609 on site shift 12, 2026-09-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "23546",
+      "reason": "no rota row for user 2222 on site shift 14, 2026-10-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "23967",
+      "reason": "no rota row for user 2240 on site shift 20, 2026-10-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "23846",
+      "reason": "no rota row for user 2235 on site shift 3, 2026-10-10"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24318",
+      "reason": "no rota row for user 2610 on site shift 12, 2026-10-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24327",
+      "reason": "no rota row for user 2682 on site shift 22, 2026-10-11"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24603",
+      "reason": "no rota row for user 2230 on site shift 20, 2026-10-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24926",
+      "reason": "no rota row for user 2682 on site shift 22, 2026-10-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25022",
+      "reason": "no rota row for user 2612 on site shift 10, 2026-10-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25024",
+      "reason": "no rota row for user 2612 on site shift 10, 2026-10-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25025",
+      "reason": "no rota row for user 2612 on site shift 11, 2026-10-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25028",
+      "reason": "no rota row for user 2609 on site shift 12, 2026-10-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25030",
+      "reason": "no rota row for user 2609 on site shift 12, 2026-10-26"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24937",
+      "reason": "no rota row for user 2410 on site shift 24, 2026-10-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25038",
+      "reason": "no rota row for user 2615 on site shift 10, 2026-10-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25039",
+      "reason": "no rota row for user 2615 on site shift 10, 2026-10-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25043",
+      "reason": "no rota row for user 2228 on site shift 12, 2026-10-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25045",
+      "reason": "no rota row for user 2228 on site shift 12, 2026-10-27"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24940",
+      "reason": "no rota row for user 2415 on site shift 23, 2026-10-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24946",
+      "reason": "no rota row for user 2642 on site shift 23, 2026-10-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "24949",
+      "reason": "no rota row for user 2682 on site shift 24, 2026-10-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25058",
+      "reason": "no rota row for user 2224 on site shift 17, 2026-10-29"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25305",
+      "reason": "no rota row for user 2414 on site shift 17, 2026-11-02"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25238",
+      "reason": "no rota row for user 2653 on site shift 20, 2026-11-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25246",
+      "reason": "no rota row for user 2230 on site shift 21, 2026-11-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25569",
+      "reason": "no rota row for user 2633 on site shift 19, 2026-11-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25570",
+      "reason": "no rota row for user 2633 on site shift 19, 2026-11-15"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26053",
+      "reason": "no rota row for user 2419 on site shift 22, 2026-11-20"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25937",
+      "reason": "no rota row for user 2684 on site shift 22, 2026-11-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25939",
+      "reason": "no rota row for user 2410 on site shift 23, 2026-11-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25940",
+      "reason": "no rota row for user 2682 on site shift 23, 2026-11-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25941",
+      "reason": "no rota row for user 2415 on site shift 24, 2026-11-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "25942",
+      "reason": "no rota row for user 2419 on site shift 24, 2026-11-22"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26329",
+      "reason": "no rota row for user 2634 on site shift 19, 2026-11-24"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26463",
+      "reason": "no rota row for user 2240 on site shift 21, 2026-11-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26464",
+      "reason": "no rota row for user 2672 on site shift 21, 2026-11-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26467",
+      "reason": "no rota row for user 2410 on site shift 23, 2026-11-25"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26267",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-11-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26268",
+      "reason": "no rota row for user 2240 on site shift 20, 2026-11-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26271",
+      "reason": "no rota row for user 2230 on site shift 21, 2026-11-28"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26621",
+      "reason": "no rota row for user 2418 on site shift 21, 2026-11-30"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26622",
+      "reason": "no rota row for user 2230 on site shift 19, 2026-12-01"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26654",
+      "reason": "no rota row for user 2634 on site shift 21, 2026-12-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26655",
+      "reason": "no rota row for user 2634 on site shift 21, 2026-12-03"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26637",
+      "reason": "no rota row for user 2418 on site shift 19, 2026-12-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26639",
+      "reason": "no rota row for user 2418 on site shift 20, 2026-12-04"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26565",
+      "reason": "no rota row for user 2679 on site shift 14, 2026-12-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26642",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-12-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26644",
+      "reason": "no rota row for user 2418 on site shift 20, 2026-12-05"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26570",
+      "reason": "no rota row for user 2679 on site shift 13, 2026-12-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26651",
+      "reason": "no rota row for user 2416 on site shift 20, 2026-12-06"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26883",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-12-07"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26889",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-12-08"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26894",
+      "reason": "no rota row for user 2416 on site shift 19, 2026-12-09"
+    },
+    {
+      "table": "tbl_pump_attender",
+      "oldId": "26918",
+      "reason": "no rota row for user 2230 on site shift 21, 2026-12-13"
+    },
+    {
+      "table": "legacy_rota",
+      "oldId": "summary",
+      "reason": "from 2025-01-01: 34919 old rota rows → 34678 (224 duplicates merged), 2025-03-03 to 2026-12-13; 38 absent, 3630 chiefs, 1888 extra shifts; 25463 pump assignments → 24950 pumps on rostered days with 83102 nozzles; 509 without a rota row, 16 nozzles not on their pump"
+    }
+  ],
+  "rejected": []
+}

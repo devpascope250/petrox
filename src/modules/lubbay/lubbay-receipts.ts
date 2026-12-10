@@ -62,7 +62,8 @@ function present({ lines, receivedDate, payments, ...row }: Prisma.LubBayReceipt
 
 /**
  * One batch per line and its ledger row: the goods are now in central stock,
- * as bought — 10 cartons are 10 cartons of that unit, at its U.P each.
+ * on the pack they came in, counted in the base measure — 10 cartons of 12X1L
+ * are 120 L on 12X1L, never loose litres. The cost is per base unit (U.P ÷ factor).
  */
 async function putInStock(tx: Db, receiptId: string, userId: string) {
   const lines = await tx.lubBayReceiptLine.findMany({ where: { receiptId }, include: { receipt: { select: { receiptNo: true } } } });
@@ -70,12 +71,13 @@ async function putInStock(tx: Db, receiptId: string, userId: string) {
     const batch = await tx.lubBayBatch.create({
       data: {
         itemId: line.itemId, itemUnitId: line.itemUnitId, receiptLineId: line.id, expirationDate: line.expirationDate,
-        unitCost: line.unitCost, received: line.quantity, onHand: line.quantity,
+        unitCost: line.unitCost === null ? null : line.unitCost.div(line.factor).toDecimalPlaces(4),
+        received: line.baseQuantity, onHand: line.baseQuantity,
         reference: line.receipt.receiptNo, lotNumber: line.lotNumber,
       },
     });
     await tx.lubBayStockMove.create({
-      data: { level: "central", itemId: line.itemId, batchId: batch.id, kind: "receipt", quantity: line.quantity, receiptId, createdBy: userId },
+      data: { level: "central", itemId: line.itemId, batchId: batch.id, kind: "receipt", quantity: line.baseQuantity, receiptId, createdBy: userId },
     });
   }
 }
@@ -138,7 +140,7 @@ export class LubBayReceipts {
         itemId: line.itemId, itemUnitId: line.itemUnitId, quantity: line.quantity, factor: line.factor,
         baseQuantity: line.baseQuantity,
         unitPrice,
-        // Per unit held: the batch holds this unit, not its bottles.
+        // Per pack, as priced; the batch keeps it per base unit.
         unitCost: unitPrice,
         expirationDate: opening ? line.expirationDate ?? null : null,
         lotNumber: opening ? line.lotNumber ?? null : null,

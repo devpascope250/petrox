@@ -21,6 +21,8 @@ import DepartmentRoutes from "./modules/company-structure/department.routes.js";
 import OfficeRoutes from "./modules/company-structure/office.routes.js";
 import RequisitionRoutes from "./modules/requisitions/requisition.routes.js";
 import { lubBayRoutes, moduleApproverRoutes } from "./modules/lubbay/lubbay.routes.js";
+import { noticeRoutes } from "./modules/notices/notices.routes.js";
+import { tankDipRoutes } from "./modules/tank-dips/tank-dips.routes.js";
 import { b2bClientRoutes, b2bOrderRoutes, paymentModeRoutes, quotationRoutes } from "./modules/b2b/b2b.routes.js";
 import TransporterRoutes from "./modules/transporters/transporter.routes.js";
 import VehiclesRoutes from "./modules/vehicles/vehicles.routes.js";
@@ -55,6 +57,8 @@ import CompanySettingsRoutes from "./modules/company-settings/company-settings.r
 import ClientCarsRoutes from "./modules/client-cars/client-car.routes.js";
 import PumpRoutes from "./modules/pump/pump.routes.js";
 import DisplayRoutes from "./modules/display/display.routes.js";
+// TEMPORARY: the old-system item-mapping page; remove after the switch.
+import LegacyItemsRoutes from "./modules/legacy-items/legacy-items.routes.js";
 import NozzlesRoutes from "./modules/nozzle/nozzle.routes.js";
 import ShiftsRoutes from "./modules/shifts/shift.routes.js";
 import StockOutOrdersRoutes from "./modules/central stock Orders/order.routes.js";
@@ -68,6 +72,8 @@ import CardsRoutes from "./modules/cards/cards.routes.js";
 import ClientsRoutes from "./modules/clients/clients.routes.js";
 import DiscountRoutes from "./modules/discounts/discount.routes.js";
 import SubsidyRoutes from "./modules/subsidies/subsidy.routes.js";
+import SubsidyVehiclesRoutes from "./modules/subsidies/subsidy-vehicles.routes.js";
+import SubsidyTransactionsRoutes from "./modules/subsidies/subsidy-transactions.routes.js";
 import CouponPlanRoutes from "./modules/coupon-plans/coupon-plan.routes.js";
 import ClientCouponRoutes from "./modules/client-coupons/client-coupon.routes.js";
 import CouponSaleRoutes from "./modules/coupon-sales/coupon-sale.routes.js";
@@ -134,6 +140,8 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(RequisitionRoutes, { prefix: "/api/v1/requisitions" });
   await app.register(lubBayRoutes, { prefix: "/api/v1/lubbay" });
   await app.register(moduleApproverRoutes, { prefix: "/api/v1/module-approvers" });
+  await app.register(noticeRoutes, { prefix: "/api/v1/notices" });
+  await app.register(tankDipRoutes, { prefix: "/api/v1/tank-dips" });
   await app.register(b2bClientRoutes, { prefix: "/api/v1/b2b-clients" });
   await app.register(quotationRoutes, { prefix: "/api/v1/quotations" });
   await app.register(b2bOrderRoutes, { prefix: "/api/v1/b2b-orders" });
@@ -171,6 +179,7 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(ClientCarsRoutes, { prefix: "/api/v1/client-cars" });
   await app.register(PumpRoutes, { prefix: "/api/v1/pumps" });
   await app.register(DisplayRoutes, { prefix: "/api/v1/displays" });
+  await app.register(LegacyItemsRoutes, { prefix: "/api/v1/legacy-items" });
   await app.register(NozzlesRoutes, { prefix: "/api/v1/nozzles" });
   await app.register(ShiftsRoutes, { prefix: "/api/v1/shifts" });
   await app.register(StockOutOrdersRoutes, { prefix: "/api/v1/stock-out-orders" });
@@ -184,6 +193,8 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(ClientsRoutes, { prefix: "/api/v1/clients" });
   await app.register(DiscountRoutes, { prefix: "/api/v1/discounts" });
   await app.register(SubsidyRoutes, { prefix: "/api/v1/subsidies" });
+  await app.register(SubsidyVehiclesRoutes, { prefix: "/api/v1/subsidy-vehicles" });
+  await app.register(SubsidyTransactionsRoutes, { prefix: "/api/v1/subsidy-transactions" });
   await app.register(CouponPlanRoutes, { prefix: "/api/v1/coupon-plans" });
   await app.register(ClientCouponRoutes, { prefix: "/api/v1/client-coupons" });
   await app.register(CouponSaleRoutes, { prefix: "/api/v1/coupon-sales" });

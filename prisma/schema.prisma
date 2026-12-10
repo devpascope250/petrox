@@ -154,40 +154,57 @@ model User {
   itemPrices                 ItemPrice[]
   generalTransactions        GeneralTransaction[]
 
-  backupsRequested           Backup[]                   @relation("BackupCreator")
-  backupsDownloaded          Backup[]                   @relation("BackupDownloader")
-  couponRedemptions          CouponRedemption[]         @relation("CouponRedeemer")
-  vehicleLocations           VehicleLocation[]
-  subsidies                  Subsidy[]
-  createdBypumpIndexes       PumpIndex[]                @relation("pumpIndexCreatedBy")
-  confirmedByPumpIndexes     PumpIndex[]                @relation("pumpIndexConfirmed")
-  attendedPumpIndexes        PumpIndex[]                @relation("pumpIndexAttendant")
-  pumpPlans                  PumpAttendantPlan[]        @relation("pumpPlanAttendant")
-  toleranceShares            ToleranceReportShare[]
-  clearancesRaised           ClearanceRequest[]         @relation("clearanceRaisedBy")
-  clearancesPaid             ClearanceRequest[]         @relation("clearancePaidBy")
-  clearanceTaxes             TaxClearance[]
-  clearanceAuthorizer        ClearanceAuthorizerMember?
-  pumpPlansCreated           PumpAttendantPlan[]        @relation("pumpPlanCreatedBy")
-  requisitionsRaised         Requisition[]              @relation("RequisitionRequestedBy")
-  requisitionsDecided        Requisition[]              @relation("RequisitionDecidedBy")
-  requisitionMoves           RequisitionTimeline[]      @relation("RequisitionTimelineActor")
-  b2bOrderApprovals          B2BOrderAuthorizer[]
-  quotationsCreated          Quotation[]                @relation("QuotationCreatedBy")
-  quotationsPaymentConfirmed Quotation[]                @relation("QuotationPaymentConfirmedBy")
-  quotationPaymentsRecorded  QuotationPayment[]         @relation("QuotationPaymentRecordedBy")
-  quotationPaymentsDecided   QuotationPayment[]         @relation("QuotationPaymentDecidedBy")
-  paymentModesCreated        PaymentMode[]
-  b2bOrdersCreated           B2BOrder[]                 @relation("B2BOrderCreatedBy")
-  b2bOrdersDecided           B2BOrder[]                 @relation("B2BOrderDecidedBy")
-  lubBayPoPayments           LubBayPoPayment[]        @relation("LubBayPoPaymentCreator")
-  lubBayPoPaymentsCancelled  LubBayPoPayment[]        @relation("LubBayPoPaymentCanceller")
-  lubBayCountsCreated        LubBayCount[]            @relation("LubBayCountCreator")
-  lubBayCountsApproved       LubBayCount[]            @relation("LubBayCountApprover")
-  lubBayCountsCancelled      LubBayCount[]            @relation("LubBayCountCanceller")
-  lubBaySalesCreated         LubBaySale[]             @relation("LubBaySaleCreator")
-  lubBaySalesApproved        LubBaySale[]             @relation("LubBaySaleApprover")
-  lubBaySalesCancelled       LubBaySale[]             @relation("LubBaySaleCanceller")
+  backupsRequested             Backup[]                   @relation("BackupCreator")
+  backupsDownloaded            Backup[]                   @relation("BackupDownloader")
+  couponRedemptions            CouponRedemption[]         @relation("CouponRedeemer")
+  vehicleLocations             VehicleLocation[]
+  subsidies                    Subsidy[]
+  createdBypumpIndexes         PumpIndex[]                @relation("pumpIndexCreatedBy")
+  confirmedByPumpIndexes       PumpIndex[]                @relation("pumpIndexConfirmed")
+  attendedPumpIndexes          PumpIndex[]                @relation("pumpIndexAttendant")
+  pumpPlans                    PumpAttendantPlan[]        @relation("pumpPlanAttendant")
+  toleranceShares              ToleranceReportShare[]
+  clearancesRaised             ClearanceRequest[]         @relation("clearanceRaisedBy")
+  clearancesPaid               ClearanceRequest[]         @relation("clearancePaidBy")
+  clearanceTaxes               TaxClearance[]
+  clearanceAuthorizer          ClearanceAuthorizerMember?
+  pumpPlansCreated             PumpAttendantPlan[]        @relation("pumpPlanCreatedBy")
+  requisitionsRaised           Requisition[]              @relation("RequisitionRequestedBy")
+  requisitionsDecided          Requisition[]              @relation("RequisitionDecidedBy")
+  requisitionMoves             RequisitionTimeline[]      @relation("RequisitionTimelineActor")
+  b2bOrderApprovals            B2BOrderAuthorizer[]
+  quotationsCreated            Quotation[]                @relation("QuotationCreatedBy")
+  quotationsPaymentConfirmed   Quotation[]                @relation("QuotationPaymentConfirmedBy")
+  quotationPaymentsRecorded    QuotationPayment[]         @relation("QuotationPaymentRecordedBy")
+  quotationPaymentsDecided     QuotationPayment[]         @relation("QuotationPaymentDecidedBy")
+  paymentModesCreated          PaymentMode[]
+  b2bOrdersCreated             B2BOrder[]                 @relation("B2BOrderCreatedBy")
+  b2bOrdersDecided             B2BOrder[]                 @relation("B2BOrderDecidedBy")
+  lubBayPoPayments             LubBayPoPayment[]          @relation("LubBayPoPaymentCreator")
+  lubBayPoPaymentsCancelled    LubBayPoPayment[]          @relation("LubBayPoPaymentCanceller")
+  lubBayCountsCreated          LubBayCount[]              @relation("LubBayCountCreator")
+  lubBayCountsApproved         LubBayCount[]              @relation("LubBayCountApprover")
+  lubBayCountsCancelled        LubBayCount[]              @relation("LubBayCountCanceller")
+  lubBaySalesCreated           LubBaySale[]               @relation("LubBaySaleCreator")
+  lubBaySalesApproved          LubBaySale[]               @relation("LubBaySaleApprover")
+  lubBaySalesCancelled         LubBaySale[]               @relation("LubBaySaleCanceller")
+  lubBayReturnsCreated         LubBayTransferReturn[]     @relation("LubBayReturnCreator")
+  lubBayReturnsSent            LubBayTransferReturn[]     @relation("LubBayReturnSender")
+  lubBayReturnsReceived        LubBayTransferReturn[]     @relation("LubBayReturnReceiver")
+  lubBayReturnsCancelled       LubBayTransferReturn[]     @relation("LubBayReturnCanceller")
+  lubBayB2BQuotationsCreated   LubBayB2BQuotation[]       @relation("LubBayB2BQuotationCreator")
+  lubBayB2BQuotationsConfirmed LubBayB2BQuotation[]       @relation("LubBayB2BQuotationConfirmer")
+  lubBayB2BPaymentsCreated     LubBayB2BPayment[]         @relation("LubBayB2BPaymentCreator")
+  lubBayB2BPaymentsCancelled   LubBayB2BPayment[]         @relation("LubBayB2BPaymentCanceller")
+  lubBayB2BOrdersCreated       LubBayB2BOrder[]           @relation("LubBayB2BOrderCreator")
+  lubBayB2BOrdersDecided       LubBayB2BOrder[]           @relation("LubBayB2BOrderDecider")
+  lubBayRequisitionsCreated    LubBayRequisition[]        @relation("LubBayRequisitionCreator")
+  lubBayRequisitionsDecided    LubBayRequisition[]        @relation("LubBayRequisitionDecider")
+  lubBayRequisitionsCancelled  LubBayRequisition[]        @relation("LubBayRequisitionCanceller")
+  noticesSent                  Notice[]                   @relation("NoticeCreator")
+  notices                      NoticeRecipient[]
+  tankDipsCreated              TankDip[]                  @relation("TankDipCreator")
+  tankDipsUpdated              TankDip[]                  @relation("TankDipUpdater")
 
   @@index([roleId])
   @@index([siteId])
@@ -300,29 +317,33 @@ model Item {
   baseUnit  Unit?      @relation(fields: [baseUnitId], references: [id], onDelete: SetNull)
   itemUnits ItemUnit[]
 
-  itemClass           Item?                @relation("ItemHierarchy", fields: [parentId], references: [id])
-  items               Item[]               @relation("ItemHierarchy")
-  orders              Order[]
-  stock               Stock[]
-  centralStocks       CentralStock[]
-  cuves               TblCuve[]
-  toleranceRates      ItemToleranceRate[]
-  clientCars          ClientCar[]
-  generalTransactions GeneralTransaction[]
-  subsidies           Subsidy[]
-  pumpIndexes         PumpIndex[]
-  clearanceRequests   ClearanceRequest[]
-  requisitionLines    RequisitionLine[]
-  quotationLines      QuotationLine[]
-  b2bOrderLines       B2BOrderLine[]
-  siteItems           SiteItem[]
-  lubBayReceiptLines  LubBayReceiptLine[]  @relation("LubBayReceiptLineItem")
-  lubBayBatches       LubBayBatch[]        @relation("LubBayBatchItem")
-  lubBaySiteStocks    LubBaySiteStock[]    @relation("LubBaySiteStockItem")
-  lubBayTransferLines LubBayTransferLine[] @relation("LubBayTransferLineItem")
-  lubBayStockMoves    LubBayStockMove[]    @relation("LubBayStockMoveItem")
-  lubBayCountLines    LubBayCountLine[]    @relation("LubBayCountLineItem")
-  lubBaySaleLines     LubBaySaleLine[]     @relation("LubBaySaleLineItem")
+  itemClass               Item?                      @relation("ItemHierarchy", fields: [parentId], references: [id])
+  items                   Item[]                     @relation("ItemHierarchy")
+  orders                  Order[]
+  stock                   Stock[]
+  centralStocks           CentralStock[]
+  cuves                   TblCuve[]
+  toleranceRates          ItemToleranceRate[]
+  clientCars              ClientCar[]
+  generalTransactions     GeneralTransaction[]
+  subsidies               Subsidy[]
+  pumpIndexes             PumpIndex[]
+  clearanceRequests       ClearanceRequest[]
+  requisitionLines        RequisitionLine[]
+  quotationLines          QuotationLine[]
+  b2bOrderLines           B2BOrderLine[]
+  siteItems               SiteItem[]
+  lubBayReceiptLines      LubBayReceiptLine[]        @relation("LubBayReceiptLineItem")
+  lubBayBatches           LubBayBatch[]              @relation("LubBayBatchItem")
+  lubBaySiteStocks        LubBaySiteStock[]          @relation("LubBaySiteStockItem")
+  lubBayTransferLines     LubBayTransferLine[]       @relation("LubBayTransferLineItem")
+  lubBayStockMoves        LubBayStockMove[]          @relation("LubBayStockMoveItem")
+  lubBayCountLines        LubBayCountLine[]          @relation("LubBayCountLineItem")
+  lubBaySaleLines         LubBaySaleLine[]           @relation("LubBaySaleLineItem")
+  lubBayReturnLines       LubBayTransferReturnLine[] @relation("LubBayReturnLineItem")
+  lubBayB2BQuotationLines LubBayB2BQuotationLine[]   @relation("LubBayB2BQuotationLineItem")
+  lubBayB2BOrderLines     LubBayB2BOrderLine[]       @relation("LubBayB2BOrderLineItem")
+  lubBayRequisitionLines  LubBayRequisitionLine[]    @relation("LubBayRequisitionLineItem")
 
   @@index([id])
   @@index([parentId])
@@ -355,16 +376,20 @@ model ItemUnit {
   updatedAt      DateTime   @updatedAt
   status         StatusType @default(active)
 
-  item                Item                 @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  unit                Unit                 @relation(fields: [unitId], references: [id], onDelete: Cascade)
-  itemPrices          ItemPrice[]
-  lubBayReceiptLines  LubBayReceiptLine[]  @relation("LubBayReceiptLineUnit")
-  lubBayTransferLines LubBayTransferLine[] @relation("LubBayTransferLineUnit")
-  lubBayOrderPrices   LubBayOrderPrice[]   @relation("LubBayOrderPriceUnit")
-  siteItemPrices      SiteItemPrice[]      @relation("SiteItemPriceUnit")
-  lubBayBatches       LubBayBatch[]        @relation("LubBayBatchUnit")
-  lubBayCountLines    LubBayCountLine[]    @relation("LubBayCountLineUnit")
-  lubBaySaleLines     LubBaySaleLine[]     @relation("LubBaySaleLineUnit")
+  item                    Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  unit                    Unit                       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  itemPrices              ItemPrice[]
+  lubBayReceiptLines      LubBayReceiptLine[]        @relation("LubBayReceiptLineUnit")
+  lubBayTransferLines     LubBayTransferLine[]       @relation("LubBayTransferLineUnit")
+  lubBayOrderPrices       LubBayOrderPrice[]         @relation("LubBayOrderPriceUnit")
+  siteItemPrices          SiteItemPrice[]            @relation("SiteItemPriceUnit")
+  lubBayBatches           LubBayBatch[]              @relation("LubBayBatchUnit")
+  lubBayCountLines        LubBayCountLine[]          @relation("LubBayCountLineUnit")
+  lubBaySaleLines         LubBaySaleLine[]           @relation("LubBaySaleLineUnit")
+  lubBayReturnLines       LubBayTransferReturnLine[] @relation("LubBayReturnLineUnit")
+  lubBayB2BQuotationLines LubBayB2BQuotationLine[]   @relation("LubBayB2BQuotationLineUnit")
+  lubBayB2BOrderLines     LubBayB2BOrderLine[]       @relation("LubBayB2BOrderLineUnit")
+  lubBayRequisitionLines  LubBayRequisitionLine[]    @relation("LubBayRequisitionLineUnit")
 
   @@unique([unitId, itemId])
   @@index([id])
@@ -384,26 +409,27 @@ model ItemPrice {
 }
 
 model Supplier {
-  id             String          @id @default(uuid())
-  name           String
-  address        String?
-  phone          String?
-  tinNumber      String?
-  contactPerson  String?
-  email          String?
-  documentUrl    String?
-  supplierTypeId String
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  status         StatusType      @default(active)
-  supplierType   SupplierType    @relation(fields: [supplierTypeId], references: [id])
-  orders         Order[]
+  id              String           @id @default(uuid())
+  name            String
+  address         String?
+  phone           String?
+  tinNumber       String?
+  contactPerson   String?
+  email           String?
+  documentUrl     String?
+  supplierTypeId  String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  status          StatusType       @default(active)
+  supplierType    SupplierType     @relation(fields: [supplierTypeId], references: [id])
+  orders          Order[]
   /// Receipts that name this supplier as where the fuel came from — local
   /// receipts only; an import's supplier is read through its order.
-  centralStocks  CentralStock[]
+  centralStocks   CentralStock[]
   /// LEND and REPAY orders with this supplier.
-  b2bOrders      B2BOrder[]
-  lubBayReceipts LubBayReceipt[]
+  b2bOrders       B2BOrder[]
+  lubBayReceipts  LubBayReceipt[]
+  orderReceptions OrderReception[]
 
   @@index([id])
   @@index([supplierTypeId])
@@ -657,8 +683,20 @@ model LoadedOrder {
 
 model OrderReception {
   id              String             @id @default(uuid())
-  loadingOrderId  String
-  loadingOrder    LoadingOrder       @relation(fields: [loadingOrderId], references: [id])
+  /// The load it came on. Empty only for a delivery carried over from the old
+  /// system, which came straight from a supplier on a P.O (see `supplierId`).
+  loadingOrderId  String?
+  loadingOrder    LoadingOrder?      @relation(fields: [loadingOrderId], references: [id], onDelete: Restrict)
+  /// Old-system deliveries only: the supplier, P.O, price and truck as recorded then.
+  supplierId      String?
+  supplier        Supplier?          @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  poNumber        String?            @db.VarChar(64)
+  unitPrice       Decimal?           @db.Decimal(18, 2)
+  amount          Decimal?           @db.Decimal(18, 2)
+  driverName      String?            @db.VarChar(191)
+  plate           String?            @db.VarChar(64)
+  /// The day it was delivered (a calendar day); createdAt is when it was typed.
+  deliveredOn     DateTime?          @db.Date
   cuveId          String
   cuve            TblCuve            @relation(fields: [cuveId], references: [id])
   expectedQty     Decimal            @db.Decimal(18, 2)
@@ -1396,19 +1434,21 @@ model TblSite {
   generalTransactions GeneralTransaction[]
   homeUsers           User[]                @relation("UserHomeSite")
 
-  couponRedemptions  CouponRedemption[]
-  subsidies          Subsidy[]
-  pumpIndexes        PumpIndex[]
-  pumpAttendantPlans PumpAttendantPlan[]
-  requisitions       Requisition[]
+  couponRedemptions     CouponRedemption[]
+  subsidies             Subsidy[]
+  pumpIndexes           PumpIndex[]
+  pumpAttendantPlans    PumpAttendantPlan[]
+  requisitions          Requisition[]
   /// What the site sells, as Classes or Items — see SiteItem.
-  siteItems          SiteItem[]
-  lubBaySiteStocks   LubBaySiteStock[]
-  lubBayTransfers    LubBayTransfer[]
-  lubBayStockMoves   LubBayStockMove[]
-  siteItemPrices     SiteItemPrice[]
-  lubBayCounts       LubBayCount[]
-  lubBaySales        LubBaySale[]
+  siteItems             SiteItem[]
+  lubBaySiteStocks      LubBaySiteStock[]
+  lubBayTransfers       LubBayTransfer[]
+  lubBayStockMoves      LubBayStockMove[]
+  siteItemPrices        SiteItemPrice[]
+  lubBayCounts          LubBayCount[]
+  lubBaySales           LubBaySale[]
+  lubBayTransferReturns LubBayTransferReturn[]
+  lubBayRequisitions    LubBayRequisition[]
 
   @@index([id])
 }
@@ -1526,6 +1566,7 @@ model TblCuve {
   orderReceptions     OrderReception[]
   cuveTransactions    CuveTransaction[]
   generalTransactions GeneralTransaction[]
+  dips                TankDip[]
 
   @@index([id])
   @@index([siteId])
@@ -1566,6 +1607,9 @@ enum CuveTransactionDirection {
 enum CuveTransactionType {
   received
   sold
+  /// Sets the ledger to a dip: the old system's tanks start from their last dip
+  /// (what its recorded history could not explain). Neither a delivery nor a sale.
+  adjusted
 }
 
 /// Fuel sold through a nozzle: how much, at what price, on which shift, by whom.
@@ -2108,6 +2152,7 @@ model TblShiftSite {
   fuelSales           FuelSale[]
   generalTransactions GeneralTransaction[]
   pumpIndexes         PumpIndex[]
+  tankDips            TankDip[]
 
   @@index([shiftId])
   @@index([siteId])
@@ -2337,10 +2382,12 @@ model GeneralTransaction {
   displayPictureUrl          String?
   doneBy                     String?
   user                       User?                       @relation(fields: [doneBy], references: [id])
-  reason                     String?
-  comments                   String?
+  reason                     String?                     @db.LongText
+  comments                   String?                     @db.LongText
   printStatus                Boolean                     @default(false)
   appVersion                 String?
+  /// The EBM (tax) receipt number printed for the sale, when there was one.
+  ebmSlipNo                  String?
   /// Towards each unit sold, as the subsidy stood when the sale was priced —
   /// a fixed amount a litre, never a percentage.
   subsidyRate                Decimal                     @default(0.0) @db.Decimal(12, 2)
@@ -2366,6 +2413,8 @@ model GeneralTransaction {
   couponRedemptions          CouponRedemption[]
 
   @@index([siteId, createdAt])
+  /// Every-site lists and reports: filtered by date, newest first.
+  @@index([createdAt, id])
   @@index([siteId, id])
   @@index([status])
   @@index([discountId])
@@ -3249,6 +3298,7 @@ model PaymentMode {
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   payments          QuotationPayment[]
+  lubBayB2BPayments LubBayB2BPayment[]
 }
 
 /// What a row on a quotation's payments is. Append only.
@@ -3327,20 +3377,26 @@ enum ApprovalType {
   LUBBAY_COUNT
   /// Bay sales: a sale takes stock only when approved.
   LUBBAY_SALE
+  /// LubBay B2B orders: approving one takes the goods off central.
+  LUBBAY_B2B
+  /// LubBay requisitions: a site's request, approved (quantities may be changed) or rejected.
+  LUBBAY_REQUISITION
 }
 
 /// Who may approve what, per user. Holding the module's permissions lets a
 /// person raise a document; only a row here lets them approve it.
 model ModuleApprover {
-  id        String       @id @default(uuid())
-  userId    String
-  user      User         @relation("ModuleApproverUser", fields: [userId], references: [id])
-  type      ApprovalType
-  status    StatusType   @default(active)
-  createdBy String?
-  creator   User?        @relation("ModuleApproverCreator", fields: [createdBy], references: [id], onDelete: SetNull)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id           String       @id @default(uuid())
+  userId       String
+  user         User         @relation("ModuleApproverUser", fields: [userId], references: [id])
+  type         ApprovalType
+  status       StatusType   @default(active)
+  /// Also emailed when something waits for them (the bell gets it either way).
+  receiveEmail Boolean      @default(false)
+  createdBy    String?
+  creator      User?        @relation("ModuleApproverCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   @@unique([userId, type])
   @@index([type, status])
@@ -3409,8 +3465,8 @@ model LubBayReceiptLine {
   itemUnit       ItemUnit      @relation("LubBayReceiptLineUnit", fields: [itemUnitId], references: [id])
   quantity       Decimal       @db.Decimal(18, 2)
   factor         Int
-  /// `quantity × factor`, for reference only: the batch holds `quantity`
-  /// of `itemUnit`, as bought.
+  /// `quantity × factor`: what the batch holds, in the base measure, on
+  /// `itemUnit` (the pack typed).
   baseQuantity   Decimal       @db.Decimal(18, 2)
   /// U.P: the Order Pricing price per unit ordered, copied when the line
   /// was written, so a later price change never rewrites an order. T.P is
@@ -3429,37 +3485,40 @@ model LubBayReceiptLine {
 
 /// One delivery of one item at central, made when its receipt is approved.
 model LubBayBatch {
-  id             String               @id @default(uuid())
+  id             String                     @id @default(uuid())
   itemId         String
-  item           Item                 @relation("LubBayBatchItem", fields: [itemId], references: [id])
-  /// The unit it was bought in. A pack is its own product in stock: 10
-  /// cartons stay 10 cartons, never turned into bottles. Only a sale converts,
-  /// through the base unit, to take from a sibling pack of the same item.
+  item           Item                       @relation("LubBayBatchItem", fields: [itemId], references: [id])
+  /// The pack it was bought in. A pack is its own stock line, counted in the
+  /// item's base measure (10 cartons of 12X1L are 120 L on 12X1L). The base
+  /// unit never holds stock; a sale takes its shortfall from a sister pack.
+  /// (`packOpen` batches are from before 2026-12-10, when sales opened packs.)
   itemUnitId     String
-  itemUnit       ItemUnit             @relation("LubBayBatchUnit", fields: [itemUnitId], references: [id])
+  itemUnit       ItemUnit                   @relation("LubBayBatchUnit", fields: [itemUnitId], references: [id])
   /// Where the batch came from: a delivered line, a pack opened at a site
   /// (its contents, in the smaller unit), or stock found by a count.
-  origin         LubBayBatchOrigin    @default(receipt)
-  receiptLineId  String?              @unique
-  receiptLine    LubBayReceiptLine?   @relation(fields: [receiptLineId], references: [id])
+  origin         LubBayBatchOrigin          @default(receipt)
+  receiptLineId  String?                    @unique
+  receiptLine    LubBayReceiptLine?         @relation(fields: [receiptLineId], references: [id])
   /// The pack this batch's contents came out of, when opened at a site.
   parentBatchId  String?
-  parentBatch    LubBayBatch?         @relation("LubBayBatchOpened", fields: [parentBatchId], references: [id])
-  openedBatches  LubBayBatch[]        @relation("LubBayBatchOpened")
+  parentBatch    LubBayBatch?               @relation("LubBayBatchOpened", fields: [parentBatchId], references: [id])
+  openedBatches  LubBayBatch[]              @relation("LubBayBatchOpened")
   /// The document it is known by (PO-…, OS-…, SE-…), copied for display.
-  reference      String               @default("")
+  reference      String                     @default("")
   lotNumber      String?
-  expirationDate DateTime?            @db.Date
-  /// Per unit held (the U.P it was bought at).
-  unitCost       Decimal?             @db.Decimal(18, 4)
-  received       Decimal              @db.Decimal(18, 2)
-  /// Counted in `itemUnit`, as is `received`. What is still at central.
-  onHand         Decimal              @db.Decimal(18, 2)
-  createdAt      DateTime             @default(now())
+  expirationDate DateTime?                  @db.Date
+  /// Per base unit (litre, piece): the U.P ÷ the pack's factor.
+  unitCost       Decimal?                   @db.Decimal(18, 4)
+  received       Decimal                    @db.Decimal(18, 2)
+  /// In the base measure, as is `received`. What is still at central.
+  onHand         Decimal                    @db.Decimal(18, 2)
+  createdAt      DateTime                   @default(now())
   siteStocks     LubBaySiteStock[]
   picks          LubBayTransferPick[]
   moves          LubBayStockMove[]
   salePicks      LubBaySalePick[]
+  returnPicks    LubBayTransferReturnPick[]
+  b2bPicks       LubBayB2BOrderPick[]
 
   @@index([itemId, expirationDate])
   @@index([parentBatchId])
@@ -3495,29 +3554,33 @@ enum LubBayTransferStatus {
 /// Central sending stock to a site. Approving takes it off central (soonest
 /// expiry first); someone assigned to the site receives what really arrived.
 model LubBayTransfer {
-  id           String               @id @default(uuid())
+  id            String                 @id @default(uuid())
   /// `LBT-2026-0001`, gap-free within the year.
-  transferNo   String               @unique
-  siteId       String
-  site         TblSite              @relation(fields: [siteId], references: [id])
-  note         String?              @db.Text
-  status       LubBayTransferStatus @default(pending)
-  createdBy    String
-  creator      User                 @relation("LubBayTransferCreator", fields: [createdBy], references: [id])
-  approvedBy   String?
-  approver     User?                @relation("LubBayTransferApprover", fields: [approvedBy], references: [id])
-  approvedAt   DateTime?
-  receivedBy   String?
-  receiver     User?                @relation("LubBayTransferReceiver", fields: [receivedBy], references: [id])
-  receivedAt   DateTime?
-  cancelledBy  String?
-  canceller    User?                @relation("LubBayTransferCanceller", fields: [cancelledBy], references: [id])
-  cancelledAt  DateTime?
-  cancelReason String?              @db.Text
-  createdAt    DateTime             @default(now())
-  updatedAt    DateTime             @updatedAt
-  lines        LubBayTransferLine[]
-  moves        LubBayStockMove[]
+  transferNo    String                 @unique
+  siteId        String
+  site          TblSite                @relation(fields: [siteId], references: [id])
+  note          String?                @db.Text
+  status        LubBayTransferStatus   @default(pending)
+  createdBy     String
+  creator       User                   @relation("LubBayTransferCreator", fields: [createdBy], references: [id])
+  approvedBy    String?
+  approver      User?                  @relation("LubBayTransferApprover", fields: [approvedBy], references: [id])
+  approvedAt    DateTime?
+  receivedBy    String?
+  receiver      User?                  @relation("LubBayTransferReceiver", fields: [receivedBy], references: [id])
+  receivedAt    DateTime?
+  cancelledBy   String?
+  canceller     User?                  @relation("LubBayTransferCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt   DateTime?
+  cancelReason  String?                @db.Text
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  lines         LubBayTransferLine[]
+  moves         LubBayStockMove[]
+  returns       LubBayTransferReturn[]
+  /// Made from this approved requisition, carrying exactly what was approved. One requisition per transfer.
+  requisitionId String?
+  requisition   LubBayRequisition?     @relation(fields: [requisitionId], references: [id])
 
   @@index([siteId, status])
   @@index([status, createdAt])
@@ -3525,20 +3588,21 @@ model LubBayTransfer {
 }
 
 model LubBayTransferLine {
-  id               String               @id @default(uuid())
+  id               String                     @id @default(uuid())
   transferId       String
-  transfer         LubBayTransfer       @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  transfer         LubBayTransfer             @relation(fields: [transferId], references: [id], onDelete: Cascade)
   itemId           String
-  item             Item                 @relation("LubBayTransferLineItem", fields: [itemId], references: [id])
+  item             Item                       @relation("LubBayTransferLineItem", fields: [itemId], references: [id])
   itemUnitId       String
-  itemUnit         ItemUnit             @relation("LubBayTransferLineUnit", fields: [itemUnitId], references: [id])
-  quantity         Decimal              @db.Decimal(18, 2)
+  itemUnit         ItemUnit                   @relation("LubBayTransferLineUnit", fields: [itemUnitId], references: [id])
+  quantity         Decimal                    @db.Decimal(18, 2)
   factor           Int
-  /// `quantity × factor`, for reference only: stock moves as `quantity` of `itemUnit`.
-  baseQuantity     Decimal              @db.Decimal(18, 2)
-  /// What arrived, in `itemUnit`. Empty until received.
-  receivedQuantity Decimal?             @db.Decimal(18, 2)
+  /// `quantity × factor`: what is picked and moved, in the base measure, on `itemUnit`.
+  baseQuantity     Decimal                    @db.Decimal(18, 2)
+  /// What arrived, in `itemUnit` (packs, as typed). Empty until received.
+  receivedQuantity Decimal?                   @db.Decimal(18, 2)
   picks            LubBayTransferPick[]
+  returnLines      LubBayTransferReturnLine[]
 
   @@index([transferId])
   @@index([itemId])
@@ -3585,34 +3649,48 @@ enum LubBayMoveKind {
   packOpenOut
   /// …and what it held in, in the smaller unit sold (positive).
   packOpenIn
+  /// A transfer return sent by the site: out of the site (negative).
+  returnOut
+  /// A transfer return received at central: back on its batch (positive).
+  returnIn
+  /// Sent back but did not reach central: recorded, moves no balance.
+  returnShort
+  /// A LubBay B2B order approved: out of central (negative).
+  b2bSale
 }
 
 /// The ledger: every change to a batch at central or at a site. Balances on
 /// LubBayBatch and LubBaySiteStock are kept in step in the same transaction;
 /// this is what explains them. Never updated, never deleted.
 model LubBayStockMove {
-  id         String           @id @default(uuid())
-  level      LubBayStockLevel
-  siteId     String?
-  site       TblSite?         @relation(fields: [siteId], references: [id])
-  itemId     String
-  item       Item             @relation("LubBayStockMoveItem", fields: [itemId], references: [id])
-  batchId    String
-  batch      LubBayBatch      @relation(fields: [batchId], references: [id])
-  kind       LubBayMoveKind
-  /// Signed, in the batch's own unit (a carton stays a carton): in is positive, out is negative.
-  quantity   Decimal          @db.Decimal(18, 2)
-  receiptId  String?
-  receipt    LubBayReceipt?   @relation(fields: [receiptId], references: [id])
-  transferId String?
-  transfer   LubBayTransfer?  @relation(fields: [transferId], references: [id])
-  countId    String?
-  count      LubBayCount?     @relation(fields: [countId], references: [id])
-  saleId     String?
-  sale       LubBaySale?      @relation(fields: [saleId], references: [id])
-  createdBy  String
-  user       User             @relation("LubBayStockMoveUser", fields: [createdBy], references: [id])
-  createdAt  DateTime         @default(now())
+  id               String                @id @default(uuid())
+  level            LubBayStockLevel
+  siteId           String?
+  site             TblSite?              @relation(fields: [siteId], references: [id])
+  itemId           String
+  item             Item                  @relation("LubBayStockMoveItem", fields: [itemId], references: [id])
+  batchId          String
+  batch            LubBayBatch           @relation(fields: [batchId], references: [id])
+  kind             LubBayMoveKind
+  /// Signed, in the base measure, on the batch's pack: in is positive, out is negative.
+  quantity         Decimal               @db.Decimal(18, 2)
+  receiptId        String?
+  receipt          LubBayReceipt?        @relation(fields: [receiptId], references: [id])
+  transferId       String?
+  transfer         LubBayTransfer?       @relation(fields: [transferId], references: [id])
+  countId          String?
+  count            LubBayCount?          @relation(fields: [countId], references: [id])
+  saleId           String?
+  sale             LubBaySale?           @relation(fields: [saleId], references: [id])
+  createdBy        String
+  user             User                  @relation("LubBayStockMoveUser", fields: [createdBy], references: [id])
+  createdAt        DateTime              @default(now())
+  /// A transfer return: out at the site when sent, in at central when received.
+  transferReturnId String?
+  transferReturn   LubBayTransferReturn? @relation(fields: [transferReturnId], references: [id])
+  /// A LubBay B2B order approved: out of central.
+  b2bOrderId       String?
+  b2bOrder         LubBayB2BOrder?       @relation(fields: [b2bOrderId], references: [id])
 
   @@index([level, itemId, createdAt])
   @@index([siteId, itemId, createdAt])
@@ -3743,7 +3821,7 @@ model LubBayCountLine {
   item       Item        @relation("LubBayCountLineItem", fields: [itemId], references: [id])
   itemUnitId String
   itemUnit   ItemUnit    @relation("LubBayCountLineUnit", fields: [itemUnitId], references: [id])
-  /// What the books held when the count was saved, in this unit.
+  /// What the books held on this pack when the count was saved, in the base measure (as is `physical`).
   theory     Decimal     @db.Decimal(18, 2)
   physical   Decimal     @db.Decimal(18, 2)
   /// What the EBM (the tax till) shows — for the record; moves nothing.
@@ -3847,4 +3925,403 @@ model LubBaySalePayment {
   reference String?
 
   @@index([saleId])
+}
+
+// ─── LubBay transfer returns ─────────────────────────────────────────────────
+
+enum LubBayReturnStatus {
+  /// Raised by the site. Nothing has moved; it can still change.
+  pending
+  /// Sent: off the site, on its way to central.
+  sent
+  /// Central confirmed what arrived; that is back in central stock.
+  received
+  cancelled
+}
+
+/// A site sending back what one received transfer brought — the whole of it or
+/// some lines, each with a reason. Sending takes the goods off the site;
+/// central receiving puts what arrived back on its batches. Nothing goes back
+/// to central by itself: until central receives it, it is in transit.
+model LubBayTransferReturn {
+  id           String                     @id @default(uuid())
+  /// `LBR-2026-0001`, gap-free within the year.
+  returnNo     String                     @unique
+  transferId   String
+  transfer     LubBayTransfer             @relation(fields: [transferId], references: [id])
+  siteId       String
+  site         TblSite                    @relation(fields: [siteId], references: [id])
+  /// Why it goes back, for the whole return.
+  reason       String                     @db.Text
+  status       LubBayReturnStatus         @default(pending)
+  createdBy    String
+  creator      User                       @relation("LubBayReturnCreator", fields: [createdBy], references: [id])
+  sentBy       String?
+  sender       User?                      @relation("LubBayReturnSender", fields: [sentBy], references: [id])
+  sentAt       DateTime?
+  receivedBy   String?
+  receiver     User?                      @relation("LubBayReturnReceiver", fields: [receivedBy], references: [id])
+  receivedAt   DateTime?
+  cancelledBy  String?
+  canceller    User?                      @relation("LubBayReturnCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt  DateTime?
+  cancelReason String?                    @db.Text
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+  lines        LubBayTransferReturnLine[]
+  moves        LubBayStockMove[]
+
+  @@index([transferId])
+  @@index([siteId, status])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// One line of the transfer going back, in the pack it came in.
+model LubBayTransferReturnLine {
+  id               String                     @id @default(uuid())
+  returnId         String
+  return           LubBayTransferReturn       @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  /// The transfer line it returns: no more than that line delivered, less what earlier returns took.
+  transferLineId   String
+  transferLine     LubBayTransferLine         @relation(fields: [transferLineId], references: [id])
+  itemId           String
+  item             Item                       @relation("LubBayReturnLineItem", fields: [itemId], references: [id])
+  itemUnitId       String
+  itemUnit         ItemUnit                   @relation("LubBayReturnLineUnit", fields: [itemUnitId], references: [id])
+  /// In `itemUnit` (packs), as typed.
+  quantity         Decimal                    @db.Decimal(18, 2)
+  factor           Int
+  /// `quantity × factor`: what leaves the site, in the base measure.
+  baseQuantity     Decimal                    @db.Decimal(18, 2)
+  /// This line's own reason, when it differs from the return's.
+  reason           String?                    @db.Text
+  /// What reached central, in packs. Empty until received.
+  receivedQuantity Decimal?                   @db.Decimal(18, 2)
+  picks            LubBayTransferReturnPick[]
+
+  @@index([returnId])
+  @@index([transferLineId])
+  @@index([itemId])
+}
+
+/// The batch a returned line left the site from, in the base measure.
+model LubBayTransferReturnPick {
+  id       String                   @id @default(uuid())
+  lineId   String
+  line     LubBayTransferReturnLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  batchId  String
+  batch    LubBayBatch              @relation(fields: [batchId], references: [id])
+  quantity Decimal                  @db.Decimal(18, 2)
+  /// What of it reached central. Empty until received.
+  received Decimal?                 @db.Decimal(18, 2)
+
+  @@index([lineId])
+  @@index([batchId])
+}
+
+// ─── LubBay B2B ──────────────────────────────────────────────────────────────
+// Lubricants sold to other companies from central stock — the PSS B2B flow
+// with its own clients: a quotation, paid in full before anything goes (no
+// credit), then an order a LubBay B2B approver approves, which takes the goods
+// off central soonest expiry first.
+
+/// A company buying lubricants. Its own list, apart from the PSS B2B clients.
+model LubBayB2BClient {
+  id         String               @id @default(uuid())
+  name       String
+  /// Unique, so the same company cannot be entered twice under two spellings.
+  tinNumber  String               @unique
+  location   String
+  address    String?
+  phone      String?
+  email      String?
+  status     StatusType           @default(active)
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  quotations LubBayB2BQuotation[]
+  orders     LubBayB2BOrder[]
+
+  @@index([name])
+}
+
+/// What we offered a LubBay B2B client. `accepted` once its order is made.
+model LubBayB2BQuotation {
+  id                 String                   @id @default(uuid())
+  /// `LBQ-2026-0001`, gap-free within the year.
+  quotationNo        String                   @unique
+  clientId           String
+  client             LubBayB2BClient          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  dateDone           DateTime                 @db.Date
+  /// Copied from the `Currency` catalogue by code, never referenced.
+  currencyCode       String?
+  status             QuotationStatus          @default(draft)
+  note               String?                  @db.Text
+  createdBy          String
+  creator            User                     @relation("LubBayB2BQuotationCreator", fields: [createdBy], references: [id])
+  /// Who confirmed payments cover the total, and when. Only then may the order be made.
+  paymentConfirmedBy String?
+  paymentConfirmer   User?                    @relation("LubBayB2BQuotationConfirmer", fields: [paymentConfirmedBy], references: [id])
+  paymentConfirmedAt DateTime?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  lines              LubBayB2BQuotationLine[]
+  payments           LubBayB2BPayment[]
+  orders             LubBayB2BOrder[]
+
+  @@index([clientId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// One product on a quotation, in a pack, priced per pack. `totalPrice` is worked out, never typed.
+model LubBayB2BQuotationLine {
+  id           String             @id @default(uuid())
+  quotationId  String
+  quotation    LubBayB2BQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         Item               @relation("LubBayB2BQuotationLineItem", fields: [itemId], references: [id])
+  itemUnitId   String
+  itemUnit     ItemUnit           @relation("LubBayB2BQuotationLineUnit", fields: [itemUnitId], references: [id])
+  quantity     Decimal            @db.Decimal(18, 2)
+  factor       Int
+  baseQuantity Decimal            @db.Decimal(18, 2)
+  unitPrice    Decimal            @db.Decimal(18, 2)
+  totalPrice   Decimal            @db.Decimal(18, 2)
+
+  @@index([quotationId])
+  @@index([itemId])
+}
+
+enum LubBayB2BPaymentStatus {
+  recorded
+  /// Withdrawn as a mistake, with a reason. Kept, never deleted.
+  cancelled
+}
+
+/// Money received against a LubBay quotation, with its proof. Never edited:
+/// a mistake is cancelled with a reason and recorded again.
+model LubBayB2BPayment {
+  id           String                 @id @default(uuid())
+  quotationId  String
+  quotation    LubBayB2BQuotation     @relation(fields: [quotationId], references: [id])
+  status       LubBayB2BPaymentStatus @default(recorded)
+  modeId       String
+  mode         PaymentMode            @relation(fields: [modeId], references: [id])
+  /// Copied, so renaming a mode never rewrites how something was paid.
+  modeName     String
+  amount       Decimal                @db.Decimal(18, 2)
+  currencyCode String?
+  paidOn       DateTime               @db.Date
+  reference    String?
+  proofUrl     String                 @db.Text
+  note         String?                @db.Text
+  createdBy    String
+  recorder     User                   @relation("LubBayB2BPaymentCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime               @default(now())
+  cancelledBy  String?
+  canceller    User?                  @relation("LubBayB2BPaymentCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt  DateTime?
+  cancelReason String?                @db.Text
+
+  @@index([quotationId])
+  @@index([modeId])
+}
+
+/// Goods going out to a LubBay B2B client, made from a quotation whose payment
+/// was confirmed; its lines and prices are copied from it. Approving takes them
+/// off central. A refused or cancelled order gives the quotation back, so
+/// another order can be made from it.
+model LubBayB2BOrder {
+  id              String               @id @default(uuid())
+  /// `LBO-2026-0001`, gap-free within the year.
+  orderNo         String               @unique
+  quotationId     String
+  quotation       LubBayB2BQuotation   @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  clientId        String
+  client          LubBayB2BClient      @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  currencyCode    String?
+  status          B2BOrderStatus       @default(pending)
+  /// Who takes the goods: printed on the delivery note.
+  deliveredTo     String?
+  vehiclePlate    String?
+  note            String?              @db.Text
+  createdBy       String
+  creator         User                 @relation("LubBayB2BOrderCreator", fields: [createdBy], references: [id])
+  decidedBy       String?
+  decider         User?                @relation("LubBayB2BOrderDecider", fields: [decidedBy], references: [id])
+  decidedAt       DateTime?
+  /// Why it was refused or cancelled.
+  decisionComment String?              @db.Text
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  lines           LubBayB2BOrderLine[]
+  moves           LubBayStockMove[]
+
+  @@index([quotationId])
+  @@index([clientId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model LubBayB2BOrderLine {
+  id           String               @id @default(uuid())
+  orderId      String
+  order        LubBayB2BOrder       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         Item                 @relation("LubBayB2BOrderLineItem", fields: [itemId], references: [id])
+  itemUnitId   String
+  itemUnit     ItemUnit             @relation("LubBayB2BOrderLineUnit", fields: [itemUnitId], references: [id])
+  quantity     Decimal              @db.Decimal(18, 2)
+  factor       Int
+  /// What is taken off central, in the base measure, on `itemUnit`.
+  baseQuantity Decimal              @db.Decimal(18, 2)
+  unitPrice    Decimal              @db.Decimal(18, 2)
+  totalPrice   Decimal              @db.Decimal(18, 2)
+  picks        LubBayB2BOrderPick[]
+
+  @@index([orderId])
+  @@index([itemId])
+}
+
+/// The central batch an approved line was taken from, in the base measure.
+model LubBayB2BOrderPick {
+  id       String             @id @default(uuid())
+  lineId   String
+  line     LubBayB2BOrderLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  batchId  String
+  batch    LubBayBatch        @relation(fields: [batchId], references: [id])
+  quantity Decimal            @db.Decimal(18, 2)
+
+  @@index([lineId])
+  @@index([batchId])
+}
+
+// ─── LubBay requisitions ─────────────────────────────────────────────────────
+
+enum LubBayRequisitionStatus {
+  /// Raised by the site, waiting for a LUBBAY_REQUISITION approver. It can still change.
+  pending
+  /// Approved — perhaps with quantities changed — and waiting to be transferred.
+  approved
+  rejected
+  cancelled
+  /// A transfer was made from it. If that transfer is cancelled, it is approved again.
+  transferred
+}
+
+/// A site asking central for stock (rule of 2026-12-10). Only packs central
+/// holds and the site sells; nothing is held by it. An approver approves it,
+/// changing a quantity only with a reason, or rejects it; the approved
+/// quantities are what its one transfer must send.
+model LubBayRequisition {
+  id              String                  @id @default(uuid())
+  /// `LRQ-2026-0001`, gap-free within the year.
+  requisitionNo   String                  @unique
+  siteId          String
+  site            TblSite                 @relation(fields: [siteId], references: [id])
+  reason          String?                 @db.Text
+  status          LubBayRequisitionStatus @default(pending)
+  createdBy       String
+  creator         User                    @relation("LubBayRequisitionCreator", fields: [createdBy], references: [id])
+  decidedBy       String?
+  decider         User?                   @relation("LubBayRequisitionDecider", fields: [decidedBy], references: [id])
+  decidedAt       DateTime?
+  /// Why it was rejected, or a note on the approval.
+  decisionComment String?                 @db.Text
+  cancelledBy     String?
+  canceller       User?                   @relation("LubBayRequisitionCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt     DateTime?
+  cancelReason    String?                 @db.Text
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  lines           LubBayRequisitionLine[]
+  transfers       LubBayTransfer[]
+
+  @@index([siteId, status])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model LubBayRequisitionLine {
+  id               String            @id @default(uuid())
+  requisitionId    String
+  requisition      LubBayRequisition @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  itemId           String
+  item             Item              @relation("LubBayRequisitionLineItem", fields: [itemId], references: [id])
+  itemUnitId       String
+  itemUnit         ItemUnit          @relation("LubBayRequisitionLineUnit", fields: [itemUnitId], references: [id])
+  /// What the site asked for, in packs.
+  quantity         Decimal           @db.Decimal(18, 2)
+  factor           Int
+  /// What the approver approved, in packs: what the transfer sends. 0 drops the line. Empty until decided.
+  approvedQuantity Decimal?          @db.Decimal(18, 2)
+  /// Why the approved quantity differs from the asked one. Required when it does.
+  changeReason     String?           @db.Text
+
+  @@index([requisitionId])
+  @@index([itemId])
+}
+
+// ─── Notices ─────────────────────────────────────────────────────────────────
+
+/// Something a person should know, shown under the bell: what happened and
+/// where to look. Written once; each person it is for has their own row
+/// saying whether they have read it.
+model Notice {
+  id          String            @id @default(uuid())
+  /// What it is about, for filtering and icons: `lubbay.requisition`.
+  type        String            @db.VarChar(64)
+  title       String            @db.VarChar(191)
+  description String            @db.Text
+  /// The page to open: `/lubbay/requisitions?open=<id>`.
+  link        String?           @db.Text
+  /// Who caused it; null when the system did.
+  createdBy   String?
+  creator     User?             @relation("NoticeCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt   DateTime          @default(now())
+  recipients  NoticeRecipient[]
+
+  @@index([type, createdAt])
+}
+
+model NoticeRecipient {
+  id       String    @id @default(uuid())
+  noticeId String
+  notice   Notice    @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isRead   Boolean   @default(false)
+  readAt   DateTime?
+
+  @@unique([noticeId, userId])
+  @@index([userId, isRead])
+}
+
+// ─── Tank dips ───────────────────────────────────────────────────────────────
+
+/// A tank measured with the dip stick: how many litres it physically held at
+/// the end of a day (and shift). A record, never a movement: the balance moves
+/// with deliveries and sales, and dips are what it is reconciled against.
+/// Never deleted; a wrong one is corrected, saying who did it.
+model TankDip {
+  id          String        @id @default(uuid())
+  cuveId      String
+  cuve        TblCuve       @relation(fields: [cuveId], references: [id])
+  /// The business day measured (a calendar day).
+  day         DateTime      @db.Date
+  shiftSiteId String?
+  shiftSite   TblShiftSite? @relation(fields: [shiftSiteId], references: [id])
+  /// Litres in the tank.
+  level       Decimal       @db.Decimal(18, 2)
+  note        String?       @db.Text
+  createdBy   String
+  creator     User          @relation("TankDipCreator", fields: [createdBy], references: [id])
+  updatedBy   String?
+  updater     User?         @relation("TankDipUpdater", fields: [updatedBy], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([cuveId, day])
+  @@index([day])
 }

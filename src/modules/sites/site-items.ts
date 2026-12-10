@@ -1,4 +1,4 @@
-import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { pathOf } from "../items/items-catalogue.js";
 
@@ -92,7 +92,7 @@ export class SiteItems {
  * Whether a site sells an item: the item, its Item or its Class is on the
  * site's list. For the sale paths to check once they enforce it.
  */
-export async function siteSells(db: PrismaClient, siteId: string, itemId: string) {
+export async function siteSells(db: PrismaClient | Prisma.TransactionClient, siteId: string, itemId: string) {
   const item = await db.item.findUnique({
     where: { id: itemId },
     select: { id: true, parentId: true, itemClass: { select: { parentId: true } } },

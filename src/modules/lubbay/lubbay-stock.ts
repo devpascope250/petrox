@@ -3,8 +3,7 @@ import { itemRef, presentItem } from "./lubbay-shared.js";
 
 /**
  * The choices the P.O, opening stock and transfer forms offer. What central
- * holds is given per item unit, in that unit: a pack is its own product in
- * stock. The stock itself is read on Stock status (lubbay-stock-status.ts).
+ * holds is given per pack: held in the base measure, shown in packs too. The stock itself is read on Stock status (lubbay-stock-status.ts).
  */
 export class LubBayStock {
   constructor(private db: PrismaClient) {}
@@ -33,7 +32,7 @@ export class LubBayStock {
       this.db.tblSite.findMany({ where: { status: "active" }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
       this.db.supplier.findMany({ where: { status: "active" }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     ]);
-    // Per unit: a carton held is a carton, not its bottles.
+    // Per pack, in the base measure: 120 on 12X1L is 10 cartons.
     const onHand = new Map(held.map((row) => [row.itemUnitId, Number(row._sum.onHand ?? 0)]));
     return {
       items: items
@@ -44,10 +43,12 @@ export class LubBayStock {
           classId: item.itemClass?.parentId ?? parentId!,
           groupId: item.itemClass?.parentId ? parentId! : item.id,
           // `orderPrice`: the Order Pricing U.P in force, which a P.O line copies.
-          // `centralOnHand`: what central holds of that unit, counted in it.
+          // `centralOnHand`: what central holds on that pack, in packs (what a transfer line is typed in);
+          // `centralOnHandBase`: the same in the base measure, as it is held.
           units: itemUnits.map(({ lubBayOrderPrices, ...unit }) => ({
             ...unit, orderPrice: lubBayOrderPrices[0] ? Number(lubBayOrderPrices[0].price) : null,
-            centralOnHand: onHand.get(unit.id) ?? 0,
+            centralOnHand: Math.round(((onHand.get(unit.id) ?? 0) / (unit.factorialValue || 1)) * 100) / 100,
+            centralOnHandBase: onHand.get(unit.id) ?? 0,
           })),
         })),
       sites,

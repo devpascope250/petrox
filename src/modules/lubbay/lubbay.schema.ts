@@ -10,12 +10,16 @@ const text = (max: number) => z.preprocess(
 );
 const quantitySchema = z.coerce.number("Enter a quantity").positive("Must be more than zero").max(1e12);
 
-export const approvalTypes = ["LUBBAY_RECEIPT", "LUBBAY_TRANSFER", "LUBBAY_COUNT", "LUBBAY_SALE"] as const;
+export const approvalTypes = ["LUBBAY_RECEIPT", "LUBBAY_TRANSFER", "LUBBAY_COUNT", "LUBBAY_SALE", "LUBBAY_B2B", "LUBBAY_REQUISITION"] as const;
 
 export const approverBodySchema = z.object({
   userId: uuidSchema,
   type: z.enum(approvalTypes),
+  /** Also emailed when something waits for them. */
+  receiveEmail: z.boolean().default(false),
 });
+
+export const approverEmailSchema = z.object({ receiveEmail: z.boolean() });
 
 /** The U.P is never typed: it is copied from Order Pricing. */
 export const receiptLineSchema = z.object({
@@ -73,9 +77,10 @@ export const sitePriceListQuerySchema = orderPriceListQuerySchema.extend({ siteI
 export const transferBodySchema = z.object({
   siteId: uuidSchema,
   note: text(2000),
-  lines: z.array(z.object({ itemId: uuidSchema, itemUnitId: uuidSchema, quantity: quantitySchema }))
-    .min(1, "Add at least one item").max(200),
-});
+  /** From an approved requisition: its approved quantities are what is sent, whatever lines say. */
+  requisitionId: uuidSchema.nullable().optional(),
+  lines: z.array(z.object({ itemId: uuidSchema, itemUnitId: uuidSchema, quantity: quantitySchema })).max(200).default([]),
+}).refine((body) => body.requisitionId || body.lines.length > 0, { message: "Add at least one item", path: ["lines"] });
 
 export const receiveBodySchema = z.object({
   /** What arrived per line, in the unit the line was sent in. */
@@ -208,6 +213,102 @@ export type OrderPriceListQuery = z.infer<typeof orderPriceListQuerySchema>;
 export type SitePriceListQuery = z.infer<typeof sitePriceListQuerySchema>;
 export type TransferBody = z.infer<typeof transferBodySchema>;
 export type ReceiveBody = z.infer<typeof receiveBodySchema>;
+/** A site returning a received transfer: some or all of its lines, in the packs they came in. */
+export const returnBodySchema = z.object({
+  transferId: uuidSchema,
+  reason: z.string().trim().min(3, "Say why it goes back").max(2000),
+  lines: z.array(z.object({ transferLineId: uuidSchema, quantity: quantitySchema, reason: text(1000) }))
+    .min(1, "Return at least one item").max(200),
+});
+
+/** Central saying what of a return arrived, per line, in packs. */
+export const returnReceiveBodySchema = receiveBodySchema;
+
+// ─── LubBay B2B ──────────────────────────────────────────────────────────────
+
+export const b2bClientBodySchema = z.object({
+  name: z.string().trim().min(2, "Give the company name").max(191),
+  tinNumber: z.string().trim().min(3, "Give the TIN").max(50),
+  location: z.string().trim().min(2, "Give the location").max(191),
+  address: text(191),
+  phone: text(30),
+  email: z.preprocess((v) => (typeof v === "string" ? v.trim() || null : v), z.email("Not an email address").max(191).nullable().optional()),
+});
+
+export const b2bClientListQuerySchema = paginationQuerySchema.extend({
+  search,
+  status: z.enum(["active", "inactive"]).optional(),
+});
+
+/** Priced per pack; the total is worked out, never typed. */
+export const b2bQuotationBodySchema = z.object({
+  clientId: uuidSchema,
+  dateDone: daySchema,
+  currencyCode: text(10),
+  note: text(2000),
+  lines: z.array(z.object({
+    itemId: uuidSchema, itemUnitId: uuidSchema, quantity: quantitySchema,
+    unitPrice: z.coerce.number("Enter a price").positive("Must be more than zero").max(1e12),
+  })).min(1, "Add at least one item").max(200),
+});
+
+export const b2bQuotationStatusSchema = z.object({
+  status: z.enum(["sent", "rejected", "cancelled"]),
+  comment: text(1000),
+}).refine((body) => body.status === "sent" || body.comment, { message: "Say why", path: ["comment"] });
+
+const blankToUndefined = (v: unknown) => (v === "" ? undefined : v);
+/** One payment, from a form carrying its proof as a file. Paid in full before anything goes: no credit. */
+export const b2bPaymentBodySchema = z.object({
+  modeId: uuidSchema,
+  amount: money,
+  paidOn: daySchema,
+  reference: z.preprocess(blankToUndefined, z.string().trim().max(120).optional()),
+  note: z.preprocess(blankToUndefined, z.string().trim().max(1000).optional()),
+});
+
+export const b2bOrderBodySchema = z.object({
+  quotationId: uuidSchema,
+  deliveredTo: text(191),
+  vehiclePlate: text(30),
+  note: text(2000),
+});
+
+export const b2bListQuerySchema = listQuerySchema.extend({ clientId: uuidSchema.optional() });
+
+export const b2bReportQuerySchema = periodSchema.extend({
+  clientId: uuidSchema.optional(),
+  search,
+});
+
+/** A site asking central for packs central holds. */
+export const requisitionBodySchema = z.object({
+  siteId: uuidSchema,
+  reason: text(2000),
+  lines: z.array(z.object({ itemId: uuidSchema, itemUnitId: uuidSchema, quantity: quantitySchema }))
+    .min(1, "Ask for at least one item").max(200),
+});
+
+/** The approver's decision per line, in packs; a changed quantity says why. 0 drops a line. */
+export const requisitionApproveSchema = z.object({
+  comment: text(1000),
+  lines: z.array(z.object({
+    lineId: uuidSchema,
+    approvedQuantity: z.coerce.number("Enter a quantity").min(0).max(1e12),
+    changeReason: text(1000),
+  })).min(1),
+});
+
+export type RequisitionBody = z.infer<typeof requisitionBodySchema>;
+export type RequisitionApprove = z.infer<typeof requisitionApproveSchema>;
+export type ReturnBody = z.infer<typeof returnBodySchema>;
+export type B2BClientBody = z.infer<typeof b2bClientBodySchema>;
+export type B2BClientListQuery = z.infer<typeof b2bClientListQuerySchema>;
+export type B2BQuotationBody = z.infer<typeof b2bQuotationBodySchema>;
+export type B2BQuotationStatus = z.infer<typeof b2bQuotationStatusSchema>;
+export type B2BPaymentBody = z.infer<typeof b2bPaymentBodySchema>;
+export type B2BOrderBody = z.infer<typeof b2bOrderBodySchema>;
+export type B2BReportQuery = z.infer<typeof b2bReportQuerySchema>;
 export type ListQuery = z.infer<typeof listQuerySchema>;
 export type PaymentBody = z.infer<typeof paymentBodySchema>;
 export type PaymentListQuery = z.infer<typeof paymentListQuerySchema>;

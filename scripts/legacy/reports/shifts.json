@@ -1,0 +1,20 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_shift_site",
+      "oldId": "1",
+      "reason": "HOURS: old 07:00–01:30 at site 2; the new Shift 1 runs 07:00–13:00 everywhere"
+    },
+    {
+      "table": "tbl_shift_site",
+      "oldId": "28",
+      "reason": "HOURS: old 07:00–07:30 at site 25; the new Shift 1 runs 07:00–13:00 everywhere"
+    },
+    {
+      "table": "tbl_shift_site",
+      "oldId": "31",
+      "reason": "HOURS: old 07:00–07:30 at site 26; the new Shift 1 runs 07:00–13:00 everywhere"
+    }
+  ],
+  "rejected": []
+}

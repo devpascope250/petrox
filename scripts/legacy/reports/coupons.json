@@ -1,0 +1,80 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "1",
+      "reason": "test validation ignored: client 92 on 2025-09-11, but coupon 09/2025/1 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "2",
+      "reason": "test validation ignored: client 92 on 2025-09-11, but coupon 09/2025/1 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "3",
+      "reason": "test validation ignored: client 92 on 2025-09-11, but coupon 09/2025/2 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "4",
+      "reason": "test validation ignored: client 92 on 2025-09-11, but coupon 09/2025/2 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "13",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/3 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "15",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/4 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "14",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/5 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "5",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/7 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "7",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/7 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "9",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/7 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "6",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/8 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "8",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/8 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "10",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/8 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "11",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/9 belongs to client 1487, issued 2025-09-18"
+    },
+    {
+      "table": "tbl_validate_coupons",
+      "oldId": "12",
+      "reason": "test validation ignored: client 92 on 2025-09-12, but coupon 09/2025/10 belongs to client 1487, issued 2025-09-18"
+    }
+  ],
+  "rejected": []
+}

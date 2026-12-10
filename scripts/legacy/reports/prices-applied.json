@@ -1,0 +1,2630 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_item_price",
+      "oldId": "1891",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1890",
+      "reason": "order price QUARTZ 9000 5W40 3X4L: KEPT 10600.1, but that is the old price per old unit, not per this pack — per pack it would be 127201.71"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1889",
+      "reason": "order price QUARTZ 9000 5W40 12X1L: KEPT 10720.4, but that is the old price per old unit, not per this pack — per pack it would be 128645.31"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1888",
+      "reason": "order price QUARTZ INEO MC3 5W30 3X5L: KEPT 14297.6, but that is the old price per old unit, not per this pack — per pack it would be 214462.93"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1886",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1883",
+      "reason": "order price HBF 4 (BRAKE FLUID) 16X500ML: KEPT 12782, but that is the old price per old unit, not per this pack — per pack it would be 102256"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1882",
+      "reason": "order price HBF 4 (BRAKE FLUID) 24X250ML: KEPT 13006.7, but that is the old price per old unit, not per this pack — per pack it would be 78040.04"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1876",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1858",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1855",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1775",
+      "reason": "order price RUBIA FLEET HD 50015W40 12X1L: KEPT 6651.33, but that is the old price per old unit, not per this pack — per pack it would be 79816.28"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1774",
+      "reason": "order price RUBIA FLEET HD 50015W40 3X5L: KEPT 5980.18, but that is the old price per old unit, not per this pack — per pack it would be 89702.25"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1772",
+      "reason": "order price RUBIA TIR 7400 15W40 (5L) 208X1L: KEPT 6020.05, but that is the old price per old unit, not per this pack — per pack it would be 1252090.27"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1763",
+      "reason": "order price TRAX. AXLE 7 85W140 (3X5L) 3X5L: KEPT 6664.07, but that is the old price per old unit, not per this pack — per pack it would be 99960.55"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1761",
+      "reason": "order price COOLELF AUTO SUPRA -26C 12X1L: KEPT 6469.5, but that is the old price per old unit, not per this pack — per pack it would be 77634.31"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1760",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1758",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1754",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1736",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1734",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1723",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1721",
+      "reason": "order price 6KG CYLINDER RUBIS KG: KEPT 20000; the old system says 200"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1717",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1716",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1706",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1705",
+      "reason": "order price SAILUN 185/70r14 PC: KEPT 58000; the old system says 60000"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1683",
+      "reason": "order price TOUBLESS SEAL PC: KEPT 200; the old system says 160"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1629",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1628",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1606",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1592",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1590",
+      "reason": "order price RUBIA TIR 8800 10W40 12X1L: KEPT 7914.45, but that is the old price per old unit, not per this pack — per pack it would be 94973.78"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1588",
+      "reason": "order price RUBIA XT 15W40 12X1L: KEPT 6504.37, but that is the old price per old unit, not per this pack — per pack it would be 78052.75"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1583",
+      "reason": "order price QUARTZ 7000 15W50 (SN) 12X1L: KEPT 7174.96, but that is the old price per old unit, not per this pack — per pack it would be 86099.86"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1578",
+      "reason": "order price FLUIDMATIC D2 16X500ML: KEPT 9067.37, but that is the old price per old unit, not per this pack — per pack it would be 72538.96"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1548",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1547",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1516",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1508",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1505",
+      "reason": "order price FLUIDMATIC D2 3X5L: KEPT 7969, but that is the old price per old unit, not per this pack — per pack it would be 119534.4"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1501",
+      "reason": "order price RUBIA XT 15W40 208X1L: KEPT 5609, but that is the old price per old unit, not per this pack — per pack it would be 1166597.34"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1492",
+      "reason": "order price QUARTZ 7000 15W50 (SN) 3X4L: KEPT 6648, but that is the old price per old unit, not per this pack — per pack it would be 79776.32"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1483",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1460",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1452",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1440",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1438",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1437",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1433",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1432",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1426",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1425",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1424",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1419",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1417",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1353",
+      "reason": "order price ENGEN TQH 20/32 PETRONAS (20L) 20X1L: KEPT 201, but that is the old price per old unit, not per this pack — per pack it would be 4020"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1352",
+      "reason": "order price ENGEN TQH 20/46 PETRONAS (20L) 20X1L: KEPT 201, but that is the old price per old unit, not per this pack — per pack it would be 4020"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1351",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1332",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1331",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1330",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1328",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1327",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1324",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1323",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1320",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1319",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1312",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1311",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1310",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1309",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1292",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1291",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1290",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1289",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1288",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1287",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1284",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1278",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1276",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1275",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1274",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1269",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1268",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1267",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1266",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1265",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1264",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1262",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1261",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1260",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1259",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1258",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1253",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1252",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1249",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1241",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1229",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1225",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1223",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1221",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1219",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1212",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1211",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1209",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1208",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1206",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1205",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1204",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1200",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1198",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1196",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1195",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1194",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1193",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1190",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1187",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1186",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1185",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1184",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1183",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1182",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1181",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1180",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1179",
+      "reason": "order price ENGEN TQH 20/68 (20L) 20X1L: KEPT 200, but that is the old price per old unit, not per this pack — per pack it would be 4000"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1178",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1177",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1176",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1174",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1173",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1172",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1169",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1164",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1163",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1162",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1161",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1160",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1159",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1158",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1157",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1156",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1155",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1154",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1153",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1152",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1151",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1150",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1149",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1148",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1147",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1146",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1145",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1144",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1143",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1142",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1141",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1138",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1137",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1136",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1135",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1130",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1128",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1127",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1126",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1125",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1124",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1123",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1122",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1121",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1120",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1119",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1118",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1117",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1116",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1115",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1114",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1113",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1112",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1111",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1110",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1109",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1108",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1107",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1106",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1105",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1104",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1103",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1102",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1101",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1100",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1099",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1098",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1097",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1096",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1094",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1093",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1091",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1090",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1089",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1087",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1086",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1085",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1084",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1083",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1082",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1081",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1080",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1079",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1078",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1077",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1076",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1075",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1074",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1073",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1072",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1071",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1070",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1069",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1068",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1067",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1066",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1065",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1064",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1063",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1062",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1061",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1059",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1058",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1057",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1056",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1055",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1054",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1053",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1052",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1051",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1050",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1047",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1046",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1044",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1043",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1042",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1041",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1040",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1039",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1038",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1037",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1036",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1035",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1034",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1033",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1032",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1031",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1030",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1029",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1028",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1025",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1024",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1023",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1022",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1020",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1019",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1017",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1015",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1013",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1009",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1008",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1007",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1006",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1004",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1003",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1002",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1001",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "999",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "997",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1343",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1339",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3710",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3646",
+      "reason": "site price RUBIA FLEET HD 50015W40 3X5L (old site 16): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 125999.37"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3644",
+      "reason": "site price RUBIA FLEET HD 50015W40 12X1L (old site 16): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 100800.4"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3642",
+      "reason": "site price RUBIA FLEET HD 50015W40 3X5L (old site 3): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 125999.37"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3638",
+      "reason": "site price RUBIA FLEET HD 50015W40 12X1L (old site 3): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 100800.4"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3588",
+      "reason": "site price RUBIA FLEET HD 50015W40 12X1L (old site 11): KEPT 8000, but that is the old price per old unit, not per this pack — per pack it would be 96000.38"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3586",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 11): KEPT 12000, but that is the old price per old unit, not per this pack — per pack it would be 144000.58"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3572",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 3): KEPT 12000, but that is the old price per old unit, not per this pack — per pack it would be 144000.58"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3568",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3526",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3436",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 208X1L (old site 3): KEPT 7900, but that is the old price per old unit, not per this pack — per pack it would be 1643094.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3430",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3418",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3414",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3410",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3406",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3372",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3368",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3366",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3364",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3358",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 10): KEPT 13600, but that is the old price per old unit, not per this pack — per pack it would be 81599.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3356",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 10): KEPT 10800, but that is the old price per old unit, not per this pack — per pack it would be 86400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3354",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 10): KEPT 12000, but that is the old price per old unit, not per this pack — per pack it would be 144000.58"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3352",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 10): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 100800.4"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3348",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 10): KEPT 15500, but that is the old price per old unit, not per this pack — per pack it would be 186000.74"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3346",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 10): KEPT 12500, but that is the old price per old unit, not per this pack — per pack it would be 150000.6"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3336",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3334",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3322",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3268",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3266",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3256",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3250",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3248",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3022",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 2): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 100800.4"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3020",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 2): KEPT 15500, but that is the old price per old unit, not per this pack — per pack it would be 186000.74"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3006",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3004",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3002",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2996",
+      "reason": "site price AMPOULE/AUTO LUMP BURB 12V21W PC (old site 3): KEPT 1500; the old system says 500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2923",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2921",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2891",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2871",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2861",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2853",
+      "reason": "site price TOUBLESS SEAL PC (old site 16): KEPT 2000; the old system says 3000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2849",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 16): KEPT 12000, but that is the old price per old unit, not per this pack — per pack it would be 144000.58"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2843",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2841",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2839",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2829",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2827",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2823",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2815",
+      "reason": "site price Plaquette Asmico - KD2640 PC (old site 3): KEPT 25000; the old system says 22000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2793",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2791",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2767",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2765",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2729",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2721",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2719",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2709",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2691",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2689",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2683",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2677",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2663",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2661",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2659",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2657",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2653",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2651",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2635",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 2): KEPT 12500, but that is the old price per old unit, not per this pack — per pack it would be 150000.6"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2633",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 2): KEPT 10800, but that is the old price per old unit, not per this pack — per pack it would be 86400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2627",
+      "reason": "site price QUARTZ INEO MC3 5W30 3X5L (old site 2): KEPT 20500, but that is the old price per old unit, not per this pack — per pack it would be 307498.46"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2625",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 2): KEPT 7800, but that is the old price per old unit, not per this pack — per pack it would be 93600.37"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2623",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 11): KEPT 15500, but that is the old price per old unit, not per this pack — per pack it would be 186000.74"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2619",
+      "reason": "site price HBF 4 (BRAKE FLUID) 16X500ML (old site 2): KEPT 14000, but that is the old price per old unit, not per this pack — per pack it would be 112000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2617",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 11): KEPT 10800, but that is the old price per old unit, not per this pack — per pack it would be 86400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2613",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 11): KEPT 13600, but that is the old price per old unit, not per this pack — per pack it would be 81599.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2611",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 11): KEPT 7800, but that is the old price per old unit, not per this pack — per pack it would be 93600.37"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2605",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 11): KEPT 12500, but that is the old price per old unit, not per this pack — per pack it would be 150000.6"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2585",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2583",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2579",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2577",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2567",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2557",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2555",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2553",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2551",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2549",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2541",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2531",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2529",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2527",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2523",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2521",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2519",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2517",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2513",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2511",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2493",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 2): KEPT 13600, but that is the old price per old unit, not per this pack — per pack it would be 81599.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2485",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2483",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2403",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2391",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2379",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2377",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2369",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2363",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2359",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2357",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2353",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2329",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2297",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2295",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2293",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2281",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2279",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2247",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2245",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2213",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2211",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2166",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2162",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2140",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2138",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2136",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2126",
+      "reason": "site price RUBIA XT 15W40 208X1L (old site 16): KEPT 7900, but that is the old price per old unit, not per this pack — per pack it would be 1643094.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2124",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 208X1L (old site 16): KEPT 8200, but that is the old price per old unit, not per this pack — per pack it would be 1705490.85"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2120",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 16): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 100800.4"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2118",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 16): KEPT 7800, but that is the old price per old unit, not per this pack — per pack it would be 93600.37"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2116",
+      "reason": "site price FLUIDMATIC D2 3X5L (old site 16): KEPT 10800, but that is the old price per old unit, not per this pack — per pack it would be 161999.19"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2114",
+      "reason": "site price TRAX. AXLE 7 85W140 (3X5L) 3X5L (old site 16): KEPT 8500, but that is the old price per old unit, not per this pack — per pack it would be 127499.36"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2110",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 16): KEPT 10800, but that is the old price per old unit, not per this pack — per pack it would be 86400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2108",
+      "reason": "site price HBF 4 (BRAKE FLUID) 16X500ML (old site 16): KEPT 13600, but that is the old price per old unit, not per this pack — per pack it would be 108800"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2106",
+      "reason": "site price QUARTZ INEO MC3 5W30 3X5L (old site 16): KEPT 20500, but that is the old price per old unit, not per this pack — per pack it would be 307498.46"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2104",
+      "reason": "site price QUARTZ 9000 5W40 3X4L (old site 16): KEPT 15500, but that is the old price per old unit, not per this pack — per pack it would be 186000.74"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2102",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 16): KEPT 15500, but that is the old price per old unit, not per this pack — per pack it would be 186000.74"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2098",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 16): KEPT 12500, but that is the old price per old unit, not per this pack — per pack it would be 150000.6"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2094",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2084",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2082",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2080",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2076",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2072",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 16): KEPT 13600, but that is the old price per old unit, not per this pack — per pack it would be 81599.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2068",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2064",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2056",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2046",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2042",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2040",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2036",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2024",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2022",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2020",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1984",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1954",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1934",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1920",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1914",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1912",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1908",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1906",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1892",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1886",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1882",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 3): KEPT 13600, but that is the old price per old unit, not per this pack — per pack it would be 81599.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1880",
+      "reason": "site price HBF 4 (BRAKE FLUID) 16X500ML (old site 3): KEPT 13600, but that is the old price per old unit, not per this pack — per pack it would be 108800"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1878",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 3): KEPT 7800, but that is the old price per old unit, not per this pack — per pack it would be 93600.37"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1876",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1874",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1872",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1870",
+      "reason": "site price ENGEN TQH 20/68 (20L) 20X1L (old site 3): KEPT 7000, but that is the old price per old unit, not per this pack — per pack it would be 140000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1868",
+      "reason": "site price TRAX. AXLE 7 85W140 (3X5L) 3X5L (old site 3): KEPT 8500, but that is the old price per old unit, not per this pack — per pack it would be 127499.36"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1862",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1860",
+      "reason": "site price FLUIDMATIC D2 3X5L (old site 3): KEPT 10800, but that is the old price per old unit, not per this pack — per pack it would be 161999.19"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1858",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 3): KEPT 10800, but that is the old price per old unit, not per this pack — per pack it would be 86400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1856",
+      "reason": "site price RUBIA XT 15W40 208X1L (old site 3): KEPT 7900, but that is the old price per old unit, not per this pack — per pack it would be 1643094.84"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1854",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 3): KEPT 8400, but that is the old price per old unit, not per this pack — per pack it would be 100800.4"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1844",
+      "reason": "site price QUARTZ INEO MC3 5W30 3X5L (old site 3): KEPT 20500, but that is the old price per old unit, not per this pack — per pack it would be 307498.46"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1842",
+      "reason": "site price QUARTZ 9000 5W40 3X4L (old site 3): KEPT 15500, but that is the old price per old unit, not per this pack — per pack it would be 186000.74"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1840",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 3): KEPT 15500, but that is the old price per old unit, not per this pack — per pack it would be 186000.74"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1838",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 3X4L (old site 3): KEPT 12500, but that is the old price per old unit, not per this pack — per pack it would be 150000.6"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1836",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 3): KEPT 12500, but that is the old price per old unit, not per this pack — per pack it would be 150000.6"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1834",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1828",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1824",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1820",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1818",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1788",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1786",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1784",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1781",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1629",
+      "reason": "central stock does not sell"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1395",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1393",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1375",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1373",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1305",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1303",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1225",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1223",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "866",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "864",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "546",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "544",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "538",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "536",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "530",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "528",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "522",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "520",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "514",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "512",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "506",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "504",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "498",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "496",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "490",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "488",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "482",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "480",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "450",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "448",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "294",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "292",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "280",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "278",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "272",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "270",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "268",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "264",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "258",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "254",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "252",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "248",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "246",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "244",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "242",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "240",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "236",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "208",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "206",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "552",
+      "reason": "site price PMS LT (old site 22): KEPT 2938; the old system says 1633"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "550",
+      "reason": "site price AGO LT (old site 22): KEPT 2927; the old system says 1647"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "172",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "66",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "26",
+      "reason": "an older price for the same site and unit"
+    }
+  ],
+  "rejected": []
+}

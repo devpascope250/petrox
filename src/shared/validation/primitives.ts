@@ -102,6 +102,16 @@ export const paginationQuerySchema = z.object({
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
 /**
+ * The page a report list takes: up to 5000 rows, so the web's Excel export can
+ * fetch a whole period in a few requests (the old system's reports did not
+ * page). Screens still ask for their own small pages.
+ */
+export const EXPORT_PAGE_SIZE = 5000;
+export const exportablePaginationQuerySchema = paginationQuerySchema.extend({
+  pageSize: z.coerce.number().int().min(1).max(EXPORT_PAGE_SIZE).default(20),
+});
+
+/**
  * A page of a list narrowed to a date window — what every growing list takes.
  * A date filter alone is not enough: a wide window still returns everything in
  * it, so the page is asked for in the same query.

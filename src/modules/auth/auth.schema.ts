@@ -1,7 +1,15 @@
 import { z } from "zod";
 import { emailSchema, opaqueTokenSchema, passwordSchema, pinSchema } from "../../shared/validation/index.js";
 
-export const loginSchema = z.object({ email: emailSchema, password: passwordSchema });
+/**
+ * Login only asks that a password be given: the length rule is for choosing a
+ * new one. Passwords carried over from the old system may be shorter, and they
+ * must still sign in.
+ */
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Your password is required").max(128, "Must contain at most 128 characters"),
+});
 export const pinLoginSchema = z.object({ email: emailSchema, pin: pinSchema });
 /**
  * The emailed code that finishes a login. Exactly six digits — anything else

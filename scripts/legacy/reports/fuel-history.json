@@ -1,0 +1,10 @@
+{
+  "skipped": [
+    {
+      "table": "fuel_history",
+      "oldId": "summary",
+      "reason": "from 2025-01-01: 123011 old fuel sales, 123011 already carried over → 0 new sales, 0 L, 0 RWF; 0 payments (0 on cards, 0 vouchers), 0 tank movements; discount 0, subsidy 0; with no pump on the old sale, placed from: its nozzle_trans row 0, the seller's rota 0, the site shift's rota 0, the site's tank 0; 0 could not be placed (rejected, listed); 0 card sales whose card copy was not carried over; 0 by a user not carried over (recorded by the migration); 0 given their shift by the time of the sale, 0 still with no shift; 0 where the sale's site is not its tank's (the tank's is used); 0 where amount ≠ quantity × price by more than 50 (kept as charged); 0 plate pictures left on the old server; 0 with no account. Card and tank balances are not moved."
+    }
+  ],
+  "rejected": []
+}

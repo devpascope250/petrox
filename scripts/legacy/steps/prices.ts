@@ -1,0 +1,110 @@
+/**
+ * Old prices → new, per pack: an old price is per old quantity (a litre of
+ * oil, a piece, a cylinder), so the new unit's price is old ÷ factor — the
+ * 1 L order price of RUBIA XT × 15 for a 3X5L carton.
+ *
+ *   tbl_item_price (p_status 1, the order price)       → LubBayOrderPrice
+ *   tbl_iSte_price (p_sts 1, retail, per site; latest) → SiteItemPrice
+ *
+ * Where the new database has no active price for that unit (and site), the
+ * converted old price is set. A price already there is kept and listed when it
+ * differs — unless it equals the old price unconverted: that is a per-litre
+ * price sitting on a carton, a mistake, and it is corrected. As the app does
+ * with any new price, the wrong one is switched off (kept as history) and the
+ * converted one becomes the price in force.
+ * Several old packs on one new unit: the most recent price wins.
+ */
+import { Prisma } from "../../../prisma/generated/prisma/client.js";
+import { migrationActor, readOld, type IdMap, type Report, type Tx } from "../context.js";
+import { CENTRAL } from "./sites.js";
+
+const money = (n: number) => Math.round(n * 100) / 100;
+/**
+ * Old units per new pack (12 litres in a 12X1L carton): 1 ÷ factor. The map
+ * keeps the factor to 6 decimals (1/12 = 0.083333), so it is put back to the
+ * whole number it was — or 7,500 a litre would make a carton 90,000.36.
+ */
+const perPack = (factor: number) => {
+  const n = 1 / factor;
+  return Math.abs(n - Math.round(n)) < 0.001 ? Math.round(n) : n;
+};
+
+/** The price in force is the old price per litre (or per piece) on a pack: it must be per pack. */
+const perOldUnit = (existing: number, converted: number, oldPrice: number) =>
+  Math.abs(existing - oldPrice) < 0.01 && Math.abs(oldPrice - converted) >= 0.01;
+
+function keep(report: Report, table: string, oldId: string, label: string, existing: number, converted: number) {
+  if (Math.abs(existing - converted) < 0.01) return;
+  report.skips.push({ table, oldId, reason: `${label}: KEPT ${existing}; the old system says ${converted}` });
+}
+const corrected = (report: Report, table: string, oldId: string, label: string, existing: number, converted: number) =>
+  report.skips.push({ table, oldId, reason: `${label}: CORRECTED ${existing} (the old price per old unit) → ${converted} per pack` });
+
+export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
+  const actor = await migrationActor(tx);
+  const packs = await ids.all("tbl_item_assign");
+  const labels = new Map((await tx.itemUnit.findMany({ where: { id: { in: [...new Set([...packs.values()].map((p) => p.newId))] } },
+    select: { id: true, item: { select: { name: true } }, unit: { select: { code: true } } } })).map((u) => [u.id, `${u.item.name} ${u.unit.code}`]));
+
+  // ── Order prices ──
+  const orderRows = await readOld<{ price_id: number; assign_id: number; order_price: number; done_at: Date | null }>(tx,
+    "SELECT price_id, assign_id, order_price, done_at FROM {old}.tbl_item_price WHERE p_status = 1 AND order_price > 0 ORDER BY done_at DESC, price_id DESC");
+  const orderSeen = new Set<string>();
+  for (const row of orderRows) {
+    const table = "tbl_item_price";
+    const pack = packs.get(String(row.assign_id));
+    // Done on an earlier run: still the newest price for its unit, so older ones stay skipped.
+    if (await ids.has(table, row.price_id)) { if (pack) orderSeen.add(pack.newId); report.existing(); continue; }
+    if (!pack) { report.skip(table, row.price_id, "its product was not carried over"); continue; }
+    if (orderSeen.has(pack.newId)) { report.skip(table, row.price_id, "an older price for the same new unit"); continue; }
+    orderSeen.add(pack.newId);
+    const price = money(Number(row.order_price) * perPack(pack.factor));
+    const current = await tx.lubBayOrderPrice.findFirst({ where: { itemUnitId: pack.newId, status: "active" }, orderBy: { createdAt: "desc" }, select: { id: true, price: true } });
+    const label = `order price ${labels.get(pack.newId)}`;
+    if (current && perOldUnit(Number(current.price), price, Number(row.order_price))) {
+      await tx.lubBayOrderPrice.updateMany({ where: { itemUnitId: pack.newId, status: "active" }, data: { status: "inactive" } });
+      corrected(report, table, String(row.price_id), label, Number(current.price), price);
+    } else if (current) {
+      keep(report, table, String(row.price_id), label, Number(current.price), price);
+      await ids.set(table, row.price_id, "LubBayOrderPrice", current.id, "matched");
+      report.matched();
+      continue;
+    }
+    const made = await tx.lubBayOrderPrice.create({ data: { itemUnitId: pack.newId, price: new Prisma.Decimal(price), createdBy: actor.id }, select: { id: true } });
+    await ids.set(table, row.price_id, "LubBayOrderPrice", made.id, "created");
+    report.created();
+  }
+
+  // ── Selling prices per site ──
+  const siteRows = await readOld<{ sprice_id: number; asgn_id: number; iSite_id: number; s_price: number }>(tx, `
+    SELECT sprice_id, asgn_id, iSite_id, s_price FROM {old}.tbl_iSte_price
+    WHERE p_sts = 1 AND type_id = 2 AND s_price > 0 ORDER BY recorded_date DESC, sprice_id DESC`);
+  const siteSeen = new Set<string>();
+  for (const row of siteRows) {
+    const table = "tbl_iSte_price";
+    const pack = packs.get(String(row.asgn_id));
+    const siteId = await ids.get("tbl_sites", row.iSite_id);
+    if (await ids.has(table, row.sprice_id)) { if (pack && siteId) siteSeen.add(`${siteId}|${pack.newId}`); report.existing(); continue; }
+    if (!pack) { report.skip(table, row.sprice_id, "its product was not carried over"); continue; }
+    if (!siteId) { report.skip(table, row.sprice_id, `site ${row.iSite_id} was not carried over`); continue; }
+    if (siteId === CENTRAL) { report.skip(table, row.sprice_id, "central stock does not sell"); continue; }
+    const key = `${siteId}|${pack.newId}`;
+    if (siteSeen.has(key)) { report.skip(table, row.sprice_id, "an older price for the same site and unit"); continue; }
+    siteSeen.add(key);
+    const price = money(Number(row.s_price) * perPack(pack.factor));
+    const current = await tx.siteItemPrice.findFirst({ where: { siteId, itemUnitId: pack.newId, status: "active" }, orderBy: { createdAt: "desc" }, select: { id: true, price: true } });
+    const label = `site price ${labels.get(pack.newId)} (old site ${row.iSite_id})`;
+    if (current && perOldUnit(Number(current.price), price, Number(row.s_price))) {
+      await tx.siteItemPrice.updateMany({ where: { siteId, itemUnitId: pack.newId, status: "active" }, data: { status: "inactive" } });
+      corrected(report, table, String(row.sprice_id), label, Number(current.price), price);
+    } else if (current) {
+      keep(report, table, String(row.sprice_id), label, Number(current.price), price);
+      await ids.set(table, row.sprice_id, "SiteItemPrice", current.id, "matched");
+      report.matched();
+      continue;
+    }
+    const made = await tx.siteItemPrice.create({ data: { siteId, itemUnitId: pack.newId, price: new Prisma.Decimal(price), createdBy: actor.id }, select: { id: true } });
+    await ids.set(table, row.sprice_id, "SiteItemPrice", made.id, "created");
+    report.created();
+  }
+}

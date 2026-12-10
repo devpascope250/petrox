@@ -1,0 +1,20 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_supplier",
+      "oldId": "14",
+      "reason": "not a supplier: opening stock / transfer from a site"
+    },
+    {
+      "table": "tbl_supplier",
+      "oldId": "13",
+      "reason": "not a supplier: opening stock / transfer from a site"
+    },
+    {
+      "table": "tbl_supplier",
+      "oldId": "7",
+      "reason": "not a supplier: opening stock / transfer from a site"
+    }
+  ],
+  "rejected": []
+}

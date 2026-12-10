@@ -1,0 +1,15 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_roles",
+      "oldId": "7",
+      "reason": "client logins come with their client"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2550",
+      "reason": "no role in the old system"
+    }
+  ],
+  "rejected": []
+}

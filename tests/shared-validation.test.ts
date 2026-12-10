@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailSchema, idParamsSchema, paginationQuerySchema, parseInput, phoneSchema, pinSchema } from "../src/shared/validation/index.js";
+import { emailSchema, exportablePaginationQuerySchema, idParamsSchema, paginationQuerySchema, parseInput, phoneSchema, pinSchema } from "../src/shared/validation/index.js";
 
 describe("shared validation", () => {
   it("normalizes email addresses", () => {
@@ -15,6 +15,12 @@ describe("shared validation", () => {
   it("coerces and limits pagination consistently", () => {
     expect(parseInput(paginationQuerySchema, { page: "2", pageSize: "50" })).toEqual({ page: 2, pageSize: 50 });
     expect(paginationQuerySchema.safeParse({ pageSize: 101 }).success).toBe(false);
+  });
+
+  it("lets a report list take an export-sized page, and no more", () => {
+    expect(parseInput(exportablePaginationQuerySchema, { pageSize: "5000" }).pageSize).toBe(5000);
+    expect(exportablePaginationQuerySchema.safeParse({ pageSize: 5001 }).success).toBe(false);
+    expect(parseInput(exportablePaginationQuerySchema, {}).pageSize).toBe(20);
   });
 
   it("validates resource identifiers", () => {

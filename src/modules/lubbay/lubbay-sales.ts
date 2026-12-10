@@ -3,7 +3,7 @@ import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
-import { assertApprover, assignedTo, D, day, itemRef, minOf, presentItem, unitRef, userName, type Db } from "./lubbay-shared.js";
+import { assertApprover, assignedTo, D, day, itemRef, minOf, presentItem, salePackOrder, unitRef, userName, type Db } from "./lubbay-shared.js";
 import { heldAt, putOn, takeFrom, type Place } from "./lubbay-place-stock.js";
 import { sellingPricesOf } from "./lubbay-site-prices.js";
 import type { SaleBody, SaleListQuery } from "./lubbay.schema.js";
@@ -50,27 +50,16 @@ export function presentSale({ lines, payments, saleDate, discount, total, ...row
 }
 
 /**
- * Packs of the same item that can be opened to sell `unit`: bigger ones whose
- * contents are a whole number of it (a 12X1L carton holds 12 L). Smallest
- * first, so a carton is opened before a drum.
- */
-function openable<U extends { id: string; factorialValue: number }>(unit: U, siblings: U[]) {
-  return siblings
-    .filter((other) => other.id !== unit.id && other.factorialValue > unit.factorialValue && other.factorialValue % unit.factorialValue === 0)
-    .sort((a, b) => a.factorialValue - b.factorialValue);
-}
-
-/**
  * Bay sales at a LubBay site ("Selling Items"). A sale is written as a draft
  * at the site — products scanned or typed, services charged, paid by one or
  * more accounts, the rest on the client's credit — and approved by an
  * approver ("Approve Bay Sales"); only approval takes stock.
  *
- * Stock is held per unit as bought, so a line is taken from its own unit
- * first, soonest expiry first. When that runs out, a pack of the same item is
- * opened — the one conversion through the base unit: one 12X1L carton out,
- * 12 L in — recorded as its own ledger rows, and the sale takes from what it
- * held. A pack is never silently turned into its bottles anywhere else.
+ * Stock sits on the pack it came in, counted in the base measure (litres,
+ * pieces). A line is sold in the base measure — its quantity × its unit's
+ * factor — from its own pack first, then from the item's other packs in the
+ * order `salePackOrder` gives, a fraction of a pack when that is all it is
+ * short. Nothing is opened and nothing is ever put on the base unit.
  */
 export class LubBaySales {
   constructor(private db: PrismaClient) {}
@@ -116,15 +105,15 @@ export class LubBaySales {
         ...presentItem(item), isService, itemCode,
         units: itemUnits.map((unit) => {
           const price = prices.get(unit.id);
-          // What could be sold of this unit: its own stock plus what bigger packs hold.
-          const fromPacks = isService ? 0 : openable(unit, itemUnits)
-            .reduce((sum, pack) => sum + (heldBy.get(pack.id) ?? 0) * (pack.factorialValue / unit.factorialValue), 0);
+          // Held in the base measure; shown in this unit's terms. Any pack of the item can fill a sale.
+          const per = unit.factorialValue || 1;
+          const itemHeld = itemUnits.reduce((sum, pack) => sum + (heldBy.get(pack.id) ?? 0), 0);
           return {
             ...unit,
             price: price ? Number(price.price) : null,
             priceFrom: price?.from ?? null,
-            onHand: isService ? null : round(heldBy.get(unit.id) ?? 0),
-            canSell: isService ? null : round((heldBy.get(unit.id) ?? 0) + fromPacks),
+            onHand: isService ? null : round((heldBy.get(unit.id) ?? 0) / per),
+            canSell: isService ? null : round(itemHeld / per),
           };
         }),
       })),
@@ -192,34 +181,22 @@ export class LubBaySales {
     return { lines, total, discount, payments: body.payments };
   }
 
-  /** Whether the site could fill these lines now, its own packs opened if need be. Asked when written; approval asks again. */
+  /** Whether the site could fill these lines now, from any pack of each item, in the base measure. Asked when written; approval asks again. */
   private async assertCanFill(siteId: string, lines: Array<{ itemId: string; itemUnitId: string; quantity: Prisma.Decimal; factor: number; isService: boolean; name: string; unitCode: string }>) {
     const stockLines = lines.filter((line) => !line.isService);
     if (!stockLines.length) return;
     const itemIds = [...new Set(stockLines.map((line) => line.itemId))];
-    const [held, units] = await Promise.all([
-      heldAt(this.db, { siteId }, { itemIds }),
-      this.db.itemUnit.findMany({ where: { itemId: { in: itemIds }, status: "active" }, select: { id: true, itemId: true, factorialValue: true } }),
-    ]);
+    const held = await heldAt(this.db, { siteId }, { itemIds });
     const heldBy = new Map<string, number>();
-    for (const row of held) heldBy.set(row.itemUnitId, (heldBy.get(row.itemUnitId) ?? 0) + Number(row.quantity));
-    // As approval will take it: the unit's own stock first, then packs of the same item it can be opened from.
+    for (const row of held) heldBy.set(row.itemId, (heldBy.get(row.itemId) ?? 0) + Number(row.quantity));
     const wanted = new Map<string, number>();
-    for (const line of stockLines) wanted.set(line.itemUnitId, (wanted.get(line.itemUnitId) ?? 0) + Number(line.quantity));
-    for (const [itemUnitId, quantity] of wanted) {
-      const unit = units.find((row) => row.id === itemUnitId)!;
-      let left = quantity - (heldBy.get(itemUnitId) ?? 0);
-      heldBy.set(itemUnitId, Math.max(0, (heldBy.get(itemUnitId) ?? 0) - quantity));
-      for (const pack of openable(unit, units.filter((row) => row.itemId === unit.itemId))) {
-        if (left <= 1e-9) break;
-        const contents = pack.factorialValue / unit.factorialValue;
-        const open = Math.min(Math.floor(heldBy.get(pack.id) ?? 0), Math.ceil(left / contents - 1e-9));
-        heldBy.set(pack.id, (heldBy.get(pack.id) ?? 0) - open);
-        left -= open * contents;
-      }
-      if (left > 1e-9) {
-        const line = stockLines.find((l) => l.itemUnitId === itemUnitId)!;
-        throw new BusinessError("LUBBAY_SALE_SHORT", `The site holds ${round(quantity - left)} ${line.unitCode} of ${line.name} (packs opened included), not ${quantity}`);
+    for (const line of stockLines) wanted.set(line.itemId, (wanted.get(line.itemId) ?? 0) + Number(line.quantity) * (line.factor || 1));
+    for (const [itemId, need] of wanted) {
+      const have = heldBy.get(itemId) ?? 0;
+      if (need - have > 1e-9) {
+        const line = stockLines.find((l) => l.itemId === itemId)!;
+        const per = line.factor || 1;
+        throw new BusinessError("LUBBAY_SALE_SHORT", `The site holds ${round(have / per)} ${line.unitCode} of ${line.name} (all its packs together), not ${round(need / per)}`);
       }
     }
   }
@@ -298,7 +275,7 @@ export class LubBaySales {
     return this.find(id);
   }
 
-  /** Takes each product line off the site's stock, opening packs of the same item when its own unit runs out. */
+  /** Takes each product line off the site's stock in the base measure: its own pack first, then its sister packs. */
   async approve(id: string, userId: string) {
     await assertApprover(this.db, userId, "LUBBAY_SALE");
     await this.db.$transaction(async (tx) => {
@@ -306,11 +283,11 @@ export class LubBaySales {
       if (!claimed.count) throw new BusinessError("LUBBAY_SALE_NOT_DRAFT", "Only a sale waiting for approval can be approved");
       const sale = await tx.lubBaySale.findUniqueOrThrow({
         where: { id },
-        select: { siteId: true, lines: { where: { isService: false }, select: { id: true, itemId: true, itemUnitId: true, quantity: true, item: { select: { name: true } }, itemUnit: { select: { factorialValue: true, unit: { select: { code: true } } } } } } },
+        select: { siteId: true, lines: { where: { isService: false }, select: { id: true, itemId: true, itemUnitId: true, quantity: true, factor: true, item: { select: { name: true } }, itemUnit: { select: { factorialValue: true, unit: { select: { code: true } } } } } } },
       });
       const place: Place = { siteId: sale.siteId };
       for (const line of sale.lines) {
-        let left = D(line.quantity);
+        let left = D(line.quantity).mul(line.factor || 1);
         /** Sells what it can off one batch; returns what it took. */
         const sell = async (batchId: string, available: Prisma.Decimal) => {
           const take = minOf(left, available);
@@ -320,13 +297,17 @@ export class LubBaySales {
           left = left.sub(take);
           return take;
         };
-        for (const row of await heldAt(tx, place, { itemUnitIds: [line.itemUnitId] })) {
+        const units = await tx.itemUnit.findMany({ where: { itemId: line.itemId }, select: { id: true, factorialValue: true, unit: { select: { code: true } } } });
+        for (const unit of salePackOrder(line.itemUnitId, Number(left), units)) {
           if (left.lessThanOrEqualTo(0)) break;
-          await sell(row.batchId, row.quantity);
+          for (const row of await heldAt(tx, place, { itemUnitIds: [unit.id] })) {
+            if (left.lessThanOrEqualTo(0)) break;
+            await sell(row.batchId, row.quantity);
+          }
         }
-        if (left.greaterThan(0)) left = await this.openPacks(tx, place, line, left, id, userId, sell);
         if (left.greaterThan(0)) {
-          throw new BusinessError("LUBBAY_SALE_SHORT", `The site no longer holds enough ${line.item.name} (${line.itemUnit.unit.code}): ${left.toString()} short`);
+          throw new BusinessError("LUBBAY_SALE_SHORT",
+            `The site no longer holds enough ${line.item.name}: ${left.toString()} short in the base unit (all its packs together)`);
         }
       }
     });
@@ -334,55 +315,8 @@ export class LubBaySales {
   }
 
   /**
-   * Opens packs of the same item, one at a time, smallest first and soonest
-   * expiry first, until the line is covered. Each opening is two ledger rows:
-   * the pack out, its contents in — on a batch of the smaller unit that
-   * remembers the pack it came from, at the pack's cost shared out.
-   */
-  private async openPacks(
-    tx: Db, place: Place,
-    line: { id: string; itemId: string; itemUnitId: string; itemUnit: { factorialValue: number } },
-    needed: Prisma.Decimal, saleId: string, userId: string,
-    sell: (batchId: string, available: Prisma.Decimal) => Promise<Prisma.Decimal>,
-  ) {
-    let left = needed;
-    const siblings = await tx.itemUnit.findMany({ where: { itemId: line.itemId }, select: { id: true, factorialValue: true } });
-    const packs = openable({ id: line.itemUnitId, factorialValue: line.itemUnit.factorialValue }, siblings);
-    for (const pack of packs) {
-      const contents = pack.factorialValue / line.itemUnit.factorialValue;
-      for (const held of await heldAt(tx, place, { itemUnitIds: [pack.id] })) {
-        while (left.greaterThan(0) && held.quantity.greaterThanOrEqualTo(1)) {
-          if (!(await takeFrom(tx, place, held.batchId, D(1)))) break;
-          held.quantity = held.quantity.sub(1);
-          const opened = await tx.lubBayBatch.findFirst({ where: { parentBatchId: held.batchId, itemUnitId: line.itemUnitId }, select: { id: true, itemId: true } })
-            ?? await tx.lubBayBatch.create({
-              data: {
-                origin: "packOpen", parentBatchId: held.batchId, itemId: line.itemId, itemUnitId: line.itemUnitId,
-                expirationDate: held.expirationDate, reference: held.reference, lotNumber: held.lotNumber,
-                unitCost: held.unitCost === null ? null : held.unitCost.div(contents).toDecimalPlaces(4),
-                // Never at central: it only exists once opened at a site.
-                received: 0, onHand: 0,
-              },
-              select: { id: true, itemId: true },
-            });
-          const base = { level: "site" as const, siteId: place.siteId, itemId: line.itemId, saleId, createdBy: userId };
-          await tx.lubBayStockMove.create({ data: { ...base, batchId: held.batchId, kind: "packOpenOut", quantity: D(-1) } });
-          await putOn(tx, place, opened, D(contents));
-          await tx.lubBayStockMove.create({ data: { ...base, batchId: opened.id, kind: "packOpenIn", quantity: D(contents) } });
-          const taken = await sell(opened.id, D(contents));
-          if (taken.lessThanOrEqualTo(0)) break;
-          left = left.sub(taken);
-        }
-        if (left.lessThanOrEqualTo(0)) return left;
-      }
-    }
-    return left;
-  }
-
-  /**
    * A draft is simply dropped. An approved sale (an approver's call) gives
-   * its goods back to the batches they came from; a pack opened for it stays
-   * open — its contents are back on the shelf in the smaller unit.
+   * its goods back to the batches — and so the packs — they came from.
    */
   async cancel(id: string, reason: string, actor: AuthUser) {
     const sale = await this.find(id, actor);

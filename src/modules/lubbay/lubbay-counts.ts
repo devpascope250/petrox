@@ -21,24 +21,31 @@ const countSelect = {
   },
 } satisfies Prisma.LubBayCountSelect;
 
-/** The cost a difference is valued at: the newest batch of that unit, else its Order Pricing. */
+/**
+ * The cost per base unit a difference is valued at: the newest batch of that
+ * pack (already per base unit), else its Order Pricing divided by the factor.
+ */
 async function unitCosts(db: Db, itemUnitIds: string[]) {
   const ids = [...new Set(itemUnitIds)];
-  const [batches, prices] = await Promise.all([
+  const [batches, prices, units] = await Promise.all([
     db.lubBayBatch.findMany({ where: { itemUnitId: { in: ids }, unitCost: { not: null } }, orderBy: { createdAt: "desc" }, select: { itemUnitId: true, unitCost: true } }),
     orderPricesOf(db, ids),
+    db.itemUnit.findMany({ where: { id: { in: ids } }, select: { id: true, factorialValue: true } }),
   ]);
+  const factor = new Map(units.map((unit) => [unit.id, unit.factorialValue || 1]));
   const costs = new Map<string, Prisma.Decimal>();
-  for (const [id, price] of prices) costs.set(id, price);
+  for (const [id, price] of prices) costs.set(id, price.div(factor.get(id) ?? 1).toDecimalPlaces(4));
   for (const batch of [...batches].reverse()) costs.set(batch.itemUnitId, batch.unitCost!);
   return costs;
 }
 
 /**
  * Stock Evaluation, as the old system called it: a stock count at central or
- * at one LubBay site. The sheet lists every unit the place holds or has held,
+ * at one LubBay site. The sheet lists every pack the place holds or has held,
  * with what the books say (theory); the counter types what is really there
- * (physical), what the EBM shows, and a comment. Saving freezes the theory as
+ * (physical), what the EBM shows, and a comment — all in the item's base
+ * measure (litres, pieces), as stock is held: 2 full 3X4L cartons and one
+ * 4 L can are 28 on 3X4L. Saving freezes the theory as
  * it was then; approving — an approver's act — adjusts stock by the
  * difference: a short is taken off, soonest expiry first; a surplus is added
  * to the newest batch of that unit, or a new "count" batch when there is none.

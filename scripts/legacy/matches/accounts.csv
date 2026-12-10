@@ -1,0 +1,25 @@
+old_id,old_name,action,new_id,new_name,note
+1,CASH,match,cmvgdfziw0003l5dkyf08cdy3,CASH,11696 sales since 2025-01-01
+2,MoMo,match,cmvgda7wp0001l5dk8iy0r2gh,MOBILE MONEY,0 sales since 2025-01-01
+3,CREDIT,credit,,,"500 sales since 2025-01-01; unpaid, on the client's account"
+4,BK 00040-00300627-57,skip,,,0 sales since 2025-01-01
+5,Different,create,,,1 sales since 2025-01-01; created as bank
+6,NCBA 200416 1170000059,skip,,,0 sales since 2025-01-01
+7,EQUITY 4002200203550,skip,,,0 sales since 2025-01-01
+8,TPE,create,,,53 sales since 2025-01-01; created as card
+9,TestPump Return,skip,,,0 sales since 2025-01-01
+11,BPR 40037441991033,skip,,,0 sales since 2025-01-01
+12,ACCESS 1002100101385701,skip,,,0 sales since 2025-01-01
+13,BK 100195709388 USD,skip,,,0 sales since 2025-01-01
+14,CHECK,skip,,,0 sales since 2025-01-01
+15,NCBA 200416 1170000058,skip,,,0 sales since 2025-01-01
+16,Bank Transfer,skip,,,0 sales since 2025-01-01
+17,VISA Equity,skip,,,0 sales since 2025-01-01
+18,VISA BK,skip,,,0 sales since 2025-01-01
+19,VOUCHER,create,,,1907 sales since 2025-01-01; created as transfer
+20,IKWIM PAY,create,,,121020 sales since 2025-01-01; created as transfer
+21,Internal Expenses,skip,,,0 sales since 2025-01-01
+22,CARD Transfer,skip,,,0 sales since 2025-01-01
+23,VISA ECOBANK,skip,,,0 sales since 2025-01-01
+24,BPR 590483247410188,skip,,,0 sales since 2025-01-01
+25,BK PAY,skip,,,0 sales since 2025-01-01

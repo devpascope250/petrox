@@ -30,6 +30,8 @@ const APPROVES: Record<ApprovalTypeName, string> = {
   LUBBAY_TRANSFER: "Transfer Items",
   LUBBAY_COUNT: "Stock Evaluation",
   LUBBAY_SALE: "Bay sales",
+  LUBBAY_B2B: "LubBay B2B orders",
+  LUBBAY_REQUISITION: "LubBay requisitions",
 };
 
 export async function assertApprover(db: Db, userId: string, type: ApprovalTypeName) {
@@ -42,6 +44,36 @@ export async function assertApprover(db: Db, userId: string, type: ApprovalTypeN
 export async function assignedTo(db: Db, actor: { userId: string; siteId?: string | null }, siteId: string) {
   if (actor.siteId === siteId) return true;
   return Boolean(await db.userSites.findFirst({ where: { userId: actor.userId, siteId, status: "active" }, select: { id: true } }));
+}
+
+/**
+ * One bottle (can, piece) of a pack, in the item's base measure: a pack's
+ * code says how many it holds — 3X4L (12 L) holds 3, so a bottle is 4 L;
+ * 16X500ML (8000 ML) → 500 ML. A unit with no count is one bottle.
+ */
+export function bottleOf(unit: { factorialValue: number; unit: { code: string } }) {
+  const count = Number(/^\s*(\d+)\s*X/i.exec(unit.unit.code)?.[1] ?? 1) || 1;
+  return (unit.factorialValue || 1) / count;
+}
+
+/**
+ * The packs a sale draws on, in order, for `need` in the base measure. The
+ * line's own pack first; then the packs whose bottle the amount is a whole
+ * number of, largest bottle first (4 L → the 3X4L can before 12X1L); then the
+ * rest, smallest bottle first. Each gives what it holds, a fraction of a pack
+ * included: 2.8 L with 2.3 L on 12X1L is 2.3 from 12X1L and 0.5 from 3X4L.
+ * The base unit holds nothing, so it is never drawn on unless it is the item's
+ * own (an item sold only per litre or per piece).
+ */
+export function salePackOrder<U extends { id: string; factorialValue: number; unit: { code: string } }>(own: string, need: number, units: U[]) {
+  const fits = (unit: U) => {
+    const ratio = need / bottleOf(unit);
+    return Math.abs(ratio - Math.round(ratio)) < 1e-9 && Math.round(ratio) > 0;
+  };
+  const others = units.filter((unit) => unit.id !== own);
+  const whole = others.filter(fits).sort((a, b) => bottleOf(b) - bottleOf(a));
+  const rest = others.filter((unit) => !fits(unit)).sort((a, b) => bottleOf(a) - bottleOf(b));
+  return [...units.filter((unit) => unit.id === own), ...whole, ...rest];
 }
 
 export function minOf(a: Prisma.Decimal, b: Prisma.Decimal) {
@@ -97,7 +129,7 @@ export class ModuleApprovers {
       where: type ? { type } : {},
       orderBy: [{ type: "asc" }, { createdAt: "asc" }],
       select: {
-        id: true, type: true, status: true, createdAt: true,
+        id: true, type: true, status: true, receiveEmail: true, createdAt: true,
         user: { select: { id: true, firstName: true, lastName: true, email: true } },
         creator: userName,
       },
@@ -111,7 +143,7 @@ export class ModuleApprovers {
     return rows.map((row) => row.type);
   }
 
-  async add(userId: string, type: ApprovalTypeName, createdBy: string) {
+  async add(userId: string, type: ApprovalTypeName, createdBy: string, receiveEmail = false) {
     const user = await this.db.user.findUnique({ where: { id: userId }, select: { firstName: true, lastName: true } });
     if (!user) throw new NotFoundError("User");
     const existing = await this.db.moduleApprover.findUnique({ where: { userId_type: { userId, type } } });
@@ -120,8 +152,15 @@ export class ModuleApprovers {
     }
     // Switched back on rather than added twice: the row keeps its history.
     return existing
-      ? this.db.moduleApprover.update({ where: { id: existing.id }, data: { status: "active", createdBy } })
-      : this.db.moduleApprover.create({ data: { userId, type, createdBy } });
+      ? this.db.moduleApprover.update({ where: { id: existing.id }, data: { status: "active", createdBy, receiveEmail } })
+      : this.db.moduleApprover.create({ data: { userId, type, createdBy, receiveEmail } });
+  }
+
+  /** Whether this approver is also emailed, not only shown it under the bell. */
+  async setEmail(id: string, receiveEmail: boolean) {
+    const row = await this.db.moduleApprover.findUnique({ where: { id }, select: { id: true } });
+    if (!row) throw new NotFoundError("Approver");
+    return this.db.moduleApprover.update({ where: { id }, data: { receiveEmail } });
   }
 
   async toggle(id: string) {

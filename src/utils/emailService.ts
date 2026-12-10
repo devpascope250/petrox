@@ -404,6 +404,31 @@ class EmailService {
    * — see `DEV_EMAIL` — so a test run cannot mail a real colleague's code to
    * them unasked.
    */
+  /**
+   * A notice from the bell, by email too: for approvers who asked for it
+   * (`ModuleApprover.receiveEmail`). Same title, text and link as the notice.
+   */
+  async sendNoticeEmail(
+    to: string,
+    recipientName: string,
+    notice: { title: string; description: string; actionPath: string | null; actionLabel?: string },
+  ): Promise<void> {
+    const html = await this.renderTemplate('notice', {
+      recipientName,
+      heading: notice.title,
+      description: notice.description,
+      actionLink: notice.actionPath ? `${this.config.FRONTEND_URL}${notice.actionPath}` : null,
+      actionLabel: notice.actionLabel ?? 'Open it',
+    });
+
+    await this.sendEmail({
+      from: this.from,
+      to: this.config.NODE_ENV === "development" ? this.config.DEV_EMAIL : to,
+      subject: notice.title,
+      html,
+    });
+  }
+
   async sendLoginOtpEmail(
     userEmail: string,
     userName: string,

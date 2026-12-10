@@ -6,11 +6,13 @@ import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { siteSells } from "../sites/site-items.js";
 import { assertApprover, D, day, itemRef, presentItem, resolveLines, unitRef, userName, type Db } from "./lubbay-shared.js";
 import type { ListQuery, ReceiveBody, TransferBody } from "./lubbay.schema.js";
+import { claimForTransfer } from "./lubbay-requisitions.js";
 
 const transferSelect = {
   id: true, transferNo: true, note: true, status: true, approvedAt: true, receivedAt: true,
   cancelledAt: true, cancelReason: true, createdAt: true,
   site: { select: { id: true, name: true, address: true } },
+  requisition: { select: { id: true, requisitionNo: true } },
   creator: userName, approver: userName, receiver: userName, canceller: userName,
   lines: {
     orderBy: { id: "asc" },
@@ -94,7 +96,7 @@ export class LubBayTransfers {
     return present(row);
   }
 
-  /** What central holds of each item unit, counted in that unit — a carton is not its bottles. */
+  /** What central holds on each pack, in the base measure (120 L on 12X1L). A pack is sent from its own stock only. */
   private async available(db: Db, itemUnitIds: string[]) {
     const rows = await db.lubBayBatch.groupBy({
       by: ["itemUnitId"], where: { itemUnitId: { in: itemUnitIds }, onHand: { gt: 0 } }, _sum: { onHand: true },
@@ -102,28 +104,30 @@ export class LubBayTransfers {
     return new Map(rows.map((row) => [row.itemUnitId, D(row._sum.onHand ?? 0)]));
   }
 
-  private async checked(body: TransferBody) {
-    const site = await this.db.tblSite.findUnique({ where: { id: body.siteId }, select: { name: true, status: true } });
+  private async checked(body: TransferBody, db: Db = this.db) {
+    const site = await db.tblSite.findUnique({ where: { id: body.siteId }, select: { name: true, status: true } });
     if (!site) throw new NotFoundError("Site");
     if (site.status !== "active") throw new BusinessError("LUBBAY_SITE_INACTIVE", `${site.name} is switched off`);
-    const lines = await resolveLines(this.db, body.lines);
+    const lines = await resolveLines(db, body.lines);
     for (const line of lines) {
-      if (!(await siteSells(this.db, body.siteId, line.itemId))) {
+      if (!(await siteSells(db, body.siteId, line.itemId))) {
         throw new BusinessError("LUBBAY_SITE_DOES_NOT_SELL",
           `${site.name} does not sell ${line.name}. Add its Class or Item to the site's "Sells" list on the PSS page first.`);
       }
     }
     // Asked here so a transfer that cannot be filled is not raised at all;
     // approval checks again, against the stock as it is then.
-    // Per unit: cartons are sent from cartons, never made up from bottles.
+    // Per pack, in the base measure: cartons are sent from their own pack, never made up from another.
     const totals = new Map<string, Prisma.Decimal>();
-    for (const line of lines) totals.set(line.itemUnitId, (totals.get(line.itemUnitId) ?? D(0)).add(line.quantity));
-    const stock = await this.available(this.db, [...totals.keys()]);
+    for (const line of lines) totals.set(line.itemUnitId, (totals.get(line.itemUnitId) ?? D(0)).add(line.baseQuantity));
+    const stock = await this.available(db, [...totals.keys()]);
     for (const [itemUnitId, wanted] of totals) {
       const have = stock.get(itemUnitId) ?? D(0);
       if (have.lessThan(wanted)) {
         const line = lines.find((row) => row.itemUnitId === itemUnitId)!;
-        throw new BusinessError("LUBBAY_SHORT", `Central holds ${have.toString()} ${line.unitCode} of ${line.name}, not ${wanted.toString()}`);
+        const per = D(line.factor);
+        throw new BusinessError("LUBBAY_SHORT",
+          `Central holds ${have.div(per).toDecimalPlaces(2).toString()} ${line.unitCode} of ${line.name} (${have.toString()} in the base unit), not ${wanted.div(per).toDecimalPlaces(2).toString()}`);
       }
     }
     return lines.map((line) => ({
@@ -131,12 +135,18 @@ export class LubBayTransfers {
     }));
   }
 
+  /**
+   * A new transfer: typed directly, or made from an approved requisition —
+   * then it carries exactly the approved quantities, whatever lines were sent,
+   * and the requisition is transferred (one requisition, one transfer).
+   */
   async create(body: TransferBody, userId: string) {
-    const lines = await this.checked(body);
     const id = await this.db.$transaction(async (tx) => {
+      const fromRequisition = body.requisitionId ? await claimForTransfer(tx, body.requisitionId, body.siteId) : null;
+      const lines = await this.checked(fromRequisition ? { ...body, lines: fromRequisition } : body, tx);
       const transferNo = await nextDocumentNumber(tx, { name: "lubbay-transfer", period: currentPeriod(), prefix: "TO" });
       const row = await tx.lubBayTransfer.create({
-        data: { transferNo, siteId: body.siteId, note: body.note ?? null, createdBy: userId, lines: { create: lines } },
+        data: { transferNo, siteId: body.siteId, note: body.note ?? null, requisitionId: body.requisitionId ?? null, createdBy: userId, lines: { create: lines } },
         select: { id: true },
       });
       return row.id;
@@ -147,6 +157,11 @@ export class LubBayTransfers {
   async update(id: string, body: TransferBody) {
     const current = await this.find(id);
     if (current.status !== "pending") throw new BusinessError("LUBBAY_TRANSFER_LOCKED", `${current.transferNo} is ${current.status} and can no longer change`);
+    // Made from a requisition: it sends what was approved, to that site — only the note changes.
+    if (current.requisition) {
+      await this.db.lubBayTransfer.update({ where: { id }, data: { note: body.note ?? null } });
+      return this.find(id);
+    }
     const lines = await this.checked(body);
     await this.db.$transaction(async (tx) => {
       await tx.lubBayTransferLine.deleteMany({ where: { transferId: id } });
@@ -179,7 +194,8 @@ export class LubBayTransfers {
           // Soonest expiry first; undated last; then the oldest delivery.
           (a.expirationDate?.getTime() ?? Infinity) - (b.expirationDate?.getTime() ?? Infinity)
           || a.createdAt.getTime() - b.createdAt.getTime());
-        let left = D(line.quantity);
+        // Picked in the base measure, as stock is held.
+        let left = D(line.baseQuantity);
         for (const batch of batches) {
           if (left.lessThanOrEqualTo(0)) break;
           const take = minOf(left, D(batch.onHand));
@@ -203,7 +219,7 @@ export class LubBayTransfers {
     return this.find(id);
   }
 
-  /** The site says what arrived, line by line, in the unit each line was sent in. */
+  /** The site says what arrived, line by line, in the pack each line was sent in; stock takes it in the base measure. */
   async receive(id: string, body: ReceiveBody, actor: AuthUser) {
     const transfer = await this.find(id);
     if (!(await assignedTo(this.db, actor, transfer.site.id))) {
@@ -220,9 +236,9 @@ export class LubBayTransfers {
         if (typed.receivedQuantity > line.quantity) {
           throw new BusinessError("LUBBAY_RECEIVE_TOO_MUCH", `${line.item.name}: ${line.quantity} were sent, so no more than that can arrive`);
         }
-        // In the line's unit, as sent: the picks are counted in it too.
-        let left = D(typed.receivedQuantity);
-        await tx.lubBayTransferLine.update({ where: { id: line.id }, data: { receivedQuantity: left } });
+        // Typed in the line's pack, as sent; the picks are in the base measure.
+        await tx.lubBayTransferLine.update({ where: { id: line.id }, data: { receivedQuantity: D(typed.receivedQuantity) } });
+        let left = D(typed.receivedQuantity).mul(line.factor);
         // What arrived fills the batches in the order they were picked — soonest expiry first.
         for (const pick of line.picks) {
           const got = minOf(left, D(pick.quantity));
@@ -266,6 +282,10 @@ export class LubBayTransfers {
         data: { status: "cancelled", cancelledBy: actor.userId, cancelledAt: new Date(), cancelReason: reason },
       });
       if (!claimed.count) throw new BusinessError("LUBBAY_TRANSFER_DONE", `${transfer.transferNo} is ${transfer.status} and can no longer be cancelled`);
+      // Its requisition is approved again, waiting for another transfer.
+      if (transfer.requisition) {
+        await tx.lubBayRequisition.updateMany({ where: { id: transfer.requisition.id, status: "transferred" }, data: { status: "approved" } });
+      }
       if (transfer.status !== "approved") return;
       for (const line of transfer.lines) {
         for (const pick of line.picks) {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GeneralTransactionStatus } from "../../../prisma/generated/prisma/enums.js";
-import { paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
+import { exportablePaginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 
 /** The sales no client account paid for: a walk-in at the pump. */
 export const WALK_IN = "none";
@@ -36,7 +36,7 @@ const inOrder = <T extends { startDate?: Date; endDate?: Date }>(value: T) =>
   !value.startDate || !value.endDate || value.startDate <= value.endDate;
 const ORDER_MESSAGE = { message: "startDate must be before or equal to endDate", path: ["endDate"] };
 
-export const posTransactionListQuerySchema = filtersSchema.extend(paginationQuerySchema.shape)
+export const posTransactionListQuerySchema = filtersSchema.extend(exportablePaginationQuerySchema.shape)
   .refine(inOrder, ORDER_MESSAGE);
 
 /**
