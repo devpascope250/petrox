@@ -212,6 +212,9 @@ model User {
   @@index([roleId])
   @@index([siteId])
   @@index([officeId])
+  invoicesCreated        ClientInvoice[]          @relation("ClientInvoiceCreator")
+  invoiceLinesRejected   ClientInvoiceLine[]      @relation("ClientInvoiceLineRejecter")
+  invoicePaymentsCreated ClientInvoicePayment[]   @relation("ClientInvoicePaymentCreator")
 }
 
 enum UserPositions {
@@ -240,6 +243,13 @@ model Client {
   /// Whether this client may earn a subsidy at all. The car at the pump must
   /// be allowed one too, so both flags have to be on.
   subsidyAllowed      Boolean              @default(false)
+  /// Postpay terms: how far its Postpay cards may spend before they lock (old limitation_amount).
+  creditLimit         Decimal?             @db.Decimal(18, 2)
+  /// An approved invoice is due this many days after it is issued (old payment_days).
+  paymentDays         Int?
+  /// Still unpaid this many days after it fell due, it is overdue and the cards are blocked (old overduepyt).
+  overdueDays         Int?
+  termsSetAt          DateTime?
   /// The client's PIN, hashed: they enter it at the pump to pay with their coupons.
   pinHash             String?
   users               User[]
@@ -251,6 +261,8 @@ model Client {
   generalTransactions GeneralTransaction[]
   lubBaySales         LubBaySale[]
   walletDeposits      WalletDeposit[]
+  invoices            ClientInvoice[]
+  invoicePayments     ClientInvoicePayment[]
 }
 
 model RefreshToken {
@@ -1786,6 +1798,7 @@ model CompanyAccount {
   lubBayPoPayments           LubBayPoPayment[]
   lubBaySalePayments         LubBaySalePayment[]
   walletDeposits             WalletDeposit[]
+  invoicePayments    ClientInvoicePayment[]
 }
 
 enum CompanyAccountType {
@@ -1900,6 +1913,9 @@ model CardSetting {
   requireOdometer     Boolean          @default(false)
   /// The card may be used past its balance, to be settled later (postpaid).
   allowCredit         Boolean          @default(false)
+  /// Its sales are billed on the client's invoice (Postpay, Loyalty) rather than
+  /// paid ahead from the wallet (Prepay: the client gets a statement).
+  invoiced            Boolean          @default(false)
   /// Spending is capped at `limitAmount` per `limitPeriod`.
   hasLimit            Boolean          @default(false)
   showBalance         Boolean          @default(true)
@@ -2421,7 +2437,12 @@ model GeneralTransaction {
   /// The tank ledger row written when the sale is confirmed.
   cuveTransaction            CuveTransaction?
   couponRedemptions          CouponRedemption[]
+  /// The invoice it is billed on, while it is (a rejected line frees it). Empty = not invoiced.
+  invoiceId                  String?
+  invoice                    ClientInvoice?              @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
 
+  @@index([invoiceId])
+  @@index([clientId, invoiceId])
   @@index([siteId, createdAt])
   /// Every-site lists and reports: filtered by date, newest first.
   @@index([createdAt, id])
@@ -3398,6 +3419,7 @@ enum ApprovalType {
   WALLET_DEPOSIT
   /// Fuel requisitions: Review → Verify → Approve → Finalize, as in the old system.
   FUEL_REQUISITION
+  CLIENT_INVOICE
 }
 
 enum ApprovalDecisionKind {
@@ -4439,4 +4461,139 @@ model TankDip {
 
   @@index([cuveId, day])
   @@index([day])
+}
+
+enum ClientInvoiceStatus {
+  /// Waiting for Verify, then Approve.
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+enum ClientInvoiceLineKind {
+  /// Paid with a Postpay or Loyalty card: billed later.
+  card
+  /// No card and no payment: on the client's account.
+  credit
+  /// A service (car wash…) — old invoices only, until services move over.
+  service
+}
+
+/// A post-paid client's bill for a period: their invoiced cards' sales and
+/// credit sales not yet on an invoice. Verify → Approve; paid by
+/// ClientInvoicePayment. What it says is copied on its lines and never changes.
+model ClientInvoice {
+  id           String              @id @default(uuid())
+  /// `INV-2026-0001`; old ones keep their code.
+  invoiceNo    String              @unique @db.VarChar(64)
+  clientId     String
+  client       Client              @relation(fields: [clientId], references: [id])
+  periodFrom   DateTime            @db.Date
+  periodTo     DateTime            @db.Date
+  /// The day it is dated (the old invoice_date).
+  issuedOn     DateTime            @db.Date
+  /// Of the lines still on it.
+  total        Decimal             @default(0) @db.Decimal(18, 2)
+  discount     Decimal             @default(0) @db.Decimal(18, 2)
+  subsidy      Decimal             @default(0) @db.Decimal(18, 2)
+  /// What the client pays: total − discount − subsidy (as the old invoices were paid).
+  amountDue    Decimal             @default(0) @db.Decimal(18, 2)
+  paidAmount   Decimal             @default(0) @db.Decimal(18, 2)
+  paidAt       DateTime?
+  /// Set at approval from the client's terms: due, then overdue. Empty = no terms.
+  dueOn        DateTime?           @db.Date
+  overdueOn    DateTime?           @db.Date
+  status       ClientInvoiceStatus @default(pending)
+  approvalStep Int                 @default(0)
+  decidedAt    DateTime?
+  closeReason  String?             @db.Text
+  note         String?             @db.Text
+  createdBy    String
+  creator      User                @relation("ClientInvoiceCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  lines        ClientInvoiceLine[]
+  sales        GeneralTransaction[]
+  allocations  ClientInvoiceAllocation[]
+
+  @@index([clientId, status])
+  @@index([status, createdAt])
+  @@index([issuedOn])
+}
+
+model ClientInvoiceLine {
+  id             String                @id @default(uuid())
+  invoiceId      String
+  invoice        ClientInvoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  kind           ClientInvoiceLineKind
+  /// The sale it bills (kept after a rejection, for the trail).
+  transactionId  String?
+  /// An old service, until services move over.
+  oldServiceId   Int?
+  saleDate       DateTime
+  siteName       String?               @db.VarChar(191)
+  plate          String?               @db.VarChar(64)
+  card           String?               @db.VarChar(64)
+  product        String                @db.VarChar(191)
+  quantity       Decimal               @default(0) @db.Decimal(18, 2)
+  unitPrice      Decimal               @default(0) @db.Decimal(18, 2)
+  amount         Decimal               @db.Decimal(18, 2)
+  discount       Decimal               @default(0) @db.Decimal(18, 2)
+  subsidy        Decimal               @default(0) @db.Decimal(18, 2)
+  /// Taken off for correction: the sale is free to go on another invoice.
+  rejected       Boolean               @default(false)
+  rejectComment  String?               @db.Text
+  rejectedBy     String?
+  rejecter       User?                 @relation("ClientInvoiceLineRejecter", fields: [rejectedBy], references: [id])
+  rejectedAt     DateTime?
+
+  @@index([invoiceId])
+  @@index([transactionId])
+}
+
+enum ClientInvoicePaymentSource {
+  /// Money paid in to an account (bank, MoMo…). What is more than the invoices goes to the wallet.
+  account
+  /// Taken from the client's wallet (an earlier overpayment or advance).
+  wallet
+}
+
+model ClientInvoicePayment {
+  id                  String                     @id @default(uuid())
+  /// `PAY-2026-0001`; old ones `OLD-IP-<id>`.
+  paymentNo           String                     @unique @db.VarChar(32)
+  clientId            String
+  client              Client                     @relation(fields: [clientId], references: [id])
+  source              ClientInvoicePaymentSource
+  accountId           String?
+  account             CompanyAccount?            @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  amount              Decimal                    @db.Decimal(18, 2)
+  /// What went to the wallet because it was more than the invoices took.
+  toWallet            Decimal                    @default(0) @db.Decimal(18, 2)
+  paidOn              DateTime                   @db.Date
+  reference           String?                    @db.VarChar(191)
+  documentUrl         String?                    @db.VarChar(500)
+  note                String?                    @db.Text
+  walletTransactionId String?
+  createdBy           String
+  creator             User                       @relation("ClientInvoicePaymentCreator", fields: [createdBy], references: [id])
+  createdAt           DateTime                   @default(now())
+  allocations         ClientInvoiceAllocation[]
+
+  @@index([clientId, paidOn])
+}
+
+/// How much of a payment went to which invoice.
+model ClientInvoiceAllocation {
+  id        String               @id @default(uuid())
+  paymentId String
+  payment   ClientInvoicePayment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  invoiceId String
+  invoice   ClientInvoice        @relation(fields: [invoiceId], references: [id])
+  amount    Decimal              @db.Decimal(18, 2)
+  createdAt DateTime             @default(now())
+
+  @@index([paymentId])
+  @@index([invoiceId])
 }

@@ -23,6 +23,7 @@ import RequisitionRoutes from "./modules/requisitions/requisition.routes.js";
 import { lubBayRoutes } from "./modules/lubbay/lubbay.routes.js";
 import { approvalLinkRoutes, moduleApproverRoutes } from "./modules/approvals/approvals.routes.js";
 import { walletDepositRoutes } from "./modules/wallet-deposits/wallet-deposits.routes.js";
+import { clientInvoiceRoutes } from "./modules/client-invoices/client-invoices.routes.js";
 import { noticeRoutes } from "./modules/notices/notices.routes.js";
 import { tankDipRoutes } from "./modules/tank-dips/tank-dips.routes.js";
 import { b2bClientRoutes, b2bOrderRoutes, paymentModeRoutes, quotationRoutes } from "./modules/b2b/b2b.routes.js";
@@ -144,6 +145,7 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(moduleApproverRoutes, { prefix: "/api/v1/module-approvers" });
   await app.register(approvalLinkRoutes, { prefix: "/api/v1/approval-links" });
   await app.register(walletDepositRoutes, { prefix: "/api/v1/wallet-deposits" });
+  await app.register(clientInvoiceRoutes, { prefix: "/api/v1/client-invoices" });
   await app.register(noticeRoutes, { prefix: "/api/v1/notices" });
   await app.register(tankDipRoutes, { prefix: "/api/v1/tank-dips" });
   await app.register(b2bClientRoutes, { prefix: "/api/v1/b2b-clients" });

@@ -25,6 +25,7 @@ export const APPROVAL_STEPS: Record<ApprovalType, readonly string[]> = {
   LUBBAY_REQUISITION: ["Approve"],
   WALLET_DEPOSIT: ["Primary approval", "Secondary approval", "Final approval"],
   FUEL_REQUISITION: ["Review", "Verify", "Approve", "Finalize"],
+  CLIENT_INVOICE: ["Verify", "Approve"],
 };
 
 export const APPROVAL_LABEL: Record<ApprovalType, string> = {
@@ -36,6 +37,7 @@ export const APPROVAL_LABEL: Record<ApprovalType, string> = {
   LUBBAY_REQUISITION: "LubBay requisitions",
   WALLET_DEPOSIT: "Wallet deposits",
   FUEL_REQUISITION: "Fuel requisitions",
+  CLIENT_INVOICE: "Client invoices",
 };
 
 export const approvalKinds = () =>

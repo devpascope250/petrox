@@ -99,6 +99,8 @@ export const MODULE_TREE: ModuleNode[] = [
       // Money a client paid in (the old "top-ups"): Primary → Secondary → Final; credited to the wallet at Final.
       { code: "WALLET_DEPOSITS", name: "Wallet Deposits", icon: "BanknoteArrowUp", prefix: "wallet.deposits" },
     ] },
+    // Post-paid billing: invoices of Postpay/Loyalty card and credit sales (Verify → Approve), their payments, the client's terms.
+    { code: "CLIENT_INVOICES", name: "Client Invoices", icon: "FileText", prefix: "client.invoices", extraActions: ["pay"] },
     { id: "7e9e820a-3b87-45ca-8b9d-2b9f8382b3b9", code: "COUPON_PLANS", name: "Coupon Plans", icon: "Tags", prefix: "coupon.plans" },
     { id: "7f49a972-e3bb-4c7d-a6a8-ed61678d9f60", code: "CLIENT_COUPONS", name: "Client Coupons", icon: "Stamp", prefix: "client.coupons" },
     { id: "cd3af1b2-3506-4269-9534-ff5da96a7431", code: "COUPON_SALES", name: "Coupon Sales", icon: "Ticket", prefix: "coupon.sales" },

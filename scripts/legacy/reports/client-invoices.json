@@ -1,0 +1,730 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_invoice",
+      "oldId": "summary",
+      "reason": "1958 invoices, 89270 lines (137 services kept by old id, 599 sales not carried over kept as the old figures, 77 sales already on another invoice); 1376 payments, 875146.29 of them beyond what the invoices needed (history: no wallet moved)"
+    },
+    {
+      "table": "client_terms",
+      "oldId": "1512",
+      "reason": "NOTE Chrstian house: limit 1000000 was not switched on in the old system: not set"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20250313104252-7426",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313101922-8101",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313102302-8887",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313102358-3999",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313102850-5376",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313102907-7379",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313102948-5821",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313102954-8562",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103314-6443",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103325-6486",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103426-6075",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103500-8333",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103501-3310",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103600-6263",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103632-8156",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103640-7016",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103740-7745",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103801-7652",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103826-7503",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103835-5167",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103903-1492",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103930-9677",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313103948-5458",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104048-1448",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104048-5385",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104118-2381",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104143-5205",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104245-5607",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104252-7426",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104646-7666",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104729-7909",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104753-4430",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104813-1715",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104841-5813",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313104901-9475",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313110949-2665",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260313113806-7914",
+      "reason": "NOTE approved before the old system kept Verify/Approve: no signatures shown"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20260402163706-6418",
+      "reason": "NOTE sale on two invoices: kept on INV-20260402163706-6418"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261109163346-5695",
+      "reason": "NOTE sale on two invoices: kept on INV-20261109160930-2010"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207111543-8749",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (7 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207111910-9657",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (3 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207112216-3091",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (9 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207120221-3458",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (14 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207121855-1227",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (10 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207125920-6924",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (23 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207131813-5420",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (21 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207132653-2921",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (38 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207132903-5004",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (44 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207134406-6197",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (7 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207140718-7691",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (14 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207142031-5240",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (8 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207152718-1916",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (4 lines)"
+    },
+    {
+      "table": "tbl_invoice",
+      "oldId": "INV-20261207153217-8680",
+      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (18 lines)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1273",
+      "reason": "payment 3982206.19 on INV-20261120230857-5862 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1274",
+      "reason": "payment 3982206.19 on INV-20261120230857-5862 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1275",
+      "reason": "payment 3950567.4 on INV-20261120231443-9434 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "76",
+      "reason": "payment 374000 on INV-20260331080858-8550 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "120",
+      "reason": "payment 8925481.6 on INV-20260409203551-2637 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1198",
+      "reason": "payment 1389425 on INV-20260624214236-2967 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1199",
+      "reason": "payment 1558043 on INV-20260624213321-1558 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1021",
+      "reason": "payment 0.090000000083819 on INV-20260313125218-8285 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1079",
+      "reason": "payment 2106548 on INV-20260711150721-4306 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1022",
+      "reason": "payment 5000000 on INV-20260724133643-4339 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "779",
+      "reason": "payment 4066000 on INV-20260807122737-9542 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "782",
+      "reason": "payment 3193246.2 on INV-20260801121440-2944 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "524",
+      "reason": "payment 3356943.21 on INV-20261003104359-8903 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "1252",
+      "reason": "payment 3770616.1 on INV-20261006104458-2253 not counted in the old system (sts 0)"
+    },
+    {
+      "table": "tbl_invopyt",
+      "oldId": "598",
+      "reason": "payment 4066733 on INV-20261108205736-5101 not counted in the old system (sts 0)"
+    }
+  ],
+  "rejected": []
+}

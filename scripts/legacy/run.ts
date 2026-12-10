@@ -45,6 +45,9 @@ import { migrateCouponRemainders, migrateCoupons } from "./steps/coupons.js";
 import { migratePumpIndexes } from "./steps/pump-indexes.js";
 import { migrateCardTopUps, migrateWalletDepositRecords } from "./steps/card-topups.js";
 import { migrateApprovers } from "./steps/approvers.js";
+import { migrateFuelRequisitions } from "./steps/fuel-requisitions.js";
+import { migrateCreditSales } from "./steps/credit-sales.js";
+import { migrateClientInvoices } from "./steps/client-invoices.js";
 import { migrateSubsidies } from "./steps/subsidies.js";
 import { migrateRota, migrateShifts } from "./steps/shifts.js";
 import { migrateFuelHistory } from "./steps/fuel-history.js";
@@ -72,6 +75,9 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "card-topups", run: migrateCardTopUps },
   { name: "wallet-deposits", run: migrateWalletDepositRecords },
   { name: "approvers", run: migrateApprovers },
+  { name: "fuel-requisitions", run: migrateFuelRequisitions },
+  { name: "credit-sales", run: migrateCreditSales },
+  { name: "client-invoices", run: migrateClientInvoices },
   { name: "subsidies", run: migrateSubsidies },
   { name: "shifts", run: migrateShifts },
   { name: "rota", run: migrateRota },
@@ -88,7 +94,7 @@ const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
   { name: "phase-3", title: "shifts and rota", steps: ["shifts", "rota"] },
   { name: "phase-4", title: `history from ${HISTORY_FROM}`, steps: ["fuel-history", "lubbay-history"] },
   { name: "phase-5", title: "balances and open documents", steps: ["tank-dips", "tank-receptions", "tank-levels", "wallets", "coupons", "coupon-remainders"] },
-  { name: "phase-6", title: "meters and card money", steps: ["pump-indexes", "card-topups", "wallet-deposits", "approvers"] },
+  { name: "phase-6", title: "meters and card money", steps: ["pump-indexes", "card-topups", "wallet-deposits", "approvers", "fuel-requisitions", "credit-sales", "client-invoices"] },
 ];
 for (const phase of PHASES) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
 

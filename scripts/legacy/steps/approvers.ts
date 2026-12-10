@@ -1,6 +1,6 @@
 /**
- * Approvers (phase 6): names, for each step of wallet deposits and fuel
- * requisitions, the people who really signed that step in the old system —
+ * Approvers (phase 6): names, for each step of wallet deposits, fuel
+ * requisitions and client invoices (one signature per invoice, not per line), the people who really signed that step in the old system —
  * so approvals carry on the day after the switch. Suggested, then reviewed on
  * the Approvals page (decided with the user 2026-12-11).
  *
@@ -17,7 +17,7 @@ import { migrationActor, readOld, type IdMap, type Report, type Tx } from "../co
 const MONTHS = 6;
 const MIN_SIGNED = 5;
 
-type Signer = { kind: "WALLET_DEPOSIT" | "FUEL_REQUISITION"; step: number; u: number; name: string; n: number; recent: number; last: Date; emails: number };
+type Signer = { kind: "WALLET_DEPOSIT" | "FUEL_REQUISITION" | "CLIENT_INVOICE"; step: number; u: number; name: string; n: number; recent: number; last: Date; emails: number };
 
 export async function migrateApprovers(tx: Tx, ids: IdMap, report: Report) {
   const table = "approvers";
@@ -41,13 +41,15 @@ export async function migrateApprovers(tx: Tx, ids: IdMap, report: Report) {
       UNION ALL SELECT 'FUEL_REQUISITION', 2, verified_by, verified_at FROM {old}.requisitions WHERE verified_by > 0
       UNION ALL SELECT 'FUEL_REQUISITION', 3, approved_by, approved_at FROM {old}.requisitions WHERE approved_by > 0
       UNION ALL SELECT 'FUEL_REQUISITION', 4, final_approval_by, final_approval_at FROM {old}.requisitions WHERE final_approval_by > 0
+      UNION ALL SELECT 'CLIENT_INVOICE', 1, verifiedby, MIN(verified_date) FROM {old}.tbl_invoice WHERE verifiedby > 0 GROUP BY invoice_code, verifiedby
+      UNION ALL SELECT 'CLIENT_INVOICE', 2, approved_by, MIN(approveddaye) FROM {old}.tbl_invoice WHERE approved_by > 0 GROUP BY invoice_code, approved_by
     ) x JOIN {old}.tbl_users u ON u.acc_id = x.u
     GROUP BY x.kind, x.step, x.u ORDER BY x.kind, x.step, n DESC`, since);
 
   for (const raw of signers) {
     const s = { ...raw, step: Number(raw.step), u: Number(raw.u), n: Number(raw.n) };
     const key = `${s.kind}:${s.step}:${s.u}`;
-    const what = `${s.name}, ${s.kind === "WALLET_DEPOSIT" ? "wallet deposits" : "fuel requisitions"} step ${s.step}: signed ${s.n} (${Number(s.recent)} since ${since.toISOString().slice(0, 10)}), last ${new Date(s.last).toISOString().slice(0, 10)}`;
+    const what = `${s.name}, ${s.kind === "WALLET_DEPOSIT" ? "wallet deposits" : s.kind === "CLIENT_INVOICE" ? "client invoices" : "fuel requisitions"} step ${s.step}: signed ${s.n} (${Number(s.recent)} since ${since.toISOString().slice(0, 10)}), last ${new Date(s.last).toISOString().slice(0, 10)}`;
     if (await ids.has(table, key)) { report.existing(); continue; }
     if (Number(s.recent) < MIN_SIGNED) { report.skip(table, key, `${what}: not named — fewer than ${MIN_SIGNED} signatures in the last ${MONTHS} months`); continue; }
     const userId = await ids.get("tbl_users", s.u);

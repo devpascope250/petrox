@@ -1,0 +1,15 @@
+{
+  "skipped": [
+    {
+      "table": "requisitions",
+      "oldId": "REQ-20261206-0001",
+      "reason": "NOTE waiting: carries on in the new app at \"Review\" (7550 L + 5000 L)"
+    },
+    {
+      "table": "requisitions",
+      "oldId": "REQ-20261207-0001",
+      "reason": "NOTE waiting: carries on in the new app at \"Review\" (20000 L)"
+    }
+  ],
+  "rejected": []
+}
