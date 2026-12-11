@@ -1,0 +1,20 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_cards",
+      "oldId": "-",
+      "reason": "NOTE old state 1 → 0: 2762 cards"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "-",
+      "reason": "NOTE old state 0 → 0: 4 cards"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "-",
+      "reason": "NOTE old state 2 → 2: 13 cards"
+    }
+  ],
+  "rejected": []
+}

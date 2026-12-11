@@ -57,6 +57,13 @@ async function locationMap(tx: Tx) {
   return { province: p, district: d, sector: s };
 }
 
+/**
+ * Card.state here means free (0) / busy at a pump (1) / not usable (2). The old
+ * system kept 1 on every card in use, so its 1 becomes free; 0 and 2 stay. The
+ * old value is kept in legacyState.
+ */
+export const pumpState = (old: number | null | undefined) => (old === 1 ? 0 : old ?? 0);
+
 export async function migrateClients(tx: Tx, ids: IdMap, report: Report) {
   const actor = await migrationActor(tx);
   const pinSecret = secret();
@@ -151,7 +158,7 @@ export async function migrateClients(tx: Tx, ids: IdMap, report: Report) {
       data: {
         cardNumber: number, serialNumber: serial, cardCode: clean(k.card_code), balance: new Prisma.Decimal(k.balance ?? 0).toDecimalPlaces(2),
         availability: k.availability === 1, cardTypeId: (await ids.get("tbl_card_type", k.type)) ?? null,
-        securityCategory: k.security_category, state: k.state ?? 0, swapStatus: k.swap_status, inventoryStatus: k.inventory_status,
+        securityCategory: k.security_category, state: pumpState(k.state), legacyState: k.state ?? null, swapStatus: k.swap_status, inventoryStatus: k.inventory_status,
       },
       select: { id: true },
     });

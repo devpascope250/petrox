@@ -1885,7 +1885,10 @@ model Card {
   cardType         CardType? @relation(fields: [cardTypeId], references: [id])
   // COMMENT '1=Ordinary 2=Specific',
   securityCategory Int?
+  /// At the pump: 0 free, 1 busy with an open sale, 2 not usable.
   state            Int       @default(0)
+  /// `tbl_cards.state` as the old system had it (1 = in use there); null for cards made here.
+  legacyState      Int?
   swapStatus       Int?
   inventoryStatus  Int?
   createdAt        DateTime  @default(now())

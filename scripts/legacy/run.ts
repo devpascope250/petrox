@@ -50,6 +50,7 @@ import { migrateCreditSales } from "./steps/credit-sales.js";
 import { migrateClientInvoices } from "./steps/client-invoices.js";
 import { migrateSalePictures } from "./steps/sale-pictures.js";
 import { migrateFleetOrders } from "./steps/fleet-orders.js";
+import { migrateCardState } from "./steps/card-state.js";
 import { migrateSubsidies } from "./steps/subsidies.js";
 import { migrateRota, migrateShifts } from "./steps/shifts.js";
 import { migrateFuelHistory } from "./steps/fuel-history.js";
@@ -82,6 +83,7 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "client-invoices", run: migrateClientInvoices },
   { name: "sale-pictures", run: migrateSalePictures },
   { name: "fleet-orders", run: migrateFleetOrders },
+  { name: "card-state", run: migrateCardState },
   { name: "subsidies", run: migrateSubsidies },
   { name: "shifts", run: migrateShifts },
   { name: "rota", run: migrateRota },
@@ -98,7 +100,7 @@ const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
   { name: "phase-3", title: "shifts and rota", steps: ["shifts", "rota"] },
   { name: "phase-4", title: `history from ${HISTORY_FROM}`, steps: ["fuel-history", "lubbay-history"] },
   { name: "phase-5", title: "balances and open documents", steps: ["tank-dips", "tank-receptions", "tank-levels", "wallets", "coupons", "coupon-remainders"] },
-  { name: "phase-6", title: "meters and card money", steps: ["pump-indexes", "card-topups", "wallet-deposits", "approvers", "fuel-requisitions", "credit-sales", "client-invoices", "sale-pictures", "fleet-orders"] },
+  { name: "phase-6", title: "meters and card money", steps: ["pump-indexes", "card-topups", "wallet-deposits", "approvers", "fuel-requisitions", "credit-sales", "client-invoices", "sale-pictures", "fleet-orders", "card-state"] },
 ];
 for (const phase of PHASES) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
 
