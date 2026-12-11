@@ -102,6 +102,7 @@ export const MODULE_TREE: ModuleNode[] = [
     // Post-paid billing: invoices of Postpay/Loyalty card and credit sales (Verify → Approve), their payments, the client's terms.
     { code: "CLIENT_INVOICES", name: "Client Invoices", icon: "FileText", prefix: "client.invoices", extraActions: ["pay"] },
     { code: "FLEET_ORDERS", name: "Fleet Orders", icon: "Truck", prefix: "fleet.orders", extraActions: ["approve"] },
+    { code: "CARD_APPLICATIONS", name: "Card Applications", icon: "CreditCard", prefix: "card.applications", extraActions: ["approve"] },
     { id: "7e9e820a-3b87-45ca-8b9d-2b9f8382b3b9", code: "COUPON_PLANS", name: "Coupon Plans", icon: "Tags", prefix: "coupon.plans" },
     { id: "7f49a972-e3bb-4c7d-a6a8-ed61678d9f60", code: "CLIENT_COUPONS", name: "Client Coupons", icon: "Stamp", prefix: "client.coupons" },
     { id: "cd3af1b2-3506-4269-9534-ff5da96a7431", code: "COUPON_SALES", name: "Coupon Sales", icon: "Ticket", prefix: "coupon.sales" },
@@ -204,6 +205,13 @@ export const MODULE_TREE: ModuleNode[] = [
       // approved. No sidebar entry — it acts on the Stock Clearance page.
       { code: "CLEARANCE_PAYMENT", name: "Clearance Payment", icon: "BadgeDollarSign", prefix: "clearance.payment" },
       { code: "AUTHORIZERS", name: "Authorizers", icon: "Stamp", prefix: "authorizers" },
+    ] },
+    // Station finance (the old tbl_site_expenses, tbl_cash_report, tbl_loss_pomp).
+    // Expenses: Verify → Approve are approvers (Approvals page); paying is `pay`.
+    { code: "STATION_FINANCE", name: "Station Finance", icon: "Wallet", children: [
+      { code: "EXPENSES", name: "Expenses", icon: "Receipt", prefix: "expenses", extraActions: ["pay"] },
+      { code: "CASH_REPORTS", name: "Cash Reports", icon: "Landmark", prefix: "cash.reports", extraActions: ["approve"] },
+      { code: "ATTENDANT_LOSSES", name: "Attendant Losses", icon: "TrendingDown", prefix: "attendant.losses", extraActions: ["approve"] },
     ] },
   ] },
   // LubBay Main Stock: a module of its own (not under PSS) — one central stock

@@ -100,7 +100,7 @@ const settingSelect = {
 const transactionSelect = {
   id: true, transactionCode: true, status: true, siteId: true,
   platNumber: true, platePictureUrl: true, displayPictureUrl: true,
-  quantity: true, unitPrice: true, amount: true, discountId: true, discountRate: true, discountAmount: true,
+  quantity: true, unitPrice: true, amount: true, discountId: true, discountRate: true, discountUnit: true, discountAmount: true,
   subsidyRate: true, subsidyAmount: true,
   reason: true, comments: true, printStatus: true, appVersion: true, deviceId: true,
   createdAt: true, confirmedAt: true, updatedAt: true, expiresAt: true,

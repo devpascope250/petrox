@@ -28,7 +28,8 @@
     "stock:link-movements": "tsx --env-file=.env scripts/link-stock-movements.ts",
     "tolerance:recompute": "tsx --env-file=.env scripts/tolerance-recompute.ts",
     "postinstall": "prisma generate",
-    "legacy:migrate": "tsx --env-file=.env scripts/legacy/run.ts"
+    "legacy:migrate": "tsx --env-file=.env scripts/legacy/run.ts",
+    "legacy:all": "tsx --env-file=.env scripts/legacy/run.ts all --apply"
   },
   "engines": {
     "node": ">=22"

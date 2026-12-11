@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { StatusType } from "../../../prisma/generated/prisma/enums.js";
+import { DiscountUnit, StatusType } from "../../../prisma/generated/prisma/enums.js";
 import { uuidSchema } from "../../shared/validation/index.js";
 
 const decimalSchema = (label: string, allowZero = false) => z.union([z.string(), z.number()])
   .transform(String)
-  .pipe(z.string().regex(/^(?:0|[1-9]\d{0,10})(?:\.\d)?$/, `${label} must have at most 11 integer digits and 1 decimal place`))
+  .pipe(z.string().regex(/^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/, `${label} must have at most 10 integer digits and 2 decimal places`))
   .refine((value) => allowZero || Number(value) > 0, `${label} must be greater than zero`);
 
 /**
@@ -12,8 +12,14 @@ const decimalSchema = (label: string, allowZero = false) => z.union([z.string(),
  * exceed 100: at 100% the fuel is free, and above it the pump would be paying
  * the customer. One decimal place, matching the column.
  */
-const percentSchema = (label: string, allowZero = false) => decimalSchema(label, allowZero)
-  .refine((value) => Number(value) <= 100, `${label} is a percentage, so it cannot be more than 100`);
+const percentSchema = (label: string, allowZero = false) => decimalSchema(label, allowZero);
+/** A percentage cannot exceed 100; francs per litre are only bounded by the column. */
+function checkUnit(unit: DiscountUnit, values: Array<{ value: string; path: (string | number)[] }>, context: z.RefinementCtx) {
+  if (unit !== "percent") return;
+  for (const v of values) {
+    if (Number(v.value) > 100) context.addIssue({ code: "custom", path: v.path, message: "A percentage cannot be more than 100" });
+  }
+}
 
 const rangeSchema = z.object({
   from: decimalSchema("Range start", true),
@@ -28,6 +34,8 @@ const rangeSchema = z.object({
 });
 
 const commonSchema = {
+  /** What the rate is counted in: % of the sale, or RWF off each litre. */
+  unit: z.enum(DiscountUnit).default(DiscountUnit.percent),
   siteId: uuidSchema.optional(),
   validFrom: z.coerce.date(),
   validTo: z.coerce.date(),
@@ -47,10 +55,15 @@ const rangingDiscountSchema = z.object({
   /** Always `0`: a ranging discount's tiers carry the percentages. */
   value: percentSchema("Discount value", true),
   rangingDiscounts: z.array(rangeSchema).min(1, "At least one ranging discount is required"),
+  /** Only this client's sales; empty = everyone at the site. */
+  clientId: uuidSchema.nullish(),
   ...commonSchema
 }).strict();
 
 function validateDiscount(input: z.infer<typeof fixedDiscountSchema> | z.infer<typeof rangingDiscountSchema>, context: z.RefinementCtx) {
+  checkUnit(input.unit, input.type === "fixed"
+    ? [{ value: input.value, path: ["value"] }]
+    : input.rangingDiscounts.map((r, i) => ({ value: r.rate, path: ["rangingDiscounts", i, "rate"] })), context);
   if (input.validFrom >= input.validTo) {
     context.addIssue({ code: "custom", path: ["validTo"], message: "Valid to must be later than valid from" });
   }

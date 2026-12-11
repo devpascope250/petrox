@@ -1,0 +1,208 @@
+import { z } from "zod";
+import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
+import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
+import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
+
+/**
+ * Cash reports, as the old system kept them (tbl_cash_report): a station
+ * declares the cash it banked for a sales day — amount, bank, deposit day,
+ * slip number and slip — and head office approves or rejects it.
+ *
+ * Beside each report: the cash the station should have banked that day — what
+ * the meters sold less the card, coupon and credit sales, plus cash shop
+ * sales — and the gap. Days with cash expected and no report show as missing,
+ * unless the day is a skip date.
+ */
+
+const D = (v: Prisma.Decimal | number | string) => new Prisma.Decimal(v);
+const KIGALI = 2 * 3600_000;
+const iso = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
+const day = (s: string | Date) => new Date(`${typeof s === "string" ? s.slice(0, 10) : iso(s)}T00:00:00Z`);
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}/, "A date, YYYY-MM-DD").transform((v) => v.slice(0, 10));
+const text = (max: number) => z.string().trim().max(max).nullish().transform((v) => v || null);
+
+export const cashListSchema = pagedDatesQuerySchema.extend({
+  siteId: uuidSchema.optional(), status: z.enum(["pending", "approved", "rejected"]).optional(), search: z.string().trim().max(100).optional(),
+});
+export const cashBodySchema = z.object({
+  siteId: uuidSchema, salesDate: dateSchema, depositDate: dateSchema, amount: z.coerce.number().positive().max(1e13),
+  bankId: uuidSchema.nullish(), reference: text(191), documentUrl: text(512), shiftId: uuidSchema.nullish(),
+}).refine((b) => b.depositDate >= b.salesDate, { path: ["depositDate"], message: "Money is banked on or after the sales day" });
+export const decideSchema = z.object({ decision: z.enum(["approved", "rejected"]), note: text(2000) })
+  .refine((b) => b.decision === "approved" || (b.note && b.note.length >= 3), { path: ["note"], message: "Say why it is rejected" });
+export const skipSchema = z.object({ siteId: uuidSchema, from: dateSchema, to: dateSchema, comment: text(2000) })
+  .refine((b) => b.to >= b.from, { path: ["to"], message: "The last day comes after the first" });
+export const missingSchema = z.object({ siteId: uuidSchema.optional(), from: dateSchema, to: dateSchema });
+export const bankSchema = z.object({ shortName: z.string().trim().min(2).max(80), name: z.string().trim().min(2).max(191), accountNo: text(80), status: z.enum(["active", "inactive"]).default("active") });
+
+const person = { select: { id: true, firstName: true, lastName: true } } as const;
+const reportSelect = {
+  id: true, salesDate: true, depositDate: true, amount: true, reference: true, documentUrl: true, status: true, decidedAt: true, decisionNote: true, createdAt: true,
+  site: { select: { id: true, name: true } }, bank: { select: { id: true, shortName: true, name: true } },
+  shift: { select: { id: true, shift: { select: { name: true } } } }, reporter: person, decider: person,
+} satisfies Prisma.CashReportSelect;
+type ReportRow = Prisma.CashReportGetPayload<{ select: typeof reportSelect }>;
+const present = (r: ReportRow) => ({
+  ...r, amount: Number(r.amount), salesDate: iso(r.salesDate), depositDate: iso(r.depositDate),
+  shift: r.shift ? { id: r.shift.id, name: r.shift.shift?.name ?? null } : null,
+});
+
+export class CashReports {
+  constructor(private db: PrismaClient) {}
+
+  private scope(actor: AuthUser, siteId?: string | null): { siteId?: string } {
+    if (!isSiteBound(actor)) return siteId ? { siteId } : {};
+    if (!actor.siteId) throw forbidden("Your account is not assigned to a station");
+    if (siteId && siteId !== actor.siteId) throw forbidden("You can only see your own station's reports");
+    return { siteId: actor.siteId };
+  }
+
+  /**
+   * The cash a station should have banked for a Kigali day. Fuel sold for cash
+   * is not recorded sale by sale, so it is what the meters sold (pump index
+   * litres × price) less the sales recorded on cards, coupons and credit;
+   * plus approved shop sales paid in cash.
+   */
+  async cashSold(siteIds: string[], from: string, to: string) {
+    type Day = { meters: number; nonCash: number; fuel: number; shop: number };
+    if (!siteIds.length) return new Map<string, Day>();
+    const start = new Date(Date.parse(`${from}T00:00:00Z`) - KIGALI), end = new Date(Date.parse(`${to}T00:00:00Z`) + 86_400_000 - KIGALI);
+    const [meters, recorded, shop] = await Promise.all([
+      this.db.$queryRaw<Array<{ siteId: string; d: Date; amt: Prisma.Decimal }>>`
+        SELECT siteId, dateOn d, SUM((endIndex - startIndex) * sellingPrice) amt FROM PumpIndex
+        WHERE siteId IN (${Prisma.join(siteIds)}) AND dateOn BETWEEN ${day(from)} AND ${day(to)} AND endIndex > startIndex
+        GROUP BY siteId, dateOn`,
+      // Sales recorded on anything but cash: their whole amount, less what they paid in cash.
+      this.db.$queryRaw<Array<{ siteId: string; d: Date; amt: Prisma.Decimal }>>`
+        SELECT t.siteId, DATE(t.createdAt + INTERVAL 2 HOUR) d,
+          SUM(t.amount) - COALESCE(SUM((SELECT SUM(p.amount) FROM GeneralTransactionPayment p JOIN CompanyAccount a ON a.id = p.accountId
+            WHERE p.transactionId = t.id AND a.type = 'cash')), 0) amt
+        FROM GeneralTransaction t
+        WHERE t.status = 'confirmed' AND t.siteId IN (${Prisma.join(siteIds)}) AND t.createdAt >= ${start} AND t.createdAt < ${end}
+        GROUP BY t.siteId, d`,
+      this.db.$queryRaw<Array<{ siteId: string; d: Date; amt: Prisma.Decimal }>>`
+        SELECT s.siteId, s.saleDate d, SUM(p.amount) amt
+        FROM LubBaySalePayment p JOIN LubBaySale s ON s.id = p.saleId JOIN CompanyAccount a ON a.id = p.accountId
+        WHERE a.type = 'cash' AND s.status = 'approved' AND s.siteId IN (${Prisma.join(siteIds)}) AND s.saleDate BETWEEN ${day(from)} AND ${day(to)}
+        GROUP BY s.siteId, s.saleDate`,
+    ]);
+    const out = new Map<string, Day>();
+    const at = (siteId: string, d: Date) => { const k = `${siteId}|${iso(d)}`; if (!out.has(k)) out.set(k, { meters: 0, nonCash: 0, fuel: 0, shop: 0 }); return out.get(k)!; };
+    for (const r of meters) at(r.siteId, r.d).meters += Number(r.amt);
+    for (const r of recorded) at(r.siteId, r.d).nonCash += Number(r.amt);
+    for (const r of shop) at(r.siteId, r.d).shop += Number(r.amt);
+    for (const v of out.values()) v.fuel = Math.max(Math.round((v.meters - v.nonCash) * 100) / 100, 0);
+    return out;
+  }
+
+  private async withCash(rows: ReportRow[]) {
+    if (!rows.length) return [];
+    const days = rows.map((r) => iso(r.salesDate)!).sort();
+    const sold = await this.cashSold([...new Set(rows.map((r) => r.site.id))], days[0]!, days[days.length - 1]!);
+    // Every report for the same station and day shares that day's takings.
+    const reported = new Map<string, number>();
+    for (const r of rows) if (r.status !== "rejected") reported.set(`${r.site.id}|${iso(r.salesDate)}`, (reported.get(`${r.site.id}|${iso(r.salesDate)}`) ?? 0) + Number(r.amount));
+    return rows.map((r) => {
+      const key = `${r.site.id}|${iso(r.salesDate)}`;
+      const c = sold.get(key) ?? { meters: 0, nonCash: 0, fuel: 0, shop: 0 };
+      const total = c.fuel + c.shop;
+      return { ...present(r), cashSold: { meters: c.meters, nonCash: c.nonCash, fuel: c.fuel, shop: c.shop, total },
+        dayReported: reported.get(key) ?? 0, gap: (reported.get(key) ?? 0) - total };
+    });
+  }
+
+  async list(query: z.infer<typeof cashListSchema>, actor: AuthUser) {
+    const where: Prisma.CashReportWhereInput = {
+      ...this.scope(actor, query.siteId), ...(query.status ? { status: query.status } : {}),
+      ...(query.startDate || query.endDate ? { salesDate: { ...(query.startDate ? { gte: day(query.startDate) } : {}), ...(query.endDate ? { lte: day(query.endDate) } : {}) } } : {}),
+      ...(query.search ? { OR: [{ reference: { contains: query.search } }, { site: { name: { contains: query.search } } }] } : {}),
+    };
+    const [rows, total, sum] = await Promise.all([
+      this.db.cashReport.findMany({ where, select: reportSelect, orderBy: [{ salesDate: "desc" }, { createdAt: "desc" }], ...paginationArgs(query) }),
+      this.db.cashReport.count({ where }),
+      this.db.cashReport.aggregate({ where, _sum: { amount: true } }),
+    ]);
+    return { ...paginatedData(await this.withCash(rows), total, query), totals: { amount: Number(sum._sum.amount ?? 0) } };
+  }
+
+  async find(id: string, actor: AuthUser) {
+    const row = await this.db.cashReport.findFirst({ where: { id, ...this.scope(actor) }, select: reportSelect });
+    if (!row) throw new NotFoundError("Cash report");
+    return (await this.withCash([row]))[0]!;
+  }
+
+  async create(input: z.infer<typeof cashBodySchema>, actor: AuthUser) {
+    this.scope(actor, input.siteId);
+    if (input.bankId && !(await this.db.bank.findFirst({ where: { id: input.bankId, status: "active" }, select: { id: true } }))) throw new BusinessError("CASH_BANK", "Choose an active bank");
+    if (input.shiftId && !(await this.db.tblShiftSite.findFirst({ where: { id: input.shiftId, siteId: input.siteId }, select: { id: true } }))) throw new BusinessError("CASH_SHIFT", "That shift is not one of this station's");
+    const row = await this.db.cashReport.create({
+      data: { siteId: input.siteId, salesDate: day(input.salesDate), depositDate: day(input.depositDate), amount: D(input.amount), bankId: input.bankId ?? null,
+        reference: input.reference, documentUrl: input.documentUrl, shiftId: input.shiftId ?? null, reportedBy: actor.userId },
+      select: { id: true },
+    });
+    return this.find(row.id, actor);
+  }
+
+  async decide(id: string, decision: "approved" | "rejected", note: string | null, actor: AuthUser) {
+    const done = await this.db.cashReport.updateMany({ where: { id, status: "pending", ...this.scope(actor) },
+      data: { status: decision, decidedBy: actor.userId, decidedAt: new Date(), decisionNote: note } });
+    if (done.count !== 1) throw new BusinessError("CASH_DECIDED", "Only a report waiting for a decision can be approved or rejected");
+    return this.find(id, actor);
+  }
+
+  /** Days with cash sales and no report (pending or approved), skip dates left out. */
+  async missing(query: z.infer<typeof missingSchema>, actor: AuthUser) {
+    const { siteId } = this.scope(actor, query.siteId);
+    const sites = await this.db.tblSite.findMany({ where: siteId ? { id: siteId } : {}, select: { id: true, name: true } });
+    const sold = await this.cashSold(sites.map((s) => s.id), query.from, query.to);
+    const [reports, skips] = await Promise.all([
+      this.db.cashReport.findMany({ where: { siteId: { in: sites.map((s) => s.id) }, status: { not: "rejected" }, salesDate: { gte: day(query.from), lte: day(query.to) } }, select: { siteId: true, salesDate: true } }),
+      this.db.siteSkipDate.findMany({ where: { siteId: { in: sites.map((s) => s.id) }, day: { gte: day(query.from), lte: day(query.to) } }, select: { siteId: true, day: true } }),
+    ]);
+    const covered = new Set([...reports.map((r) => `${r.siteId}|${iso(r.salesDate)}`), ...skips.map((s) => `${s.siteId}|${iso(s.day)}`)]);
+    const name = new Map(sites.map((s) => [s.id, s.name]));
+    return [...sold.entries()].filter(([k, c]) => c.fuel + c.shop > 0 && !covered.has(k))
+      .map(([k, c]) => { const [site, d] = k.split("|"); return { site: { id: site!, name: name.get(site!) ?? "" }, salesDate: d!, cashSold: c.fuel + c.shop }; })
+      .sort((a, b) => b.salesDate.localeCompare(a.salesDate) || a.site.name.localeCompare(b.site.name));
+  }
+
+  // ── Skip dates ───────────────────────────────────────────────────────────
+
+  async skipDates(actor: AuthUser, siteId?: string) {
+    const rows = await this.db.siteSkipDate.findMany({ where: this.scope(actor, siteId), orderBy: { day: "desc" }, take: 500,
+      select: { id: true, day: true, comment: true, createdAt: true, site: { select: { id: true, name: true } }, creator: person } });
+    return rows.map((r) => ({ ...r, day: iso(r.day) }));
+  }
+  async addSkipDates(input: z.infer<typeof skipSchema>, actor: AuthUser) {
+    this.scope(actor, input.siteId);
+    const days: Date[] = [];
+    for (let d = day(input.from); d <= day(input.to); d = new Date(d.getTime() + 86_400_000)) days.push(d);
+    if (days.length > 62) throw new BusinessError("SKIP_TOO_LONG", "At most 62 days at once");
+    const made = await this.db.siteSkipDate.createMany({ data: days.map((d) => ({ siteId: input.siteId, day: d, comment: input.comment, createdBy: actor.userId })), skipDuplicates: true });
+    return { added: made.count, already: days.length - made.count };
+  }
+  async removeSkipDate(id: string, actor: AuthUser) {
+    const done = await this.db.siteSkipDate.deleteMany({ where: { id, ...this.scope(actor) } });
+    if (done.count !== 1) throw new NotFoundError("Skip date");
+    return { removed: 1 };
+  }
+
+  // ── Banks ────────────────────────────────────────────────────────────────
+
+  /** The form's choices: the stations this user may report for, and the active banks. */
+  async pickers(actor: AuthUser) {
+    const { siteId } = this.scope(actor);
+    const [sites, banks] = await Promise.all([
+      this.db.tblSite.findMany({ where: siteId ? { id: siteId } : {}, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+      this.db.bank.findMany({ where: { status: "active" }, select: { id: true, shortName: true, name: true }, orderBy: { shortName: "asc" } }),
+    ]);
+    return { sites, banks };
+  }
+
+  banks() { return this.db.bank.findMany({ orderBy: { shortName: "asc" } }); }
+  saveBank(input: z.infer<typeof bankSchema>, id?: string) {
+    return id ? this.db.bank.update({ where: { id }, data: input }) : this.db.bank.create({ data: input });
+  }
+}

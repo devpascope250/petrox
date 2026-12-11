@@ -163,7 +163,7 @@ export class CouponSaleRepository {
       where: { transactionCode: code, siteId },
       select: {
         id: true, status: true, expiresAt: true, clientId: true, quantity: true, unitPrice: true, amount: true,
-        discountId: true, discountRate: true, discountAmount: true,
+        discountId: true, discountRate: true, discountUnit: true, discountAmount: true,
         subsidyId: true, subsidyRate: true, subsidyAmount: true,
         cuveId: true, cuve: { select: { name: true } },
         nozzle: { select: { id: true, name: true, pump: { select: { id: true, name: true } } } },
@@ -260,7 +260,7 @@ export class CouponSaleRepository {
           siteId, pumpId: sale.nozzle.pump.id, nozzleId: sale.nozzle.id, shiftId: rota.siteShiftId,
           quantity: sale.quantity, unitPrice: sale.unitPrice, amount: sale.amount, createdBy: doneBy,
           // The same figures the sale was priced with when it started.
-          discountId: sale.discountId, discountRate: sale.discountRate, discountAmount: sale.discountAmount,
+          discountId: sale.discountId, discountRate: sale.discountRate, discountUnit: sale.discountUnit, discountAmount: sale.discountAmount,
           subsidyId: sale.subsidyId, subsidyRate: sale.subsidyRate, subsidyAmount: sale.subsidyAmount,
           note: `Coupon sale ${code}`, dateOn: new Date(`${rota.workingDay}T00:00:00.000Z`),
           payments: { create: paymentRows },

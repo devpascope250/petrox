@@ -12,7 +12,7 @@ const itemSelect = { select: { id: true, name: true, baseUnit: true } } as const
 /** A sale as the screens read it: where it was sold, for how much, and who was paid. */
 export const saleSelect = {
   id: true, siteId: true, dateOn: true, quantity: true, unitPrice: true, amount: true, note: true, createdAt: true,
-  discountId: true, discountRate: true, discountAmount: true,
+  discountId: true, discountRate: true, discountUnit: true, discountAmount: true,
   subsidyId: true, subsidyRate: true, subsidyAmount: true,
   nozzle: { select: { id: true, name: true, nozzleCode: true } },
   pump: { select: { id: true, name: true } },

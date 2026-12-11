@@ -1,0 +1,15 @@
+old_id,old_name,grants,note
+1,ADMIN,,keeps System Administrator
+2,Operation Manager,,office features only
+3,Quality Assurance,,office features only
+4,GENERAL MANAGER,,office features only
+5,SITE MANAGER,expenses:rc cash.reports:rc attendant.losses:rc lubbay.sales:rc,the old station screens: they recorded 1295 expenses / 2605 cash reports / 49 losses and sold at the bay
+6,PUMP ATTENDANT,,POS only: keeps this role
+7,CLIENT,fleet.orders:rc+approve card.applications:rc,"the Client role (CLIENT office): orders litres for its trucks, approves them, asks for cards"
+8,CEO,,office features only
+9,STOCK WAITER,,office features only
+10,E-card Manager,,office features only
+11,Wosher,,POS only: keeps this role
+12,Technician,,POS only: keeps this role
+13,ReportCenter,,office features only
+14,External Partner,,office features only

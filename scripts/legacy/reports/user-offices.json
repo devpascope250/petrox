@@ -1,0 +1,90 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_users",
+      "oldId": "1",
+      "reason": "NOTE IKWIM IKWIM: role changed in the new system, kept"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "462",
+      "reason": "sano rugema lambert: no office in the old system — place them by hand (old role 10)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2203",
+      "reason": "IKWIM IKWIM: no office in the old system — place them by hand (old role 2)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2212",
+      "reason": "Ng.christophe cyubahiro: no office in the old system — place them by hand (old role 8)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2213",
+      "reason": "jacques ngarukiye: no office in the old system — place them by hand (old role 2)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2214",
+      "reason": "gato chantal kamatari: no office in the old system — place them by hand (old role 8)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2215",
+      "reason": "lambert rugema: no office in the old system — place them by hand (old role 2)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2359",
+      "reason": "ltd Itec: no office in the old system — place them by hand (old role 9)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2402",
+      "reason": "IKWIM IKWIM: no office in the old system — place them by hand (old role 1)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2421",
+      "reason": "NOTE TWAHIRWA N CLAUDE: role changed in the new system, kept"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2431",
+      "reason": "Gasaka Gasaka: no office in the old system — place them by hand (old role 10)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2434",
+      "reason": "Gasaka25 Gasaka25: no office in the old system — place them by hand (old role 8)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2445",
+      "reason": "NIZEYIMANA THEONESTE: no office in the old system — place them by hand (old role 5)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2464",
+      "reason": "Uwimana Christian: no office in the old system — place them by hand (old role 8)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2552",
+      "reason": "NOTE JANE MUKAIRANGA: role changed in the new system, kept"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2606",
+      "reason": "NYAGATARE NYAGATARE: no office in the old system — place them by hand (old role 14)"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2677",
+      "reason": "Umuhoza Sandrine Impano: no office in the old system — place them by hand (old role 10)"
+    }
+  ],
+  "rejected": []
+}

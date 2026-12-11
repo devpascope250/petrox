@@ -10,12 +10,18 @@
  *
  * Phases follow the relations: the parents first, then what points at them.
  *   phase-1  foundation: sites, suppliers, accounts, users, items, pumps & tanks, clients & cards
- *   phase-2  settings: prices, subsidies
+ *   phase-2  settings: prices, subsidies, client discounts (RWF per litre)
  *   phase-3  shifts and rota: site shifts (every sale names one), the rota and pumps per day from LEGACY_HISTORY_FROM
  *   phase-4  history from LEGACY_HISTORY_FROM (default 2025-01-01): LubBay receipts, transfers, sales,
  *            ending on the old stock balances (open transfers come as pending)
  *   phase-5  balances: tank dips, old deliveries into tanks, tank levels (from the last dip), wallets, coupons
- *   phase-6  pump index readings (the meter chain continues), card top-ups (card ledgers add up)
+ *   phase-6  pump index readings (the meter chain continues), card top-ups (card ledgers add up), wallet deposits,
+ *            approvers, fuel requisitions, credit sales, client invoices (as the old system had them, unpaid
+ *            and small leftovers included), sale pictures, fleet orders, card state
+ *   phase-7  station finance: banks, expenses (with limits, budgets, payments), cash reports and skip dates,
+ *            attendant losses, card applications
+ *   phase-8  people and access: departments and offices, one role per office (its old features →
+ *            matches/features.csv), each user in their office with its role. Only adds: safe to re-run
  * A phase runs only once the one before it was applied.
  *
  * Each step runs in one transaction. Every old row ends as created, matched
@@ -51,6 +57,9 @@ import { migrateClientInvoices } from "./steps/client-invoices.js";
 import { migrateSalePictures } from "./steps/sale-pictures.js";
 import { migrateFleetOrders } from "./steps/fleet-orders.js";
 import { migrateCardState } from "./steps/card-state.js";
+import { migrateClientDiscounts } from "./steps/client-discounts.js";
+import { migrateOffices, migrateOfficeRoles, migrateUserOffices } from "./steps/offices.js";
+import { migrateAttendantLosses, migrateBanks, migrateCardApplications, migrateCashReports, migrateExpenses } from "./steps/station-finance.js";
 import { migrateSubsidies } from "./steps/subsidies.js";
 import { migrateRota, migrateShifts } from "./steps/shifts.js";
 import { migrateFuelHistory } from "./steps/fuel-history.js";
@@ -84,6 +93,15 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "sale-pictures", run: migrateSalePictures },
   { name: "fleet-orders", run: migrateFleetOrders },
   { name: "card-state", run: migrateCardState },
+  { name: "client-discounts", run: migrateClientDiscounts },
+  { name: "banks", run: migrateBanks },
+  { name: "expenses", run: migrateExpenses },
+  { name: "cash-reports", run: migrateCashReports },
+  { name: "attendant-losses", run: migrateAttendantLosses },
+  { name: "card-applications", run: migrateCardApplications },
+  { name: "offices", run: migrateOffices },
+  { name: "office-roles", run: migrateOfficeRoles },
+  { name: "user-offices", run: migrateUserOffices },
   { name: "subsidies", run: migrateSubsidies },
   { name: "shifts", run: migrateShifts },
   { name: "rota", run: migrateRota },
@@ -95,12 +113,14 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
 
 const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
   { name: "phase-1", title: "foundation", steps: ["sites", "suppliers", "accounts", "users", "remove-items", "unit-factors", "units", "items", "fuel", "clients"] },
-  { name: "phase-2", title: "settings", steps: ["prices", "subsidies"] },
+  { name: "phase-2", title: "settings", steps: ["prices", "subsidies", "client-discounts"] },
   // Before any sale: every old sale and index reading names its site shift.
   { name: "phase-3", title: "shifts and rota", steps: ["shifts", "rota"] },
   { name: "phase-4", title: `history from ${HISTORY_FROM}`, steps: ["fuel-history", "lubbay-history"] },
   { name: "phase-5", title: "balances and open documents", steps: ["tank-dips", "tank-receptions", "tank-levels", "wallets", "coupons", "coupon-remainders"] },
   { name: "phase-6", title: "meters and card money", steps: ["pump-indexes", "card-topups", "wallet-deposits", "approvers", "fuel-requisitions", "credit-sales", "client-invoices", "sale-pictures", "fleet-orders", "card-state"] },
+  { name: "phase-7", title: "station finance", steps: ["banks", "expenses", "cash-reports", "attendant-losses", "card-applications"] },
+  { name: "phase-8", title: "people and access", steps: ["offices", "office-roles", "user-offices"] },
 ];
 for (const phase of PHASES) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
 

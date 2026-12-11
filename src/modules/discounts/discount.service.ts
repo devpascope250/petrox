@@ -41,10 +41,11 @@ export class DiscountService {
   }
 
   private async validateReferences(input: CreateDiscountInput | UpdateDiscountInput, actor: AuthUser) {
-    if (input.type === "fixed") {
+    if (input.clientId) {
       this.assertClientAccess(input.clientId, actor);
       if (!(await this.repo.findClient(input.clientId))) throw new NotFoundError("Client");
-    } else if (actor.position === "clientAdmin" || actor.position === "clientUser") {
+    }
+    if (input.type === "ranging" && (actor.position === "clientAdmin" || actor.position === "clientUser")) {
       throw forbidden("Client users cannot manage ranging discounts");
     }
 

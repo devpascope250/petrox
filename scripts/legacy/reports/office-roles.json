@@ -1,0 +1,220 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_office_features",
+      "oldId": "2",
+      "reason": "NOTE STRATEGIC MANAGEMENT: 18 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "3",
+      "reason": "NOTE COORDINATOR: 39 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "3",
+      "reason": "NOTE COORDINATOR: approval privileges 4 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "4",
+      "reason": "NOTE IN CHARGE OF ORDERS: 3 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "6",
+      "reason": "NOTE Director Of Sales and Marketing Department: 33 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "6",
+      "reason": "NOTE Director Of Sales and Marketing Department: approval privileges 5 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "7",
+      "reason": "NOTE Officer In Charge Of Marketing Activities and Recovery/Central Office: 1 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "10",
+      "reason": "NOTE PSS MANAGER/ FORECOURT: 35 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "11",
+      "reason": "NOTE BAY COORDINATOR: 25 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "14",
+      "reason": "NOTE Director Of Finance Department: opens nothing new for service_percentage, Other Income"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "14",
+      "reason": "NOTE Director Of Finance Department: 136 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "15",
+      "reason": "NOTE Offer in charge of Control: 10 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "18",
+      "reason": "NOTE Officer in Charge of Treasury: 21 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "18",
+      "reason": "NOTE Officer in Charge of Treasury: approval privileges 5 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "23",
+      "reason": "NOTE Officer in Charge Of Accounting And filing: 7 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "24",
+      "reason": "NOTE IN CHARGE ICT: 3 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "28",
+      "reason": "NOTE ADMIN: opens nothing new for Other Income, service_percentage"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "28",
+      "reason": "NOTE ADMIN: 148 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "28",
+      "reason": "NOTE ADMIN: approval privileges 6, 9, 10 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "29",
+      "reason": "NOTE CLIENT office: the Client role keeps what it has"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "30",
+      "reason": "NOTE CEO: 80 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "30",
+      "reason": "NOTE CEO: approval privileges 4 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "31",
+      "reason": "NOTE CFOO: opens nothing new for service_percentage, Other Income"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "31",
+      "reason": "NOTE CFOO: 143 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "31",
+      "reason": "NOTE CFOO: approval privileges 4 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "33",
+      "reason": "NOTE SAF: 4 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "33",
+      "reason": "NOTE SAF: approval privileges 4 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "36",
+      "reason": "NOTE Officer in Charge of : Carwash: 14 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "38",
+      "reason": "NOTE Officer In Charge of : Fuel, Lubricants, LPG etc...., On B2B: 8 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "48",
+      "reason": "NOTE Deputy Director Of Sales and Marketing Department: opens nothing new for service_percentage, Other Income"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "48",
+      "reason": "NOTE Deputy Director Of Sales and Marketing Department: 143 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "50",
+      "reason": "NOTE Deputy Director Of Finance Department: 8 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "50",
+      "reason": "NOTE Deputy Director Of Finance Department: approval privileges 6 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "64",
+      "reason": "NOTE Deputy Officer in Charge Of ICT: opens nothing new for service_percentage, Other Income"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "64",
+      "reason": "NOTE Deputy Officer in Charge Of ICT: 137 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "64",
+      "reason": "NOTE Deputy Officer in Charge Of ICT: approval privileges 6 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "66",
+      "reason": "NOTE Officer in Charge of Internal Audit: 38 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "66",
+      "reason": "NOTE Officer in Charge of Internal Audit: approval privileges 5 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "69",
+      "reason": "NOTE Deputy Officer in Charge of Sales Accounts and Credits Control: 26 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "72",
+      "reason": "NOTE Main stock Manager: 50 permission(s) added"
+    },
+    {
+      "table": "tbl_office_privileges",
+      "oldId": "72",
+      "reason": "NOTE Main stock Manager: approval privileges 5 — approvers are named on the Approvals page (phase 6)"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "73",
+      "reason": "NOTE RURA: 7 permission(s) added"
+    },
+    {
+      "table": "tbl_office_features",
+      "oldId": "74",
+      "reason": "NOTE RRA: 2 permission(s) added"
+    }
+  ],
+  "rejected": []
+}

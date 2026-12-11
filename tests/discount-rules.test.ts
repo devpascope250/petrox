@@ -9,13 +9,13 @@ const OTHER_SITE = "site-2";
 const CLIENT = "client-1";
 
 /** A candidate as `discountsInForce` returns one. */
-function fixed(id: string, value: number, clientId: string | null = CLIENT, createdAt = new Date("2026-10-01")) {
-  return { id, type: "fixed" as const, value: decimal(value), clientId, siteId: null, createdAt, rangingDiscounts: [] };
+function fixed(id: string, value: number, clientId: string | null = CLIENT, createdAt = new Date("2026-10-01"), unit: "percent" | "perLitre" = "percent") {
+  return { id, type: "fixed" as const, unit, value: decimal(value), clientId, siteId: null, createdAt, rangingDiscounts: [] };
 }
 
-function ranging(id: string, tiers: Array<[number, number, number]>, createdAt = new Date("2026-10-01")) {
+function ranging(id: string, tiers: Array<[number, number, number]>, createdAt = new Date("2026-10-01"), unit: "percent" | "perLitre" = "percent", clientId: string | null = null) {
   return {
-    id, type: "ranging" as const, value: decimal(0), clientId: null, siteId: null, createdAt,
+    id, type: "ranging" as const, unit, value: decimal(0), clientId, siteId: null, createdAt,
     rangingDiscounts: tiers.map(([from, to, rate], index) => ({
       id: `${id}-t${index}`, from: decimal(from), to: decimal(to), rate: decimal(rate),
     })),
@@ -23,6 +23,26 @@ function ranging(id: string, tiers: Array<[number, number, number]>, createdAt =
 }
 
 describe("the discount one sale gets", () => {
+  it("takes francs off each litre for a per-litre discount, whatever the price", () => {
+    // TRINITY's old 60 RWF/L: 54.18 L × 60 = 3,250.80, at any pump price.
+    const best = bestDiscount([fixed("d", 60, CLIENT, new Date("2026-10-01"), "perLitre")], decimal(54.18), decimal(97_957));
+    expect(best?.amount.toString()).toBe("3250.8");
+    expect(best?.unit).toBe("perLitre");
+  });
+  it("never takes more than the sale on a per-litre discount", () => {
+    const best = bestDiscount([fixed("d", 5000, CLIENT, new Date("2026-10-01"), "perLitre")], decimal(2), decimal(3_000));
+    expect(best?.amount.toString()).toBe("3000");
+  });
+  it("gives a client's own ranging tiers in francs per litre", () => {
+    const best = bestDiscount([ranging("r", [[0, 100, 20], [100, 1000, 40]], new Date("2026-10-01"), "perLitre", CLIENT)], decimal(150), decimal(270_000));
+    expect(best?.amount.toString()).toBe("6000");
+    expect(best?.tier?.from.toString()).toBe("100");
+  });
+  it("lets a client's own discount win a tie against one for everyone", () => {
+    const own = fixed("own", 1, CLIENT, new Date("2026-09-01"), "perLitre");
+    const all = ranging("all", [[0, 1000, 1]], new Date("2026-11-01"), "perLitre");
+    expect(bestDiscount([all, own], decimal(100), decimal(180_000))?.discountId).toBe("own");
+  });
   it("takes the rate as a percentage of what the sale is worth", () => {
     // 15% of 60,000 is 9,000 — the litres do not come into it.
     const best = bestDiscount([fixed("d", 15)], decimal(40), decimal(60_000));
@@ -99,7 +119,7 @@ describe("what the sale is charged", () => {
     expect(priced.amount.toString()).toBe("60000");
     expect(priced.discount).toBeNull();
     expect(discountColumns(priced)).toEqual({
-      discountId: null, discountRate: decimal("0.00"), discountAmount: decimal("0.00"),
+      discountId: null, discountRate: decimal("0.00"), discountUnit: "percent", discountAmount: decimal("0.00"),
     });
   });
 

@@ -1,0 +1,35 @@
+{
+  "skipped": [],
+  "rejected": [
+    {
+      "table": "tbl_card_application",
+      "oldId": "1",
+      "reason": "client 3 not carried over"
+    },
+    {
+      "table": "tbl_card_application",
+      "oldId": "2",
+      "reason": "client 3 not carried over"
+    },
+    {
+      "table": "tbl_card_application",
+      "oldId": "3",
+      "reason": "client 3 not carried over"
+    },
+    {
+      "table": "tbl_card_application",
+      "oldId": "4",
+      "reason": "client 3 not carried over"
+    },
+    {
+      "table": "tbl_card_application",
+      "oldId": "5",
+      "reason": "client 3 not carried over"
+    },
+    {
+      "table": "tbl_card_application",
+      "oldId": "7",
+      "reason": "client 22 not carried over"
+    }
+  ]
+}

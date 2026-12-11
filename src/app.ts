@@ -25,6 +25,10 @@ import { approvalLinkRoutes, moduleApproverRoutes } from "./modules/approvals/ap
 import { walletDepositRoutes } from "./modules/wallet-deposits/wallet-deposits.routes.js";
 import { clientInvoiceRoutes } from "./modules/client-invoices/client-invoices.routes.js";
 import { fleetOrderRoutes } from "./modules/fleet-orders/fleet-orders.routes.js";
+import { expenseRoutes } from "./modules/expenses/expenses.routes.js";
+import { cashReportRoutes } from "./modules/cash-reports/cash-reports.routes.js";
+import { attendantLossRoutes } from "./modules/attendant-losses/attendant-losses.js";
+import { cardApplicationRoutes } from "./modules/card-applications/card-applications.js";
 import { noticeRoutes } from "./modules/notices/notices.routes.js";
 import { tankDipRoutes } from "./modules/tank-dips/tank-dips.routes.js";
 import { b2bClientRoutes, b2bOrderRoutes, paymentModeRoutes, quotationRoutes } from "./modules/b2b/b2b.routes.js";
@@ -148,6 +152,10 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(walletDepositRoutes, { prefix: "/api/v1/wallet-deposits" });
   await app.register(clientInvoiceRoutes, { prefix: "/api/v1/client-invoices" });
   await app.register(fleetOrderRoutes, { prefix: "/api/v1/fleet-orders" });
+  await app.register(expenseRoutes, { prefix: "/api/v1/expenses" });
+  await app.register(cashReportRoutes, { prefix: "/api/v1/cash-reports" });
+  await app.register(attendantLossRoutes, { prefix: "/api/v1/attendant-losses" });
+  await app.register(cardApplicationRoutes, { prefix: "/api/v1/card-applications" });
   await app.register(noticeRoutes, { prefix: "/api/v1/notices" });
   await app.register(tankDipRoutes, { prefix: "/api/v1/tank-dips" });
   await app.register(b2bClientRoutes, { prefix: "/api/v1/b2b-clients" });

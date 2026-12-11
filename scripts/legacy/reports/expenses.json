@@ -1,0 +1,741 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1",
+      "reason": "NOTE document support_1750348265_685431e9b798f.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "2",
+      "reason": "NOTE document site_support_1750419807_6855495f5f83c.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "6",
+      "reason": "NOTE document support_1751654194_68681f32e8cb7.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "7",
+      "reason": "NOTE document support_1751654442_6868202acfe82.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "8",
+      "reason": "NOTE document support_1751654526_6868207e0f61b.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "9",
+      "reason": "NOTE document support_1751654655_686820ff3610a.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "10",
+      "reason": "NOTE document support_1751654740_686821546ebc3.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "11",
+      "reason": "NOTE document support_1751654860_686821cc2e16e.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "12",
+      "reason": "NOTE document support_1751655088_686822b0284ce.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "16",
+      "reason": "NOTE document site_support_1754994542_689b176e86a8e.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "17",
+      "reason": "NOTE document site_support_1754994601_689b17a973460.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "21",
+      "reason": "NOTE document site_support_1757072358_68bacbe60e1d5.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "407",
+      "reason": "NOTE document site_support_1772012080_699ec23018e3f.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "483",
+      "reason": "NOTE document site_support_1776072637_69dcb7bd1b7e1.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "493",
+      "reason": "NOTE document site_support_1776244041_69df5549ebafc.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "507",
+      "reason": "NOTE document site_support_1776504423_69e34e675a709.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "516",
+      "reason": "NOTE document site_support_1776759563_69e7330bc6c7c.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "517",
+      "reason": "NOTE document site_support_1776759583_69e7331f557e5.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "518",
+      "reason": "NOTE document site_support_1776759594_69e7332a3ef82.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "527",
+      "reason": "NOTE document site_support_1776936992_69e9e820c86e9.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "528",
+      "reason": "NOTE document site_support_1776937021_69e9e83d94690.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "546",
+      "reason": "NOTE document site_support_1777271742_69ef03be09f0c.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "550",
+      "reason": "NOTE document site_support_1777376376_69f09c789806c.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "557",
+      "reason": "NOTE document site_support_1777545933_69f332cda41d8.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "558",
+      "reason": "NOTE document site_support_1777545946_69f332da0d347.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "559",
+      "reason": "NOTE document site_support_1777545946_69f332da7b33e.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "560",
+      "reason": "NOTE document site_support_1777545946_69f332da7c341.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "561",
+      "reason": "NOTE document site_support_1777545954_69f332e284718.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "562",
+      "reason": "NOTE document site_support_1777545955_69f332e38d997.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "574",
+      "reason": "NOTE document site_support_1777879414_69f849761ae86.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "577",
+      "reason": "NOTE document site_support_1777990254_69f9fa6e18836.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "586",
+      "reason": "NOTE document site_support_1778252941_69fdfc8d3f503.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "592",
+      "reason": "NOTE document site_support_1778414146_6a00724291b7b.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "597",
+      "reason": "NOTE document site_support_1778578437_6a02f405e6abf.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "603",
+      "reason": "NOTE document site_support_1778858271_6a07391fe872a.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "605",
+      "reason": "NOTE document site_support_1778951961_6a08a71970ecf.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "606",
+      "reason": "NOTE document site_support_1778952251_6a08a83b18401.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "621",
+      "reason": "NOTE document uploads/expenses/1779466383_INTERNET FREE ZONE.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "622",
+      "reason": "NOTE document site_support_1779561038_6a11f24e338bb.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "632",
+      "reason": "NOTE document site_support_1779897301_6a1713d5b04a5.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "634",
+      "reason": "NOTE document site_support_1780032592_6a1924506896f.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "644",
+      "reason": "NOTE document site_support_1780295071_6a1d259f28d3b.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "656",
+      "reason": "NOTE document site_support_1780561381_6a2135e54f9cc.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "664",
+      "reason": "NOTE document site_support_1780821576_6a252e48c93e3.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "670",
+      "reason": "NOTE document site_support_1780928149_6a26ce95b65d9.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "676",
+      "reason": "NOTE document site_support_1781091159_6a294b57eed6b.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "682",
+      "reason": "NOTE document site_support_1781353530_6a2d4c3ae40bc.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "683",
+      "reason": "NOTE document site_support_1781353624_6a2d4c98af213.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "694",
+      "reason": "NOTE document site_support_1781615275_6a314aabd3cb1.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "697",
+      "reason": "NOTE document site_support_1781783528_6a33dbe8069ca.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "700",
+      "reason": "NOTE document site_support_1781961601_6a3693810488f.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "708",
+      "reason": "NOTE document site_support_1782250103_6a3afa7736baf.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "710",
+      "reason": "NOTE document site_support_1782335889_6a3c49912a0dd.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "721",
+      "reason": "NOTE document site_support_1782501134_6a3ecf0eef3bb.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "725",
+      "reason": "NOTE document site_support_1782774421_6a42fa95d07b7.jpeg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "729",
+      "reason": "NOTE document site_support_1782891318_6a44c3365a700.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "736",
+      "reason": "NOTE document site_support_1782984906_6a4630ca6a149.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "747",
+      "reason": "NOTE document site_support_1783177266_6a4920329d1f1.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "750",
+      "reason": "NOTE document site_support_1783334762_6a4b876acb537.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "751",
+      "reason": "NOTE document site_support_1783583109_6a4f5185dcaee.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "756",
+      "reason": "NOTE document site_support_1783762271_6a520d5f09269.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "757",
+      "reason": "NOTE document site_support_1783762354_6a520db229d8f.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "761",
+      "reason": "NOTE document site_support_1784103495_6a57424758a96.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "771",
+      "reason": "NOTE document site_support_1784379148_6a5b770cef6dd.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "777",
+      "reason": "NOTE document site_support_1784551074_6a5e16a294d73.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "778",
+      "reason": "NOTE document site_support_1784611667_6a5f035387064.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "785",
+      "reason": "NOTE document site_support_1784876011_6a630beb5289c.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "786",
+      "reason": "NOTE document site_support_1784876125_6a630c5d02dce.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "795",
+      "reason": "NOTE document site_support_1785336840_6a6a140899abf.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "806",
+      "reason": "NOTE document site_support_1785651402_6a6ee0ca40aae.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "816",
+      "reason": "NOTE document site_support_1785919454_6a72f7debce32.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "829",
+      "reason": "NOTE document site_support_1786358981_6a79acc55cbfa.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "834",
+      "reason": "NOTE document site_support_1786437113_6a7addf98dfe8.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "866",
+      "reason": "NOTE document site_support_1787225310_6a86e4de6814b.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "871",
+      "reason": "NOTE document site_support_1787389915_6a8967db6198a.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "872",
+      "reason": "NOTE document site_support_1787389992_6a89682806cee.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "880",
+      "reason": "NOTE document site_support_1787654942_6a8d731e8af9c.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "889",
+      "reason": "NOTE document site_support_1787817148_6a8fecbcdea5c.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "898",
+      "reason": "NOTE document site_support_1787920510_6a91807ed045d.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "902",
+      "reason": "NOTE document site_support_1787995711_6a92a63f95b16.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "909",
+      "reason": "NOTE document site_support_1788170934_6a9552b68386b.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "911",
+      "reason": "NOTE document site_support_1788176252_6a95677c3b86e.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "912",
+      "reason": "NOTE document site_support_1788176332_6a9567cc4cbe6.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "920",
+      "reason": "NOTE document site_support_1788333583_6a97ce0f1931e.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "927",
+      "reason": "NOTE document site_support_1788424267_6a99304b847ab.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "932",
+      "reason": "NOTE document site_support_1788519611_6a9aa4bb6bafc.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "933",
+      "reason": "NOTE document site_support_1788519668_6a9aa4f48f9cf.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "936",
+      "reason": "NOTE document site_support_1788613672_6a9c142834841.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "938",
+      "reason": "NOTE document site_support_1788776331_6a9e8f8bd1392.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "939",
+      "reason": "NOTE document site_support_1788780076_6a9e9e2ce9b8f.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "941",
+      "reason": "NOTE document site_support_1788859536_6a9fd4902eedd.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "943",
+      "reason": "NOTE document site_support_1788936435_6aa100f31068e.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "944",
+      "reason": "NOTE document site_support_1788936522_6aa1014a852c1.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "951",
+      "reason": "NOTE document site_support_1789032116_6aa276b4efe98.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "961",
+      "reason": "NOTE document site_support_1789203875_6aa515a3dd0ae.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "982",
+      "reason": "NOTE document site_support_1789468548_6aa91f84ad7e4.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "983",
+      "reason": "NOTE document site_support_1789468549_6aa91f8589a18.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "994",
+      "reason": "NOTE document site_support_1789734433_6aad2e21a9c85.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "998",
+      "reason": "NOTE document site_support_1789985657_6ab10379bcc71.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1011",
+      "reason": "NOTE document site_support_1790082043_6ab27bfb31df6.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1015",
+      "reason": "NOTE document site_support_1790167423_6ab3c97fea848.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1019",
+      "reason": "NOTE document site_support_1790584222_6aba259e6bce9.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1020",
+      "reason": "NOTE document site_support_1790594649_6aba4e5967c1f.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1038",
+      "reason": "NOTE document site_support_1790833484_6abdf34c30f0c.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1050",
+      "reason": "NOTE document site_support_1791032424_6ac0fc689f774.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1075",
+      "reason": "NOTE document site_support_1791448608_6ac75620f26f9.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1078",
+      "reason": "NOTE document site_support_1791625958_6aca0ae61c318.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_site_expenses",
+      "oldId": "1306",
+      "reason": "NOTE document site_support_1795438852_6b043904527aa.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "4",
+      "reason": "NOTE document additional_1751655855_686825af0bf48.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "4",
+      "reason": "NOTE document receipts_1751655855_686825af078c1.jpeg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "5",
+      "reason": "NOTE document additional_1751655908_686825e470396.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "5",
+      "reason": "NOTE document receipts_1751655908_686825e46a003.jpeg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "6",
+      "reason": "NOTE document additional_1751655963_6868261b46c67.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "6",
+      "reason": "NOTE document receipts_1751655963_6868261b450cb.jpeg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "7",
+      "reason": "NOTE document additional_1779433860_6a1001840677b.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "7",
+      "reason": "NOTE document receipts_1779433859_6a1001832c82b.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "8",
+      "reason": "NOTE document additional_1779469409_6a108c61bb8e1.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "8",
+      "reason": "NOTE document receipts_1779469408_6a108c60ed8b9.pdf: not linked yet (no address set)"
+    }
+  ],
+  "rejected": [
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "16",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "53",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "54",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "62",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "79",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "80",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "81",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "82",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "87",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "88",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "94",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "101",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "103",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "113",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "114",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "123",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "124",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "130",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "131",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "133",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "145",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "157",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "169",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "181",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_expense_limitations",
+      "oldId": "193",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_site_budgets",
+      "oldId": "3",
+      "reason": "set for CENTRAL STOCK, which is not a station in the new system"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "1",
+      "reason": "paid 100000.00 on expense 3, which no longer exists in the old system"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "2",
+      "reason": "paid 60000.00 on expense 4, which no longer exists in the old system"
+    },
+    {
+      "table": "tbl_payments",
+      "oldId": "3",
+      "reason": "paid 40000.00 on expense 5, which no longer exists in the old system"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_client_discount",
+      "oldId": "1",
+      "reason": "client 25, product 1, station 11, discount none (type 2, status 2): never applied to a sale in the old system — not created"
+    },
+    {
+      "table": "tbl_client_discount",
+      "oldId": "2",
+      "reason": "client 25, product 1, station 2, discount none (type 2, status 2): never applied to a sale in the old system — not created"
+    },
+    {
+      "table": "tbl_client_discount",
+      "oldId": "3",
+      "reason": "client 1451, product 419, station 2, discount none (type 2, status 1): never applied to a sale in the old system — not created"
+    },
+    {
+      "table": "tbl_client_discount",
+      "oldId": "4",
+      "reason": "client 1453, product 3, station 1, discount 33 (type 1, status 1): never applied to a sale in the old system — not created"
+    },
+    {
+      "table": "tbl_client_discount",
+      "oldId": "5",
+      "reason": "client 1453, product 1, station 1, discount 6 (type 1, status 1): never applied to a sale in the old system — not created"
+    },
+    {
+      "table": "tbl_discounts",
+      "oldId": "-",
+      "reason": "NOTE 72 old range rates, 0 above 0: the old range discount gave nothing — not created"
+    }
+  ],
+  "rejected": []
+}

@@ -1,0 +1,211 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "41",
+      "reason": "NOTE attendant 250 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "42",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "44",
+      "reason": "NOTE attendant 245 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "45",
+      "reason": "NOTE attendant 236 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "46",
+      "reason": "NOTE attendant 260 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "47",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "48",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "49",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "50",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "51",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "52",
+      "reason": "NOTE attendant 235 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "53",
+      "reason": "NOTE attendant 260 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "54",
+      "reason": "NOTE attendant 260 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "55",
+      "reason": "NOTE attendant 260 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "56",
+      "reason": "NOTE attendant 260 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "57",
+      "reason": "NOTE attendant 260 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "58",
+      "reason": "NOTE attendant 264 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "59",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "60",
+      "reason": "NOTE attendant 236 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "61",
+      "reason": "NOTE attendant 245 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "62",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "63",
+      "reason": "NOTE attendant 250 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "64",
+      "reason": "NOTE attendant 264 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "65",
+      "reason": "NOTE attendant 245 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "66",
+      "reason": "NOTE attendant 245 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "67",
+      "reason": "NOTE attendant 264 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "68",
+      "reason": "NOTE attendant 250 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "69",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "70",
+      "reason": "NOTE attendant 318 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "71",
+      "reason": "NOTE attendant 245 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "72",
+      "reason": "NOTE attendant 249 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "73",
+      "reason": "NOTE attendant 231 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "74",
+      "reason": "NOTE attendant 235 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "75",
+      "reason": "NOTE attendant 236 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "76",
+      "reason": "NOTE attendant 260 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "77",
+      "reason": "NOTE attendant 250 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "78",
+      "reason": "NOTE attendant 264 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "79",
+      "reason": "NOTE attendant 318 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "80",
+      "reason": "NOTE attendant 218 not carried over: recorded with no attendant"
+    },
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "81",
+      "reason": "NOTE attendant 208 not carried over: recorded with no attendant"
+    }
+  ],
+  "rejected": [
+    {
+      "table": "tbl_loss_pomp",
+      "oldId": "82",
+      "reason": "loss amount is 0"
+    }
+  ]
+}

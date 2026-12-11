@@ -215,6 +215,16 @@ model User {
   fleetOrdersApproved          FleetOrder[]               @relation("FleetOrderApprover")
   fleetOrdersCancelled         FleetOrder[]               @relation("FleetOrderCanceller")
   fleetOrderFills              FleetOrderFill[]           @relation("FleetOrderFillServer")
+  expensesCreated              Expense[]                  @relation("ExpenseCreator")
+  expensePaymentsRecorded      ExpensePayment[]           @relation("ExpensePaymentRecorder")
+  cashReportsDecided           CashReport[]               @relation("CashReportDecider")
+  cashReportsReported          CashReport[]               @relation("CashReportReporter")
+  skipDatesCreated             SiteSkipDate[]             @relation("SkipDateCreator")
+  attendantLosses              AttendantLoss[]            @relation("AttendantLossAttendant")
+  attendantLossesDecided       AttendantLoss[]            @relation("AttendantLossDecider")
+  attendantLossesCreated       AttendantLoss[]            @relation("AttendantLossCreator")
+  cardApplicationsDecided      CardApplication[]          @relation("CardApplicationDecider")
+  cardApplicationsCreated      CardApplication[]          @relation("CardApplicationCreator")
 
   @@index([roleId])
   @@index([siteId])
@@ -276,6 +286,7 @@ model Client {
   invoices            ClientInvoice[]
   invoicePayments     ClientInvoicePayment[]
   fleetOrders         FleetOrder[]
+  cardApplications    CardApplication[]
 }
 
 model RefreshToken {
@@ -1480,6 +1491,13 @@ model TblSite {
   lubBayRequisitions    LubBayRequisition[]
   fleetOrders           FleetOrder[]
   fleetOrderFills       FleetOrderFill[]
+  expenseLimits         ExpenseLimit[]
+  siteBudgets           SiteBudget[]
+  expenses              Expense[]
+  cashReports           CashReport[]
+  skipDates             SiteSkipDate[]
+  attendantLosses       AttendantLoss[]
+  cardApplications      CardApplication[]
 
   @@index([id])
 }
@@ -1666,6 +1684,8 @@ model FuelSale {
   discount        Discount?         @relation(fields: [discountId], references: [id], onDelete: SetNull)
   /// The percentage off, as the discount stood when the sale was priced.
   discountRate    Decimal           @default(0.00) @db.Decimal(18, 2)
+  /// What `discountRate` is counted in, copied when the sale was priced.
+  discountUnit    DiscountUnit      @default(percent)
   /// What the discount came to. **Recorded, not deducted**: `amount` is the
   /// full gross, and this is written down beside it for later.
   discountAmount  Decimal           @default(0.00) @db.Decimal(18, 2)
@@ -1905,16 +1925,17 @@ model Card {
 
 /// A kind of card (prepaid, postpaid, fleet…). Never deleted: switched off instead.
 model CardType {
-  id          String       @id @default(uuid())
-  name        String       @unique
-  description String?
-  status      StatusType   @default(active)
-  createdBy   String
-  user        User         @relation(fields: [createdBy], references: [id])
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  cards       Card[]
-  setting     CardSetting?
+  id               String            @id @default(uuid())
+  name             String            @unique
+  description      String?
+  status           StatusType        @default(active)
+  createdBy        String
+  user             User              @relation(fields: [createdBy], references: [id])
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  cards            Card[]
+  setting          CardSetting?
+  cardApplications CardApplication[]
 }
 
 /// The rules every card of a type follows when it is used.
@@ -2016,7 +2037,9 @@ model Discount {
   type      DiscountType
   /// The **percentage** off a sale, on a `fixed` discount; `0` on a `ranging`
   /// one, whose tiers carry their own.
-  value     Decimal      @db.Decimal(12, 1)
+  /// `percent`: the rate is a % of the sale. `perLitre`: RWF off each litre (the old system's client discount).
+  unit      DiscountUnit @default(percent)
+  value     Decimal      @db.Decimal(12, 2)
   status    StatusType   @default(active)
   clientId  String?
   client    Client?      @relation(fields: [clientId], references: [id])
@@ -2042,13 +2065,19 @@ enum DiscountType {
   ranging
 }
 
+/// What a discount's rate is counted in: a share of the sale, or francs off each litre.
+enum DiscountUnit {
+  percent
+  perLitre
+}
+
 model RangingDiscount {
   id         String     @id @default(uuid())
   from       Decimal    @db.Decimal(12, 1)
   to         Decimal    @db.Decimal(12, 1)
   /// The **percentage** off a sale whose quantity falls in this band. The
   /// litres decide the band, they are not multiplied by the rate.
-  rate       Decimal    @db.Decimal(12, 1)
+  rate       Decimal    @db.Decimal(12, 2)
   discountId String
   discount   Discount   @relation(fields: [discountId], references: [id])
   siteId     String
@@ -2200,6 +2229,9 @@ model TblShiftSite {
   generalTransactions GeneralTransaction[]
   pumpIndexes         PumpIndex[]
   tankDips            TankDip[]
+  expenses            Expense[]
+  cashReports         CashReport[]
+  attendantLosses     AttendantLoss[]
 
   @@index([shiftId])
   @@index([siteId])
@@ -2421,6 +2453,8 @@ model GeneralTransaction {
   discountAmount             Decimal                     @default(0.0) @db.Decimal(18, 2)
   /// The percentage off, as the discount stood when the sale was priced.
   discountRate               Decimal                     @default(0.00) @db.Decimal(18, 2)
+  /// What `discountRate` is counted in, copied when the sale was priced.
+  discountUnit               DiscountUnit                @default(percent)
   /// The discount that priced it, kept only to trace it back.
   discountId                 String?
   discount                   Discount?                   @relation(fields: [discountId], references: [id], onDelete: SetNull)
@@ -3446,6 +3480,8 @@ enum ApprovalType {
   /// Fuel requisitions: Review → Verify → Approve → Finalize, as in the old system.
   FUEL_REQUISITION
   CLIENT_INVOICE
+  /// Station expenses: Verify → Approve, as in the old system; paid afterwards.
+  EXPENSE
 }
 
 enum ApprovalDecisionKind {
@@ -4730,4 +4766,249 @@ model FleetOrderFill {
 
   @@index([lineId])
   @@index([orderId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Station finance: expenses, cash reports, attendant losses (the old system's
+// tbl_site_expenses, tbl_cash_report, tbl_loss_pomp) and card applications.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A bank money is deposited into (the old tbl_bank).
+model Bank {
+  id          String       @id @default(uuid())
+  shortName   String       @unique @db.VarChar(80)
+  name        String       @db.VarChar(191)
+  accountNo   String?      @db.VarChar(80)
+  status      StatusType   @default(active)
+  createdAt   DateTime     @default(now())
+  cashReports CashReport[]
+}
+
+/// E1.1 Cost of goods sold Fuels, E2.1 Water and Energy… (tbl_expense_categories).
+model ExpenseCategory {
+  id        String        @id @default(uuid())
+  name      String        @unique @db.VarChar(191)
+  status    StatusType    @default(active)
+  createdAt DateTime      @default(now())
+  items     ExpenseItem[]
+}
+
+/// What an expense is for, under its category (tbl_expense_items).
+model ExpenseItem {
+  id          String          @id @default(uuid())
+  categoryId  String
+  category    ExpenseCategory @relation(fields: [categoryId], references: [id])
+  name        String          @db.VarChar(191)
+  description String?         @db.Text
+  /// The old site_allowed / report_status flags, kept as they were (not enforced).
+  siteAllowed Boolean         @default(false)
+  inReport    Boolean         @default(false)
+  status      StatusType      @default(active)
+  createdAt   DateTime        @default(now())
+  limits      ExpenseLimit[]
+  expenses    Expense[]
+
+  @@unique([categoryId, name])
+}
+
+/// The most a station may spend on one item (tbl_site_expense_limitations). Going over warns; the approver decides.
+model ExpenseLimit {
+  id        String      @id @default(uuid())
+  siteId    String
+  site      TblSite     @relation(fields: [siteId], references: [id])
+  itemId    String
+  item      ExpenseItem @relation(fields: [itemId], references: [id])
+  amount    Decimal     @db.Decimal(18, 2)
+  status    StatusType  @default(active)
+  createdBy String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([siteId, itemId])
+}
+
+/// A station's budget for a period (tbl_site_budgets).
+model SiteBudget {
+  id          String     @id @default(uuid())
+  siteId      String
+  site        TblSite    @relation(fields: [siteId], references: [id])
+  amount      Decimal    @db.Decimal(18, 2)
+  period      String     @default("monthly") @db.VarChar(20)
+  startDate   DateTime   @db.Date
+  endDate     DateTime   @db.Date
+  description String?    @db.Text
+  status      StatusType @default(active)
+  createdAt   DateTime   @default(now())
+
+  @@index([siteId, startDate])
+}
+
+enum ExpenseStatus {
+  pending
+  approved
+  rejected
+  paid
+  cancelled
+}
+
+/// A station's expense: Verify → Approve (approval engine, EXPENSE), then paid.
+model Expense {
+  id              String           @id @default(uuid())
+  expenseNo       String           @unique @db.VarChar(64)
+  siteId          String
+  site            TblSite          @relation(fields: [siteId], references: [id])
+  itemId          String
+  item            ExpenseItem      @relation(fields: [itemId], references: [id])
+  description     String?          @db.Text
+  amount          Decimal          @db.Decimal(18, 2)
+  expenseDate     DateTime         @db.Date
+  beneficiaryName String?          @db.VarChar(191)
+  beneficiaryTin  String?          @db.VarChar(64)
+  shiftId         String?
+  shift           TblShiftSite?    @relation(fields: [shiftId], references: [id])
+  documentUrl     String?          @db.VarChar(512)
+  status          ExpenseStatus    @default(pending)
+  /// Steps signed so far (Verify = 1, Approve = 2).
+  approvalStep    Int              @default(0)
+  /// When it was made beyond the item's limit or the station's budget: what was over, for the approver.
+  overNote        String?          @db.Text
+  decidedAt       DateTime?
+  closeReason     String?          @db.Text
+  paidAt          DateTime?
+  createdBy       String
+  creator         User             @relation("ExpenseCreator", fields: [createdBy], references: [id])
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  payments        ExpensePayment[]
+
+  @@index([siteId, expenseDate])
+  @@index([status])
+}
+
+/// Money paid out for an expense (tbl_payments).
+model ExpensePayment {
+  id              String   @id @default(uuid())
+  expenseId       String
+  expense         Expense  @relation(fields: [expenseId], references: [id])
+  paidOn          DateTime @db.Date
+  amount          Decimal  @db.Decimal(18, 2)
+  /// How: Cash, MoMo, Bank transfer, Cheque, TPE… as written.
+  method          String   @db.VarChar(64)
+  reference       String?  @db.VarChar(191)
+  note            String?  @db.Text
+  /// Why less than the expense was paid, when it was.
+  remainingReason String?  @db.Text
+  receiptUrl      String?  @db.VarChar(512)
+  /// Further documents, as a JSON list of links.
+  documents       Json?
+  recordedBy      String
+  recorder        User     @relation("ExpensePaymentRecorder", fields: [recordedBy], references: [id])
+  createdAt       DateTime @default(now())
+
+  @@index([expenseId])
+}
+
+enum DecisionStatus {
+  pending
+  approved
+  rejected
+}
+
+/// A station's cash banked for a sales day (tbl_cash_report).
+model CashReport {
+  id           String         @id @default(uuid())
+  siteId       String
+  site         TblSite        @relation(fields: [siteId], references: [id])
+  /// The sales day the money is from.
+  salesDate    DateTime       @db.Date
+  /// When it was deposited.
+  depositDate  DateTime       @db.Date
+  amount       Decimal        @db.Decimal(18, 2)
+  bankId       String?
+  bank         Bank?          @relation(fields: [bankId], references: [id])
+  /// The deposit slip's number.
+  reference    String?        @db.VarChar(191)
+  documentUrl  String?        @db.VarChar(512)
+  shiftId      String?
+  shift        TblShiftSite?  @relation(fields: [shiftId], references: [id])
+  status       DecisionStatus @default(pending)
+  decidedBy    String?
+  decider      User?          @relation("CashReportDecider", fields: [decidedBy], references: [id])
+  decidedAt    DateTime?
+  decisionNote String?        @db.Text
+  reportedBy   String
+  reporter     User           @relation("CashReportReporter", fields: [reportedBy], references: [id])
+  createdAt    DateTime       @default(now())
+
+  @@index([siteId, salesDate])
+  @@index([status])
+}
+
+/// A day a station is excused from reporting cash (tbl_skip_dates).
+model SiteSkipDate {
+  id        String   @id @default(uuid())
+  siteId    String
+  site      TblSite  @relation(fields: [siteId], references: [id])
+  day       DateTime @db.Date
+  comment   String?  @db.Text
+  createdBy String?
+  creator   User?    @relation("SkipDateCreator", fields: [createdBy], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([siteId, day])
+}
+
+/// What an attendant's sales came short (or over) by on a shift (tbl_loss_pomp). Negative = over.
+model AttendantLoss {
+  id           String         @id @default(uuid())
+  siteId       String
+  site         TblSite        @relation(fields: [siteId], references: [id])
+  attendantId  String?
+  attendant    User?          @relation("AttendantLossAttendant", fields: [attendantId], references: [id])
+  shiftId      String?
+  shift        TblShiftSite?  @relation(fields: [shiftId], references: [id])
+  day          DateTime       @db.Date
+  totalSales   Decimal        @db.Decimal(18, 2)
+  amount       Decimal        @db.Decimal(18, 2)
+  quantity     Decimal?       @db.Decimal(18, 3)
+  comment      String?        @db.Text
+  status       DecisionStatus @default(pending)
+  decidedBy    String?
+  decider      User?          @relation("AttendantLossDecider", fields: [decidedBy], references: [id])
+  decidedAt    DateTime?
+  decisionNote String?        @db.Text
+  createdBy    String
+  creator      User           @relation("AttendantLossCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime       @default(now())
+
+  @@index([siteId, day])
+}
+
+enum CardApplicationStatus {
+  pending
+  approved
+  delivered
+  rejected
+}
+
+/// A client asking for cards at a station (tbl_card_application).
+model CardApplication {
+  id         String                @id @default(uuid())
+  clientId   String
+  client     Client                @relation(fields: [clientId], references: [id])
+  cardTypeId String?
+  cardType   CardType?             @relation(fields: [cardTypeId], references: [id])
+  quantity   Int
+  siteId     String?
+  site       TblSite?              @relation(fields: [siteId], references: [id])
+  status     CardApplicationStatus @default(pending)
+  comment    String?               @db.Text
+  decidedBy  String?
+  decider    User?                 @relation("CardApplicationDecider", fields: [decidedBy], references: [id])
+  decidedAt  DateTime?
+  createdBy  String?
+  creator    User?                 @relation("CardApplicationCreator", fields: [createdBy], references: [id])
+  createdAt  DateTime              @default(now())
+
+  @@index([clientId])
 }

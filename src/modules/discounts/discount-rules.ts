@@ -1,4 +1,4 @@
-import { Prisma, type DiscountType, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import { Prisma, type DiscountType, type DiscountUnit, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -6,10 +6,15 @@ type Db = PrismaClient | Prisma.TransactionClient;
 const money = (value: number | string | Prisma.Decimal) => new Prisma.Decimal(value).toDecimalPlaces(2);
 
 /**
- * A discount **rate is a percentage of what the sale is worth** — for both
- * kinds: a `fixed` discount's `value` and a `ranging` tier's `rate`. The
- * sale's own discount is therefore `grossAmount × rate ÷ 100`, rounded to the
- * two decimals the money columns hold:
+ * A discount's rate — a `fixed` discount's `value`, a `ranging` tier's `rate` —
+ * is counted in the discount's `unit`:
+ *
+ * - `percent`: a share of what the sale is worth, `grossAmount × rate ÷ 100`;
+ * - `perLitre`: francs off each litre, `quantity × rate` (the old system's
+ *   client discount: TRINITY 60 RWF/L stays 60 RWF/L whatever the price).
+ *
+ * Either way rounded to the two decimals the money columns hold, and never
+ * more than the sale itself. A percentage, for example:
  *
  *     11.34 litres × 1,764 = 20,003.76 gross
  *     20,003.76 × 10% ....... 2,000.38 off  (2,000.376 rounded)
@@ -21,9 +26,10 @@ const money = (value: number | string | Prisma.Decimal) => new Prisma.Decimal(va
 export type SaleDiscount = {
   discountId: string;
   type: DiscountType;
-  /** The percentage off, as it stood when the sale was priced. */
+  unit: DiscountUnit;
+  /** The rate, in `unit`, as it stood when the sale was priced. */
   rate: Prisma.Decimal;
-  /** `grossAmount × rate ÷ 100`, never more than the sale itself. */
+  /** `grossAmount × rate ÷ 100` or `quantity × rate`, never more than the sale itself. */
   amount: Prisma.Decimal;
   /** The volume tier that gave it, for a `ranging` discount. */
   tier: { id: string; from: Prisma.Decimal; to: Prisma.Decimal } | null;
@@ -49,7 +55,7 @@ export type DiscountedSale = {
 };
 
 const candidateSelect = {
-  id: true, type: true, value: true, clientId: true, siteId: true, createdAt: true,
+  id: true, type: true, unit: true, value: true, clientId: true, siteId: true, createdAt: true,
 } satisfies Prisma.DiscountSelect;
 
 /**
@@ -113,17 +119,21 @@ function rateOf(discount: Candidate, quantity: Prisma.Decimal) {
  */
 export function bestDiscount(discounts: Candidate[], quantity: Prisma.Decimal, grossAmount: Prisma.Decimal): SaleDiscount | null {
   let best: SaleDiscount | null = null;
+  let bestIsClients = false;
   for (const discount of discounts) {
     const found = rateOf(discount, quantity);
     if (!found || found.rate.lessThanOrEqualTo(0)) continue;
-    // A share of the sale, and never more than the whole of it: a rate written
-    // above 100% would otherwise hand money back.
-    const amount = Prisma.Decimal.min(money(grossAmount.times(found.rate).dividedBy(100)), grossAmount);
+    // Never more than the whole sale: a rate written too high would otherwise hand money back.
+    const raw = discount.unit === "perLitre" ? quantity.times(found.rate) : grossAmount.times(found.rate).dividedBy(100);
+    const amount = Prisma.Decimal.min(money(raw), grossAmount);
     if (amount.lessThanOrEqualTo(0)) continue;
     const better = !best
       || amount.greaterThan(best.amount)
-      || (amount.equals(best.amount) && discount.clientId !== null && best.type !== "fixed");
-    if (better) best = { discountId: discount.id, type: discount.type, rate: found.rate, amount, tier: found.tier };
+      || (amount.equals(best.amount) && discount.clientId !== null && !bestIsClients);
+    if (better) {
+      best = { discountId: discount.id, type: discount.type, unit: discount.unit, rate: found.rate, amount, tier: found.tier };
+      bestIsClients = discount.clientId !== null;
+    }
   }
   return best;
 }
@@ -156,6 +166,7 @@ export function discountColumns(priced: DiscountedSale) {
   return {
     discountId: priced.discount?.discountId ?? null,
     discountRate: money(priced.discount?.rate ?? 0),
+    discountUnit: priced.discount?.unit ?? "percent",
     discountAmount: money(priced.discountAmount),
   };
 }
@@ -169,6 +180,7 @@ export function presentDiscount(priced: DiscountedSale) {
     discount: priced.discount && {
       id: priced.discount.discountId,
       type: priced.discount.type,
+      unit: priced.discount.unit,
       rate: Number(priced.discount.rate),
       amount: Number(priced.discount.amount),
       tier: priced.discount.tier && {

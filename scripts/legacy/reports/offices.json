@@ -1,0 +1,15 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_department",
+      "oldId": "1",
+      "reason": "the old first departments table, replaced by tbl_departments"
+    },
+    {
+      "table": "tbl_department",
+      "oldId": "2",
+      "reason": "the old first departments table, replaced by tbl_departments"
+    }
+  ],
+  "rejected": []
+}

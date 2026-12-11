@@ -26,7 +26,7 @@ const rowSelect = {
 /** Everything recorded about one sale. */
 const detailSelect = {
   ...rowSelect,
-  platePictureUrl: true, displayPictureUrl: true, subsidyRate: true, discountRate: true,
+  platePictureUrl: true, displayPictureUrl: true, subsidyRate: true, discountRate: true, discountUnit: true,
   discount: { select: { id: true, type: true, value: true, validFrom: true, validTo: true } },
   reason: true, comments: true, printStatus: true, appVersion: true, updatedAt: true,
   item: { select: { id: true, name: true, baseUnit: { select: { id: true, name: true, code: true } } } },
@@ -71,7 +71,7 @@ const businessDay = (at: Date) =>
 /** A sale as the financial report lists it: the row fields, and how it was paid. */
 const reportRowSelect = {
   ...rowSelect,
-  discountRate: true, subsidyRate: true, printStatus: true, reason: true,
+  discountRate: true, discountUnit: true, subsidyRate: true, printStatus: true, reason: true,
   item: { select: { id: true, name: true, baseUnit: { select: { id: true, name: true, code: true } } } },
   shift: { select: { id: true, shift: { select: { id: true, name: true, startAt: true, endAt: true } } } },
   device: { select: { id: true, deviceName: true } },
