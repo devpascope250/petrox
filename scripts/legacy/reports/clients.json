@@ -187,6 +187,11 @@
     },
     {
       "table": "tbl_users",
+      "oldId": "107",
+      "reason": "CREATED with a placeholder email: neither login \"uwimanachris4@gmail.com\" nor email \"uwimanachris4@gmail.comx\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
       "oldId": "108",
       "reason": "client login that never had a password: invite them from the client's page"
     },
@@ -964,6 +969,11 @@
       "table": "tbl_users",
       "oldId": "267",
       "reason": "client login that never had a password: invite them from the client's page"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "268",
+      "reason": "CREATED with a placeholder email: neither login \"rukundowilly@gmail.com\" nor email \"rukundowilly@gmail.com\" is usable or free"
     },
     {
       "table": "tbl_users",
@@ -4857,6 +4867,11 @@
     },
     {
       "table": "tbl_users",
+      "oldId": "1053",
+      "reason": "CREATED with a placeholder email: neither login \"nitheo20\" nor email \"nitheo20@gmail.com\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
       "oldId": "1054",
       "reason": "client login that never had a password: invite them from the client's page"
     },
@@ -6742,6 +6757,31 @@
     },
     {
       "table": "tbl_users",
+      "oldId": "2573",
+      "reason": "CREATED with a placeholder email: neither login \"788811570\" nor email \"788811570\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2584",
+      "reason": "CREATED with a placeholder email: neither login \"788850055\" nor email \"gscrwamagana@gmail.com\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2591",
+      "reason": "CREATED with a placeholder email: neither login \"789000374\" nor email \"\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2595",
+      "reason": "CREATED with a placeholder email: neither login \"bugesera@rpfinkotanyi.rw\" nor email \"bugesera@rpfinkotanyi.rw\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2652",
+      "reason": "CREATED with a placeholder email: neither login \"ikwim.installation@gmail.com\" nor email \"ikwim.installation@gmail.com\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
       "oldId": "2675",
       "reason": "client login with no client"
     },
@@ -6749,6 +6789,36 @@
       "table": "tbl_users",
       "oldId": "2676",
       "reason": "client login with no client"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "1825",
+      "reason": "CREATED without: number 1912050906301151 already on another card"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2045",
+      "reason": "CREATED without: number 0997338475 already on another card"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2073",
+      "reason": "CREATED without: serial 1667118039 already on another card"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2250",
+      "reason": "CREATED without: serial 2669284665 already on another card"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2251",
+      "reason": "CREATED without: serial 2669284665 already on another card"
+    },
+    {
+      "table": "tbl_cards",
+      "oldId": "2301",
+      "reason": "CREATED without: serial 1795065533 already on another card"
     },
     {
       "table": "tbl_cards",
@@ -6764,6 +6834,11 @@
       "table": "tbl_cards",
       "oldId": "2290",
       "reason": "balance 3658750 kept on the card; it has no assignment to record it on"
+    },
+    {
+      "table": "client_cars",
+      "oldId": "*",
+      "reason": "3555 cars had no fuel set, and neither their plate nor their card ever bought fuel: set to AGO — check them (a car's fuel is enforced at the pump)"
     }
   ],
   "rejected": [

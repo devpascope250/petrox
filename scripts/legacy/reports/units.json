@@ -1,0 +1,20 @@
+{
+  "skipped": [
+    {
+      "table": "Unit",
+      "oldId": "4X5L",
+      "reason": "added 4X5L (4X5L(20L)): RUBIS cartons of 4 × 5 L (CASTROL CRB MULTI/MONOGRADE/TURBOMAX): the base unit holds no stock (rule of 2026-12-10)"
+    },
+    {
+      "table": "Unit",
+      "oldId": "4X4L",
+      "reason": "added 4X4L (4X4L(16L)): RUBIS cartons of 4 × 4 L (CASTROL EDGE 5W40 / EDGE 5W30-C3 / MAGNETIC 10W40 / MOTOR OIL 40)"
+    },
+    {
+      "table": "Unit",
+      "oldId": "20X500ML",
+      "reason": "added 20X500ML (20 X 0.5L(10L)): RUBIS ATF in 20 × 500 ML"
+    }
+  ],
+  "rejected": []
+}

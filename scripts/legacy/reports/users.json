@@ -7,8 +7,808 @@
     },
     {
       "table": "tbl_users",
+      "oldId": "1",
+      "reason": "CREATED, fix: phone 07886206120 is shared by 3 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2",
+      "reason": "CREATED, fix: phone 078864468 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "244",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2203",
+      "reason": "CREATED, fix: phone 07886206120 is shared by 3 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2212",
+      "reason": "CREATED, fix: \"chriscyubahiro\" is not a usable email; old login \"chriscyubahiro\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2214",
+      "reason": "CREATED, fix: \"kgatoch\" is not a usable email; old login \"kgatoch\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2215",
+      "reason": "CREATED, fix: \"rugema\" is not a usable email; old login \"rugema\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2217",
+      "reason": "CREATED, fix: \"uwaflora2021\" is not a usable email; old login \"uwaflora2021\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2219",
+      "reason": "CREATED, fix: \"bayiropaty2017\" is not a usable email; old login \"0780292782\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2220",
+      "reason": "CREATED, fix: \"janvierbigirimana7\" is not a usable email; old login \"0787274694\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2222",
+      "reason": "CREATED, fix: \"habinshutibaptiste015\" is not a usable email; old login \"0785970918\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2223",
+      "reason": "CREATED, fix: \"ibyimanainno100\" is not a usable email; old login \"0788812360\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2224",
+      "reason": "CREATED, fix: \"gisubizoivan1\" is not a usable email; old login \"0785993147\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2225",
+      "reason": "CREATED, fix: \"alfred.kagenza\" is not a usable email; old login \"0788953244\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2227",
+      "reason": "CREATED, fix: \"thomasmudahunga\" is not a usable email; old login \"0782565353\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2228",
+      "reason": "CREATED, fix: \"uwamahorojdedieu\" is not a usable email; old login \"0782416397\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2230",
+      "reason": "CREATED, fix: \"bizimanaemman29\" is not a usable email; old login \"0786722060\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2231",
+      "reason": "CREATED, fix: \"bango\" is not a usable email; old login \"0788884290\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2232",
+      "reason": "CREATED, fix: old login \"0788874748\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2233",
+      "reason": "CREATED, fix: \"mombertimanisite\" is not a usable email; old login \"0784668222\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2234",
+      "reason": "CREATED, fix: \"eric iradukunda\" is not a usable email; old login \"0785653156\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2235",
+      "reason": "CREATED, fix: \"joseph\" is not a usable email; old login \"0780521094\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2236",
+      "reason": "CREATED, fix: \"ishimwe\" is not a usable email; old login \"0788971050\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2239",
+      "reason": "CREATED, fix: \"manirakizathierry72\" is not a usable email; old login \"0721060870\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2240",
+      "reason": "CREATED, fix: \"mbarushaeric045\" is not a usable email; old login \"0786141091\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2241",
+      "reason": "CREATED, fix: \"kenny\" is not a usable email; old login \"kenny\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2244",
+      "reason": "CREATED, fix: \"mukerandanga janvier\" is not a usable email; old login \"0781133209\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2245",
+      "reason": "CREATED, fix: \"m felix\" is not a usable email; old login \"0788877827\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2246",
+      "reason": "CREATED, fix: \"mutangana\" is not a usable email; old login \"0787395060\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2247",
+      "reason": "CREATED, fix: \"aline\" is not a usable email; old login \"aline\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2249",
+      "reason": "CREATED, fix: \"antoine\" is not a usable email; old login \"0782168760\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2250",
+      "reason": "CREATED, fix: \"herman\" is not a usable email; old login \"0782474075\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2251",
+      "reason": "CREATED, fix: \"niyonkuruhamidu\" is not a usable email; old login \"niyonkuruhamidu\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2252",
+      "reason": "CREATED, fix: \"niyonsenga pacifique\" is not a usable email; old login \"niyonsenga pacifique\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2253",
+      "reason": "CREATED, fix: \"alain gilbert\" is not a usable email; old login \"0782767692\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2255",
+      "reason": "CREATED, fix: \"sebagenzi\" is not a usable email; old login \"0783757329\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2256",
+      "reason": "CREATED, fix: \"yves\" is not a usable email; old login \"0727352009\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2257",
+      "reason": "CREATED, fix: \"grace\" is not a usable email; old login \"0788358294\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2258",
+      "reason": "CREATED, fix: \"0783873268\" is not a usable email; old login \"0783873268\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2259",
+      "reason": "CREATED, fix: \"nzabonimanaaugustin\" is not a usable email; old login \"0788565016\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2260",
+      "reason": "CREATED, fix: \"rugwiro eric\" is not a usable email; old login \"0791447058\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2262",
+      "reason": "CREATED, fix: \"maxime\" is not a usable email; old login \"maxime\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2263",
+      "reason": "CREATED, fix: \"shyaka\" is not a usable email; old login \"0788901710\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2264",
+      "reason": "CREATED, fix: \"shyakavedas1\" is not a usable email; old login \"0788453694\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2265",
+      "reason": "CREATED, fix: \"singiranepomusce\" is not a usable email; old login \"0788967847\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2266",
+      "reason": "CREATED, fix: \"ukwibishakatheogene\" is not a usable email; old login \"0781196053\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2268",
+      "reason": "CREATED, fix: \"habimanadidier7\" is not a usable email; old login \"0782215675\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2269",
+      "reason": "CREATED, fix: \"hagemmy94\" is not a usable email; old login \"hagemmy94\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2272",
+      "reason": "CREATED, fix: \"albertine042\" is not a usable email; old login \"0788877976\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2274",
+      "reason": "CREATED, fix: \"shyakaben7\" is not a usable email; old login \"0785806792\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2275",
+      "reason": "CREATED, fix: \"mbanjimberepaccy\" is not a usable email; old login \"0788301204\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2281",
+      "reason": "CREATED, fix: \"aloysrucyahana\" is not a usable email; old login \"0788712045\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2282",
+      "reason": "CREATED, fix: \"BAHIGE\t \t \" is not a usable email; old login \"BAHIGE\t \t \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2283",
+      "reason": "CREATED, fix: \"GABRIEL\" is not a usable email; old login \"GABRIEL\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2284",
+      "reason": "CREATED, fix: \"SCHADRACK\" is not a usable email; old login \"SCHADRACK\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2285",
+      "reason": "CREATED, fix: \"EDMOND\" is not a usable email; old login \"EDMOND\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2286",
+      "reason": "CREATED, fix: \"BOSCO\" is not a usable email; old login \"BOSCO\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2287",
+      "reason": "CREATED, fix: \"THIERRY\" is not a usable email; old login \"THIERRY\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2288",
+      "reason": "CREATED, fix: \"JEAN\" is not a usable email; old login \"JEAN\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2289",
+      "reason": "CREATED, fix: \"ERIC \" is not a usable email; old login \"ERIC \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2290",
+      "reason": "CREATED, fix: \"SETH\" is not a usable email; old login \"SETH\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2291",
+      "reason": "CREATED, fix: \"SEKAMANA\" is not a usable email; old login \"SEKAMANA\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2292",
+      "reason": "CREATED, fix: \"EGIDE\" is not a usable email; old login \"EGIDE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2293",
+      "reason": "CREATED, fix: \"THEOGENE\" is not a usable email; old login \"THEOGENE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2294",
+      "reason": "CREATED, fix: \"PATRICK\" is not a usable email; old login \"PATRICK\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2295",
+      "reason": "CREATED, fix: \"REGIS \" is not a usable email; old login \"REGIS \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2296",
+      "reason": "CREATED, fix: \"NDAYAMBAJE\" is not a usable email; old login \"NDAYAMBAJE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2297",
+      "reason": "CREATED, fix: \"JEAN CLAUDE \" is not a usable email; old login \"JEAN CLAUDE \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2298",
+      "reason": "CREATED, fix: \"JONAS \" is not a usable email; old login \"JONAS \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2299",
+      "reason": "CREATED, fix: \"GERMAIN \" is not a usable email; old login \"GERMAIN \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2300",
+      "reason": "CREATED, fix: \"ATHANASE\" is not a usable email; old login \"ATHANASE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2301",
+      "reason": "CREATED, fix: \"OLIVIER \" is not a usable email; old login \"OLIVIER \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2302",
+      "reason": "CREATED, fix: \"AUGUSTIN \" is not a usable email; old login \"AUGUSTIN \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2303",
+      "reason": "CREATED, fix: \"JEAN PIERRE \" is not a usable email; old login \"JEAN PIERRE \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2304",
+      "reason": "CREATED, fix: \"FIDELE\" is not a usable email; old login \"FIDELE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2305",
+      "reason": "CREATED, fix: \"MUTAGOMWA\" is not a usable email; old login \"MUTAGOMWA\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2306",
+      "reason": "CREATED, fix: \"NOEL \" is not a usable email; old login \"NOEL \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2307",
+      "reason": "CREATED, fix: \"CLAUDE\" is not a usable email; old login \"CLAUDE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2308",
+      "reason": "CREATED, fix: \"Wilson\" is not a usable email; old login \"Wilson\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2309",
+      "reason": "CREATED, fix: \"Nelson\" is not a usable email; old login \"Nelson\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2310",
+      "reason": "CREATED, fix: \"NGIRABAKUNZI\" is not a usable email; old login \"NGIRABAKUNZI\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2311",
+      "reason": "CREATED, fix: \"BENJAMIN \" is not a usable email; old login \"BENJAMIN \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2312",
+      "reason": "CREATED, fix: \"Fulgence\" is not a usable email; old login \"Fulgence\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2313",
+      "reason": "CREATED, fix: \"NSABIMANA\" is not a usable email; old login \"NSABIMANA\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2314",
+      "reason": "CREATED, fix: \"NTABARESHYA\t\" is not a usable email; old login \"NTABARESHYA\t\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2315",
+      "reason": "CREATED, fix: \" RWAMUTAMBA \t \" is not a usable email; old login \" RWAMUTAMBA \t \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2316",
+      "reason": "CREATED, fix: \" UWIRINGIYIMANA  \t \" is not a usable email; old login \" UWIRINGIYIMANA  \t \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2359",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2361",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2363",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2364",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2365",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2366",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2367",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2368",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2369",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2372",
+      "reason": "CREATED, fix: email itec5@itec.rw is another old user's login; old login \"07886775\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2384",
+      "reason": "CREATED, fix: \"0788298382\" is not a usable email; old login \"0788298382\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2385",
+      "reason": "CREATED, fix: phone 0788219690 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2389",
+      "reason": "CREATED, fix: \"0783662169\" is not a usable email; old login \"0783662169\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2390",
+      "reason": "CREATED, fix: \"0783482469\" is not a usable email; old login \"0783482469\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2392",
+      "reason": "CREATED, fix: \"0788378449\" is not a usable email; old login \"0788378449\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2393",
+      "reason": "CREATED, fix: \"0788461084\" is not a usable email; old login \"0788461084\" is not an email; phone 0788461084 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2394",
+      "reason": "CREATED, fix: \"0788764804\" is not a usable email; old login \"0788764804\" is not an email; phone 0788764804 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2397",
+      "reason": "CREATED, fix: phone 078864468 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2427",
+      "reason": "CREATED, fix: \"0786966893\" is not a usable email; old login \"0786966893\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2428",
+      "reason": "CREATED, fix: \"0786966893\" is not a usable email; old login \"0781611481\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2430",
+      "reason": "CREATED, fix: phone 0788640585 is shared by 6 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2432",
+      "reason": "CREATED, fix: phone 0788640585 is shared by 6 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2433",
+      "reason": "CREATED, fix: phone 0788640585 is shared by 6 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2434",
+      "reason": "CREATED, fix: phone 0788640585 is shared by 6 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2448",
+      "reason": "CREATED, fix: old login \"FREEZONE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2449",
+      "reason": "CREATED, fix: old login \"NYABUGOGO\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2450",
+      "reason": "CREATED, fix: old login \"KACYIRU\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2451",
+      "reason": "CREATED, fix: old login \"KICUKIRO\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2452",
+      "reason": "CREATED, fix: old login \"RWAMAGANA\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2453",
+      "reason": "CREATED, fix: old login \"NYAMATA\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2454",
+      "reason": "CREATED, fix: old login \"MAYANGE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2456",
+      "reason": "CREATED, fix: \"0788581220\" is not a usable email; old login \"0788581220x\" is not an email; phone 0788581220 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2464",
+      "reason": "CREATED, fix: \"0784103864\" is not a usable email; old login \"0784103864\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2478",
+      "reason": "CREATED, fix: phone 0788811570 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2480",
+      "reason": "CREATED, fix: \"07887648041\" is not a usable email; old login \"07887648041\" is not an email; phone 0788764804 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2481",
+      "reason": "CREATED, fix: \"athanase\" is not a usable email; old login \"athanase\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2491",
+      "reason": "CREATED, fix: phone 0788640585 is shared by 6 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2506",
+      "reason": "CREATED, fix: phone 0788640585 is shared by 6 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2513",
+      "reason": "CREATED, fix: email lambertsano1@gmail.com is another old user's login; old login Lambertsano1@gmail.com is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2536",
+      "reason": "CREATED, fix: old login \"semahoro.fils764\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2537",
+      "reason": "CREATED, fix: old login \"ndizeye.oliver955\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2538",
+      "reason": "CREATED, fix: old login \"ngirinshuti.jean claude106\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2540",
+      "reason": "CREATED, fix: old login \"kubwimana.daniel427\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2541",
+      "reason": "CREATED, fix: old login \"harerimana.safi380\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2542",
+      "reason": "CREATED, fix: old login \"nsabiyumva.j claude558\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2543",
+      "reason": "CREATED, fix: old login \"tumushime.jmv512\" is not an email"
+    },
+    {
+      "table": "tbl_users",
       "oldId": "2550",
       "reason": "no role in the old system"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2551",
+      "reason": "CREATED, fix: email etiennek337@gmail.com is another old user's login; old login etiennek337@gmail.com is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2561",
+      "reason": "CREATED, fix: \"07884610841\" is not a usable email; old login \"07884610841\" is not an email; phone 0788461084 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2566",
+      "reason": "CREATED, fix: phone 07886206120 is shared by 3 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2598",
+      "reason": "CREATED, fix: \"0784519791\" is not a usable email; old login \"eric11\t \" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2599",
+      "reason": "CREATED, fix: \"07806547735\" is not a usable email; old login \"07806547735\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2606",
+      "reason": "CREATED, fix: old login \"NYAGATARE\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2609",
+      "reason": "CREATED, fix: \"0781252100\" is not a usable email; old login \"0781252100\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2610",
+      "reason": "CREATED, fix: \"0782505399\" is not a usable email; old login \"0782505399\" is not an email; phone 0782505399 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2612",
+      "reason": "CREATED, fix: \"0789964926\" is not a usable email; old login \"0789964926\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2614",
+      "reason": "CREATED, fix: \"0781717340\" is not a usable email; old login \"0781717340\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2615",
+      "reason": "CREATED, fix: \"0782505399\" is not a usable email; old login \"0782505399\" is not an email; phone 0782505399 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2622",
+      "reason": "CREATED, fix: phone 0788219690 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2625",
+      "reason": "CREATED, fix: no password in the old system: must reset"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2632",
+      "reason": "CREATED, fix: email etiennek337@gmail.com is another old user's login; old login etiennek337@gmail.com is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2634",
+      "reason": "CREATED, fix: \"0788373492\" is not a usable email; old login \"0788373492\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2642",
+      "reason": "CREATED, fix: \"0782581930\" is not a usable email; old login \"0782581930\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2643",
+      "reason": "CREATED, fix: \"0780379088\" is not a usable email; old login \"0780379088\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2645",
+      "reason": "CREATED, fix: \"0790564246\" is not a usable email; old login \"0790564246\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2648",
+      "reason": "CREATED, fix: \"0784771971\" is not a usable email; old login \"0784771971\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2649",
+      "reason": "CREATED, fix: \"0792362359\" is not a usable email; old login \"0792362359\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2653",
+      "reason": "CREATED, fix: \"0790291762\" is not a usable email; old login \"0790291762\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2654",
+      "reason": "CREATED, fix: \"0788538594\" is not a usable email; old login \"0788538594\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2655",
+      "reason": "CREATED, fix: phone 0788581220 is shared by 2 old users"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2679",
+      "reason": "CREATED, fix: old login \"rutagengwa  cyusa.eloi295\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2680",
+      "reason": "CREATED, fix: old login \"niyikora.benjamin539\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2682",
+      "reason": "CREATED, fix: old login \"nkundimana.theophile632\" is not an email"
+    },
+    {
+      "table": "tbl_users",
+      "oldId": "2683",
+      "reason": "CREATED, fix: old login \"bikorimana.eugene147\" is not an email"
     }
   ],
   "rejected": []

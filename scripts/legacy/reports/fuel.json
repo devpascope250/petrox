@@ -159,6 +159,101 @@
       "table": "tbl_display",
       "oldId": "83",
       "reason": "no pump and no nozzle"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "32",
+      "reason": "CREATED as OLD-N32: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "33",
+      "reason": "CREATED as OLD-N33: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "34",
+      "reason": "CREATED as OLD-N34: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "35",
+      "reason": "CREATED as OLD-N35: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "36",
+      "reason": "CREATED as OLD-N36: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "37",
+      "reason": "CREATED as OLD-N37: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "46",
+      "reason": "CREATED as OLD-N46: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "48",
+      "reason": "CREATED as OLD-N48: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "62",
+      "reason": "CREATED as OLD-N62: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "63",
+      "reason": "CREATED as OLD-N63: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "64",
+      "reason": "CREATED as OLD-N64: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "65",
+      "reason": "CREATED as OLD-N65: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "66",
+      "reason": "CREATED as OLD-N66: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "67",
+      "reason": "CREATED as OLD-N67: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "68",
+      "reason": "CREATED as OLD-N68: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "69",
+      "reason": "CREATED as OLD-N69: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "70",
+      "reason": "CREATED as OLD-N70: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "71",
+      "reason": "CREATED as OLD-N71: had no code — put the real code in the app"
+    },
+    {
+      "table": "tbl_nozzle",
+      "oldId": "72",
+      "reason": "CREATED as OLD-N72: had no code — put the real code in the app"
     }
   ],
   "rejected": []

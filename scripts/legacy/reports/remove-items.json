@@ -8,7 +8,7 @@
     {
       "table": "Item",
       "oldId": "c2fc6f8f-8975-42c5-b34a-169064732ac1",
-      "reason": "CYLINDER RUBIS 12Kg: duplicate of 12KG CYLINDER RUBIS (GAS-REFILING) — deleted with 1 unit(s), and the migration's own 1 LubBayOrderPrice; no longer mapped: tbl_item_assign 852 (map it in the workbook)"
+      "reason": "CYLINDER RUBIS 12Kg: duplicate of 12KG CYLINDER RUBIS (GAS-REFILING) — deleted with 1 unit(s)"
     }
   ],
   "rejected": []

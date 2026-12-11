@@ -22,6 +22,7 @@
     "discounts:check": "tsx scripts/discount-check.ts",
     "requisitions:setup": "tsx scripts/requisitions-setup.ts",
     "modules:setup": "tsx scripts/modules-setup.ts",
+    "modules:sync": "tsx scripts/modules-sync.ts",
     "admin:grant": "tsx scripts/super-admin.ts",
     "items:base-units": "tsx scripts/item-base-units.ts",
     "rota:dates": "tsx --env-file=.env scripts/pump-rota-dates.ts",
@@ -29,7 +30,7 @@
     "tolerance:recompute": "tsx --env-file=.env scripts/tolerance-recompute.ts",
     "postinstall": "prisma generate",
     "legacy:migrate": "tsx --env-file=.env scripts/legacy/run.ts",
-    "legacy:all": "tsx --env-file=.env scripts/legacy/run.ts all --apply"
+    "legacy:all": "tsx scripts/modules-sync.ts --apply && tsx --env-file=.env scripts/legacy/run.ts all --apply"
   },
   "engines": {
     "node": ">=22"
