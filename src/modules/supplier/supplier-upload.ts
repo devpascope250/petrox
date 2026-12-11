@@ -1,9 +1,8 @@
 import type { FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
+import { storeUpload } from "../../utils/upload-store.js";
 
 /** The field names a client may send the supplier's paperwork as. */
 const DOCUMENT_FIELDS = ["document", "documentUrl", "supplierDocument"];
@@ -39,8 +38,8 @@ export async function readSupplierUpload(request: FastifyRequest) {
     const originalName = path.basename(part.filename);
     const extension = path.extname(originalName);
     const baseName = path.basename(originalName, extension) || "supplier-document";
-    storedPath = `/uploads/${baseName}-${Date.now()}-${randomUUID()}${extension}`;
-    await pipeline(part.file, createWriteStream(path.join(uploadDirectory, path.basename(storedPath))));
+    const filename = `${baseName}-${Date.now()}-${randomUUID()}${extension}`;
+    storedPath = await storeUpload(part.file, filename, path.join(uploadDirectory, filename), `/uploads/${filename}`);
   }
 
   return storedPath ? { ...fields, documentUrl: storedPath } : fields;

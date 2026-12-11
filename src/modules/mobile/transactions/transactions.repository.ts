@@ -5,6 +5,8 @@ import { discountColumns, presentDiscount, priceWithDiscount } from "../../disco
 import { presentSaleSubsidy, subsidyColumns, subsidyForSale } from "../../subsidies/subsidy-rules.js";
 import { accountOfType, attendantBy, checkAmount, checkPayments, drawFromTank, loadSaleNozzle, money, ownShift, priceInForce, pumpAssignment } from "./sale-rules.js";
 import type { ConfirmTransactionInput, InitiateTransactionInput } from "./transactions.schema.js";
+import { assertMayBuyOnCredit } from "../../client-invoices/credit-standing.js";
+import { fillFleetLine, fleetLineSelect, openFleetLine, presentFleetLine } from "../../fleet-orders/fleet-orders.js";
 
 const CODE_PREFIX = "PSST";
 
@@ -91,7 +93,7 @@ export function transactionCode(at: Date) {
 
 const settingSelect = {
   select: { requirePin: true, requirePlateNumber: true, capturePlatePicture: true, captureDisplay: true,
-    requireOdometer: true, allowCredit: true, hasLimit: true, limitAmount: true, limitPeriod: true, showBalance: true },
+    requireOdometer: true, allowCredit: true, invoiced: true, hasLimit: true, limitAmount: true, limitPeriod: true, showBalance: true },
 } as const;
 
 /** A sale as the POS reads it back. */
@@ -117,6 +119,8 @@ const transactionSelect = {
   /** The attendant who confirmed it (`doneBy`); not their phone, which signs them in. */
   user: { select: { id: true, firstName: true, lastName: true } },
   /** The coupons that paid it (a coupon sale), and what each has left now. */
+  /** The fleet order line it is served against: the litres left on it for this truck. */
+  fleetOrderLine: fleetLineSelect,
   couponRedemptions: {
     select: { id: true, amount: true, clientCoupon: { select: { code: true, amount: true, remainingAmount: true, usage: true } } },
     orderBy: { createdAt: "asc" },
@@ -130,9 +134,10 @@ const transactionSelect = {
 
 type TransactionRow = Prisma.GeneralTransactionGetPayload<{ select: typeof transactionSelect }>;
 
-function presentRow({  generalTransactionPayments, couponRedemptions, user, ...row }: TransactionRow) {
+function presentRow({  generalTransactionPayments, couponRedemptions, user, fleetOrderLine, ...row }: TransactionRow) {
   return {
     ...row,
+    fleetOrder: presentFleetLine(fleetOrderLine),
     cardCopyId: row.cardCopyId?.toString() ?? null,
     /** Who the sale was for: the card holder's name; `null` for a sale without a card. */
     clientName: row.client?.name ?? null,
@@ -268,10 +273,11 @@ export class MobileTransactionsRepository {
 
     let clientId: string | null = null;
     let mainCardId: bigint | null = null;
+    let fleetLine: Awaited<ReturnType<typeof openFleetLine>> = null;
     if (input.cardCopyId) {
       const assignment = await this.db.cardCopy.findFirst({
         where: { id: input.cardCopyId, status: true },
-        select: { clientId: true, cardId: true, client: { select: { status: true, name: true } },
+        select: { clientId: true, cardId: true, cardCopyId: true, client: { select: { status: true, name: true } },
           // A copy follows its main card's type, and spends from its balance.
           card: { select: { cardNumber: true, balance: true, cardType: { select: { setting: settingSelect } } } },
           // The cars this card is on now: active assignment, active car.
@@ -283,6 +289,8 @@ export class MobileTransactionsRepository {
       if (!assignment) throw new NotFoundError("Card");
       if (!assignment.client.status) throw new BusinessError("CLIENT_INACTIVE", `${assignment.client.name ?? "This client"} is not active`);
       const setting = assignment.card.cardType?.setting;
+      // A Postpay/Loyalty card buys on the client's credit: not while blocked, with an invoice due, or at the limit.
+      if (setting?.invoiced) await assertMayBuyOnCredit(this.db, assignment.clientId, 0);
       if (!setting?.allowCredit && assignment.card.balance.lessThanOrEqualTo(0)) {
         throw new BusinessError("INSUFFICIENT_CARD_BALANCE", "The main card of this card has no balance",
           422, { cardNumber: assignment.card.cardNumber, balance: assignment.card.balance.toFixed(2) });
@@ -311,6 +319,9 @@ export class MobileTransactionsRepository {
       }
       clientId = assignment.clientId;
       mainCardId = assignment.cardId;
+      // A truck with litres left on a fleet order of this card is served against it
+      // (the physical card scanned: the copy's own card, else the main card).
+      fleetLine = await openFleetLine(this.db, { cardId: assignment.cardCopyId ?? assignment.cardId, plate: input.platNumber, siteId });
     }
 
     // The price in force for the product, in the unit its tank is measured in.
@@ -333,6 +344,7 @@ export class MobileTransactionsRepository {
             cardCopyId: input.cardCopyId ?? null, clientId,
             platNumber: input.platNumber ?? null, platePictureUrl: input.platePictureUrl ?? null,
             siteId, deviceId, unitPrice: price.price, appVersion: input.appVersion ?? null,
+            fleetOrderLineId: fleetLine?.id ?? null,
             expiresAt: new Date(startedAt + this.timeoutMs),
           },
           select: transactionSelect,
@@ -431,7 +443,7 @@ export class MobileTransactionsRepository {
       const sale = await tx.generalTransaction.findFirst({
         where: { transactionCode: code, siteId },
         select: { id: true, status: true, unitPrice: true, cuveId: true, cardCopyId: true, expiresAt: true,
-          clientId: true, itemId: true, platNumber: true,
+          clientId: true, itemId: true, platNumber: true, fleetOrderLineId: true,
           cuve: { select: { name: true } },
           nozzle: { select: { id: true, name: true, pump: { select: { id: true, name: true } } } },
           cardCopy: { select: { cardId: true,
@@ -556,8 +568,14 @@ export class MobileTransactionsRepository {
           })),
       });
       if (sale.cardCopy && sale.cardCopyId) {
+        // Checked again with the real amount: the limit counts this sale too.
+        if (setting?.invoiced && sale.clientId) await assertMayBuyOnCredit(tx, sale.clientId, due, sale.id);
         await chargeCard(tx, sale.cardCopy.cardId, sale.cardCopyId, due, Boolean(setting?.allowCredit), doneBy);
         await releaseCard(tx, sale.cardCopy.cardId);
+      }
+      // A sale on a fleet order line counts as a fill: the line takes what it has left.
+      if (sale.fleetOrderLineId) {
+        await fillFleetLine(tx, { lineId: sale.fleetOrderLineId, transactionId: sale.id, quantity, siteId, servedBy: doneBy, at: new Date() });
       }
       const row = await tx.generalTransaction.update({
         where: { id: sale.id },

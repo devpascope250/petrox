@@ -1,8 +1,7 @@
 import type { FastifyRequest } from "fastify";
-import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
+import { storeUpload } from "../../utils/upload-store.js";
 
 /**
  * Reads a cargo's multipart body, keeping each document under its own name.
@@ -48,8 +47,7 @@ export async function readCargoUpload<T extends Record<string, readonly string[]
     const baseName = path.basename(originalName, extension) || String(slot);
     const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 17);
     const filename = `${baseName}-${stamp}${extension}`;
-    await pipeline(part.file, createWriteStream(path.join(uploadDirectory, filename)));
-    files[slot] = `/uploads/${filename}`;
+    files[slot] = await storeUpload(part.file, filename, path.join(uploadDirectory, filename), `/uploads/${filename}`);
   }
 
   return { fields, files };

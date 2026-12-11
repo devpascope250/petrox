@@ -18,6 +18,20 @@ export const LEGACY_DB = process.env.LEGACY_DB ?? "ikwim_old";
  * over and replayed. The user chose 2025-01-01 (2026-12-08). A calendar day.
  */
 export const HISTORY_FROM = process.env.LEGACY_HISTORY_FROM ?? "2025-01-01";
+
+/**
+ * Where the old system serves its uploaded pictures: a sale's pump display and
+ * plate pictures are `<LEGACY_IMAGES_URL>/<file name>`. They stay there and the
+ * new record keeps the full address (staticUrl leaves an https URL as it is).
+ */
+export const LEGACY_IMAGES_URL = (process.env.LEGACY_IMAGES_URL ?? "https://mis.ikwim.com/api/images").replace(/\/+$/, "");
+/** The old app wrote `404.png` when no picture was taken; that file does not exist. */
+export const NO_OLD_PICTURE = "404.png";
+export function oldImageUrl(name: string | null | undefined): string | null {
+  const file = name?.trim();
+  if (!file || file === NO_OLD_PICTURE) return null;
+  return `${LEGACY_IMAGES_URL}/${encodeURIComponent(file)}`;
+}
 if (!/^\d{4}-\d{2}-\d{2}$/.test(HISTORY_FROM)) throw new Error(`LEGACY_HISTORY_FROM must be a day like 2025-01-01, not "${HISTORY_FROM}"`);
 if (!/^\w+$/.test(LEGACY_DB)) throw new Error(`LEGACY_DB must be a plain schema name, got "${LEGACY_DB}"`);
 

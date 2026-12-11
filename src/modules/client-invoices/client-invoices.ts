@@ -1,3 +1,4 @@
+import { creditStanding } from "./credit-standing.js";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
@@ -126,9 +127,9 @@ const present = (row: Row) => ({
 });
 
 /** A sale that may go on an invoice: on an invoiced card, or unpaid with no card. */
-const billable = (clientId: string, from: Date, to: Date): Prisma.GeneralTransactionWhereInput => ({
+export const billable = (clientId: string, from?: Date, to?: Date): Prisma.GeneralTransactionWhereInput => ({
   clientId, status: "confirmed", invoiceId: null,
-  createdAt: { gte: dayStart(from), lt: dayStart(addDays(to, 1)) },
+  ...(from && to ? { createdAt: { gte: dayStart(from), lt: dayStart(addDays(to, 1)) } } : {}),
   OR: [
     { cardCopy: { is: { card: { is: { cardType: { is: { setting: { is: { invoiced: true } } } } } } } } },
     { cardCopyId: null, generalTransactionPayments: { none: {} } },
@@ -249,7 +250,7 @@ export class ClientInvoices {
       if (s === "open" || s === "due" || s === "overdue") owed[s] += Number(D(i.amountDue).sub(i.paidAmount));
     }
     const [uninvoiced, wallet, pending] = await Promise.all([
-      this.db.generalTransaction.aggregate({ where: billable(clientId, new Date("2000-01-01T00:00:00Z"), new Date("2999-12-31T00:00:00Z")), _sum: { amount: true }, _count: true }),
+      this.db.generalTransaction.aggregate({ where: billable(clientId), _sum: { amount: true }, _count: true }),
       this.db.clientWallet.findFirst({ where: { clientId, status: "active" }, orderBy: { createdAt: "asc" }, select: { id: true, amount: true } }),
       this.db.clientInvoice.aggregate({ where: { clientId, status: "pending" }, _sum: { amountDue: true }, _count: true }),
     ]);
@@ -259,6 +260,8 @@ export class ClientInvoices {
       waitingApproval: { count: pending._count, amount: Number(pending._sum.amountDue ?? 0) },
       notInvoiced: { count: uninvoiced._count, amount: Number(uninvoiced._sum.amount ?? 0) },
       wallet: wallet ? Number(wallet.amount) : null,
+      /** Whether its Postpay/Loyalty cards may buy now, and why not. */
+      credit: await creditStanding(this.db, clientId),
     };
   }
 

@@ -1,0 +1,176 @@
+{
+  "skipped": [
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "2",
+      "reason": "NOTE ORD20260812-192100-557 RAJ965U: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "3",
+      "reason": "NOTE ORD20260812-192100-557 RAJ967U: the order counted 1300.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "4",
+      "reason": "NOTE ORD20260812-192100-557 RAJ964U: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "5",
+      "reason": "NOTE ORD20260812-192100-557 RAJ955U: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "6",
+      "reason": "NOTE ORD20260812-192100-557 RAJ987U: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "7",
+      "reason": "NOTE ORD20260812-192100-557 RAJ201V: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "8",
+      "reason": "NOTE ORD20260812-192100-557 RAJ903H: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "9",
+      "reason": "NOTE ORD20260812-192100-557 RAJ851H: the order counted 1300.00 L, the sale was 300.00 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "10",
+      "reason": "NOTE ORD20260812-192100-557 RAJ884H: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "11",
+      "reason": "NOTE ORD20260812-192100-557 RAJ899H: the order counted 1300.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "12",
+      "reason": "NOTE ORD20260814-115530-719 RAJ211V: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "13",
+      "reason": "NOTE ORD20260815-155647-777 RAJ962U: the order counted 1300.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "14",
+      "reason": "NOTE ORD20260815-155647-777 RAJ879H: the order counted 1300.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "15",
+      "reason": "NOTE ORD20260815-160030-273 RAJ860H: the order counted 1300.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "16",
+      "reason": "NOTE ORD20260815-160345-873 RAJ867H: the order counted 1200.00 L, the sale was 300.00 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "17",
+      "reason": "NOTE ORD20260815-160345-873 RAJ859H: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "18",
+      "reason": "NOTE ORD20260815-160916-590 RAJ868H: the order counted 1300.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "19",
+      "reason": "NOTE ORD20260815-160916-590 RAJ904H: the order counted 1300.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "20",
+      "reason": "NOTE ORD20260815-160916-590 RAJ905H: the order counted 1300.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "21",
+      "reason": "NOTE ORD20260816-172431-324 RAJ876H: the order counted 1100.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "22",
+      "reason": "NOTE ORD20260819-093847-281 RAJ990U: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "23",
+      "reason": "NOTE ORD20260819-093847-281 RAJ979U: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "24",
+      "reason": "NOTE ORD20260819-093847-281 RAJ978U: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "25",
+      "reason": "NOTE ORD20260819-093847-281 RAJ963U: the order counted 1100.00 L, the sale was 300.00 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "26",
+      "reason": "NOTE ORD20260819-093847-281 RAJ952U: the order counted 1200.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "27",
+      "reason": "NOTE ORD20260819-093847-281 RAJ890H: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "28",
+      "reason": "NOTE ORD20260819-093847-281 RAJ885H: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "29",
+      "reason": "NOTE ORD20260819-093847-281 RAJ855H: the order counted 1200.00 L, the sale was 338.23 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "30",
+      "reason": "NOTE ORD20260819-093847-281 RAJ210V: the order counted 1200.00 L, the sale was 307.48 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "57",
+      "reason": "NOTE ORD20260821-131917-259 RAJ969U: the order counted 268.91 L, the sale was 300.00 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "1999",
+      "reason": "NOTE ORD20261103-175937-852 RAJ208V: the order counted 336.96 L, the sale was 0.00 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_order_fulfillments",
+      "oldId": "2402",
+      "reason": "NOTE ORD20261119-181403-342 RAJ904H: the order counted 3000.00 L, the sale was 300.00 L — kept as the order counted it"
+    },
+    {
+      "table": "tbl_orders",
+      "oldId": "-",
+      "reason": "NOTE 131 old orders: 756 trucks, 2625 fills linked to their sales; 32 fills where the order's litres differ from the sale's (kept, listed); 0 fills whose sale is not here; 0 orders whose maker was not carried over (made by the migration actor)"
+    }
+  ],
+  "rejected": [
+    {
+      "table": "tbl_orders",
+      "oldId": "87",
+      "reason": "ORD20261006-123000-264: no trucks on it"
+    }
+  ]
+}

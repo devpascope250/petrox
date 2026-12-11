@@ -1,10 +1,9 @@
 import type { FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
 import { AppError } from "../../../utils/errors.js";
+import { storeUpload, uploadDirectory } from "../../../utils/upload-store.js";
 
 const IMAGES = new Set([".png", ".jpg", ".jpeg", ".webp"]);
 const DOCUMENTS = new Set([...IMAGES, ".pdf"]);
@@ -24,11 +23,11 @@ export interface MobileForm {
   discard: () => Promise<void>;
 }
 
-const uploadDirectory = () => path.join(process.cwd(), "uploads");
 
 /**
  * Reads a POS request sent as multipart/form-data: plain text fields, and
- * the pictures and documents named in `rules`, each saved under `/uploads`.
+ * the pictures and documents named in `rules`: pictures to the picture store
+ * (IMAGE_UPLOAD_URL) when one is set, everything else under `/uploads`.
  * If reading fails part way, what was already saved is removed.
  */
 export async function readMobileForm(request: FastifyRequest, rules: FileRules, maxFiles = 12): Promise<MobileForm> {
@@ -66,10 +65,12 @@ export async function readMobileForm(request: FastifyRequest, rules: FileRules, 
       const baseName = (path.basename(originalName, extension) || part.fieldname).replace(/[^\w.-]+/g, "_").slice(0, 60);
       const filename = `${baseName}-${Date.now()}-${randomUUID()}${extension}`;
       const target = path.join(uploadDirectory(), filename);
+      // A picture goes to the picture store (upload.ikwim.com) when one is set; it is
+      // only ever added there, so `discard` removes local files alone.
       saved.push(target);
-      await pipeline(part.file, createWriteStream(target));
+      const url = await storeUpload(part.file, filename, target, `/uploads/${filename}`);
       if (part.file.truncated) throw new AppError(413, "FILE_TOO_LARGE", `${part.fieldname} is too large`);
-      files[part.fieldname] = `/uploads/${filename}`;
+      files[part.fieldname] = url;
     }
   } catch (error) {
     await discard();

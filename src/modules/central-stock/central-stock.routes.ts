@@ -9,10 +9,8 @@ import {
   parseInput,
   t1ExtraStatusPamasSchema,
 } from "../../shared/validation/index.js";
-import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
 import { CentralStockService } from "./central-stock.service.js";
 import { CentralStockRepository } from "./central-stock.repository.js";
 import { StockClearanceRepository } from "../stock clearance/clearance.repository.js";
@@ -26,6 +24,7 @@ import {
   stockReconciliationsBodySchema,
   stockTransactionSchema,
 } from "./central-stock.schema.js";
+import { storeUpload } from "../../utils/upload-store.js";
 const routes: FastifyPluginAsync = async (app) => {
   const service = new CentralStockService(new CentralStockRepository(app.prisma), app.config);
   // The client raises a clearance here rather than on `/stock-clearances`, so
@@ -60,6 +59,7 @@ const routes: FastifyPluginAsync = async (app) => {
             filename: string;
             mimetype: string;
             path: string;
+            url: string;
           }
         | undefined;
 
@@ -87,9 +87,10 @@ const routes: FastifyPluginAsync = async (app) => {
 
           const filepath = path.join(uploadDir, filename);
 
-          await pipeline(part.file, createWriteStream(filepath));
+          const storedUrl = await storeUpload(part.file, filename, filepath, `/uploads/${filename}`);
 
           uploadedFile = {
+            url: storedUrl,
             originalName: part.filename,
             filename,
             mimetype: part.mimetype,
@@ -100,7 +101,7 @@ const routes: FastifyPluginAsync = async (app) => {
 
       const input = parseInput(createCentralStockSchema, {...fields, createdBy: request.contextUser?.userId});
       if (uploadedFile) {
-        input.supportingDocUrl = `/uploads/${uploadedFile.filename}`;
+        input.supportingDocUrl = uploadedFile.url;
       }
 
       const cargo = await service.create(input);

@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { nonEmptyNameSchema, paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, ConflictError, NotFoundError, forbidden } from "../../utils/errors.js";
+import { storeUpload } from "../../utils/upload-store.js";
 
 /**
  * Paying a quotation, between sending it and making the order.
@@ -103,8 +102,7 @@ export async function readPaymentForm(request: FastifyRequest) {
     const extension = path.extname(original);
     const base = (path.basename(original, extension) || "proof").replace(/[^\w.-]+/g, "-").slice(0, 60);
     const name = `payment-${base}-${Date.now()}-${randomUUID()}${extension}`;
-    await pipeline(part.file, createWriteStream(path.join(directory, name)));
-    proofUrl = `/uploads/${name}`;
+    proofUrl = await storeUpload(part.file, name, path.join(directory, name), `/uploads/${name}`);
   }
   return { fields, proofUrl };
 }

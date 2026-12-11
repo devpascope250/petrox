@@ -1,10 +1,9 @@
 import type { FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
 import { AppError } from "../../utils/errors.js";
+import { storeUpload } from "../../utils/upload-store.js";
 
 /** A payment's proof is a slip, a receipt or a screenshot. */
 const ALLOWED = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp"]);
@@ -49,8 +48,7 @@ export async function parseFuelSaleMultipart(request: FastifyRequest) {
     }
     const baseName = (path.basename(originalName, path.extname(originalName)) || "reference").replace(/[^\w.-]+/g, "_");
     const filename = `${baseName}-${Date.now()}-${randomUUID()}${extension}`;
-    await pipeline(part.file, createWriteStream(path.join(uploadDirectory, filename)));
-    documents.set(Number(index), `/uploads/${filename}`);
+    documents.set(Number(index), await storeUpload(part.file, filename, path.join(uploadDirectory, filename), `/uploads/${filename}`));
   }
 
   if (!payload || typeof payload !== "object") {

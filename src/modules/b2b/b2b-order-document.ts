@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
-import { uploadPath, type DocumentCompany } from "../central stock Orders/loading-order-document.js";
+import { imageAddressesIn, preloadUploadImages, uploadPath, type DocumentCompany } from "../central stock Orders/loading-order-document.js";
 import { SIGNED_TYPES, authorizationState } from "./b2b-authorization.js";
 
 type Doc = InstanceType<typeof PDFDocument>;
@@ -443,7 +443,12 @@ function renderReExport(doc: Doc, order: B2BOrderDocumentData, company: Document
  * Re-export`) as a PDF, laid out like the company's own forms, on its
  * letterhead.
  */
-export function renderB2BOrderPdf(order: B2BOrderDocumentData, company: DocumentCompany): Promise<Buffer> {
+export async function renderB2BOrderPdf(order: B2BOrderDocumentData, company: DocumentCompany): Promise<Buffer> {
+  await preloadUploadImages(imageAddressesIn([order, company]));
+  return drawB2BOrderPdf(order, company);
+}
+
+function drawB2BOrderPdf(order: B2BOrderDocumentData, company: DocumentCompany): Promise<Buffer> {
   /*
    * Top and bottom margins of 0: every position on the page is laid out here,
    * so pdfkit must never decide on its own that text has run off the bottom

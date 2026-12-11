@@ -27,7 +27,8 @@
  *   the product           → itemId (the tank's; for a placed sale, the old item assign's)
  *   the tank's site       → siteId
  *   client_id, card_id    → clientId, cardCopyId (card_id is a tbl_card_copy id)
- *   plate_no              → platNumber; plate_image stays on the old server (listed, not copied)
+ *   plate_no              → platNumber; image / plate_image → displayPictureUrl / platePictureUrl,
+ *                           the old server's address (the files stay there; 404.png = none)
  *   quantity/price/amount → as they are: `amount` is what was charged, even where it is not quantity × price
  *   discount_amt          → discountAmount, discountRate = % of the amount (the new rate is a percentage)
  *   subsidy_rate/amt      → subsidyRate/subsidyAmount, subsidyId = the subsidy in force for the product that day
@@ -43,12 +44,12 @@
  * fresher export loaded over the same map) adds only the sales it has not carried over yet.
  */
 import { randomUUID } from "node:crypto";
-import { HISTORY_FROM, LEGACY_DB, migrationActor, readOld, type IdMap, type Report, type Tx } from "../context.js";
+import { HISTORY_FROM, LEGACY_DB, migrationActor, oldImageUrl, readOld, type IdMap, type Report, type Tx } from "../context.js";
 
 type Old = {
   id: number; code: string | null; tank: number | null; pump: number | null; nozzle: number | null;
   ntank: number | null; npump: number | null; nnozzle: number | null;
-  client: number | null; card: number | null; plate: string | null; image: string | null;
+  client: number | null; card: number | null; plate: string | null; image: string | null; display: string | null;
   quantity: number; price: number; amount: number; site: number; discount: number | null; pay: number | null;
   user: number | null; shift: string | null; created: Date; tdate: Date | null; reason: string | null; comment: string | null;
   print: number | null; app: string | null; subRate: number | null; subAmt: number | null; ebm: string | null; assign: number | null;
@@ -120,7 +121,7 @@ export async function migrateFuelHistory(tx: Tx, ids: IdMap, report: Report) {
   const rows = await readOld<Old>(tx, `
     SELECT t.trans_id id, t.trans_code code, t.tank_id tank, t.pump_id pump, t.nozzle_id nozzle,
       n.tank ntank, n.pump npump, n.nozzle nnozzle,
-      t.client_id client, t.card_id card, t.plate_no plate, t.plate_image image,
+      t.client_id client, t.card_id card, t.plate_no plate, t.plate_image image, t.image display,
       t.quantity, t.price, t.amount, t.site_id site, t.discount_amt discount, t.pay_mode pay, t.user_id user, t.shift_id shift,
       t.createdAt created, t.trans_date tdate, t.reason, t.comment, t.print_status print, t.app_version app,
       t.subsidy_rate subRate, t.subsidy_amt subAmt, t.ebm_slip_no ebm, t.assign_id assign
@@ -193,7 +194,7 @@ export async function migrateFuelHistory(tx: Tx, ids: IdMap, report: Report) {
     if (Number(r.card) > 0 && !copy) tally.cardMissing++;
     if (!userId) tally.noUser++;
     if (!shiftId) tally.noShift++;
-    if (r.image) tally.images++;
+    if (oldImageUrl(r.image) || oldImageUrl(r.display)) tally.images++;
 
     const code0 = r.code?.trim();
     let code = !code0 ? `OLD-${r.id}` : (seen.get(code0)! > 1 ? `${code0}-${r.id}` : code0);
@@ -222,7 +223,7 @@ export async function migrateFuelHistory(tx: Tx, ids: IdMap, report: Report) {
       id, transactionCode: code, itemId: tank.itemId, cuveId, pumpId, nozzleId, clientId, cardCopyId: copy ? BigInt(copy) : null,
       platNumber: r.plate?.trim() || null, siteId, ...columns, shiftId, doneBy: userId,
       reason: r.reason || null, comments: r.comment || null, printStatus: Number(r.print) > 0, appVersion: r.app || null,
-      ebmSlipNo: r.ebm?.trim() || null, status: "confirmed", confirmedAt: createdAt, createdAt,
+      ebmSlipNo: r.ebm?.trim() || null, platePictureUrl: oldImageUrl(r.image), displayPictureUrl: oldImageUrl(r.display), status: "confirmed", confirmedAt: createdAt, createdAt,
     });
     if (accountId) out.payments.push({ id: randomUUID(), transactionId: id, accountId, amount: money(amount), reference, createdAt });
     out.fuelSales.push({
@@ -263,5 +264,5 @@ export async function migrateFuelHistory(tx: Tx, ids: IdMap, report: Report) {
     + `with no pump on the old sale, placed from: its nozzle_trans row ${tally.fromNozzleTrans}, the seller's rota ${tally.fromSellerRota}, the site shift's rota ${tally.fromSiteRota}, the site's tank ${tally.fromSiteTank}; ${tally.noTank} could not be placed (rejected, listed); ${tally.cardMissing} card sales whose card copy was not carried over; `
     + `${tally.noUser} by a user not carried over (recorded by the migration); ${tally.shiftFromTime} given their shift by the time of the sale, ${tally.noShift} still with no shift; `
     + `${tally.siteDiffers} where the sale's site is not its tank's (the tank's is used); ${tally.amountDiffers} where amount ≠ quantity × price by more than 50 (kept as charged); `
-    + `${tally.images} plate pictures left on the old server; ${tally.noAccount} with no account. Card and tank balances are not moved.` });
+    + `${tally.images} with pictures linked on the old server; ${tally.noAccount} with no account. Card and tank balances are not moved.` });
 }

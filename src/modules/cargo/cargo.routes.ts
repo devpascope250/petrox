@@ -13,10 +13,9 @@ import {
   cargoListQuerySchema, changeCargoDepotSchema, createCargoSchema, fileSchema, returnCargoSchema,
 } from "./cargo.schema.js";
 import { readCargoUpload } from "./cargo-upload.js";
-import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
+import { storeUpload } from "../../utils/upload-store.js";
 
 const routes: FastifyPluginAsync = async (app) => {
   const service = new CargoService(new CargoRepository(app.prisma), app.config);
@@ -94,6 +93,7 @@ const routes: FastifyPluginAsync = async (app) => {
             filename: string;
             mimetype: string;
             path: string;
+            url: string;
           }
         | undefined;
 
@@ -121,9 +121,10 @@ const routes: FastifyPluginAsync = async (app) => {
 
           const filepath = path.join(uploadDir, filename);
 
-          await pipeline(part.file, createWriteStream(filepath));
+          const storedUrl = await storeUpload(part.file, filename, filepath, `/uploads/${filename}`);
 
           uploadedFile = {
+            url: storedUrl,
             originalName: part.filename,
             filename,
             mimetype: part.mimetype,
@@ -135,7 +136,7 @@ const routes: FastifyPluginAsync = async (app) => {
       const input = parseInput(createCargoSchema, fields);
 
       if (uploadedFile) {
-        input.supportingDocUrl = `/uploads/${uploadedFile.filename}`;
+        input.supportingDocUrl = uploadedFile.url;
       }
 
       const cargo = await service.update(

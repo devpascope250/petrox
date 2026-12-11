@@ -23,9 +23,47 @@ const day = (value: Date | null | undefined) =>
     ? value.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
     : "—";
 
-/** An uploaded file's place on disk, or null when it is not there to embed. */
-export function uploadPath(stored: string | null | undefined) {
+/**
+ * Pictures kept on the picture store (upload.ikwim.com), fetched before a
+ * document is drawn: drawing is synchronous, so they must already be here.
+ */
+const remoteImages = new Map<string, Buffer>();
+const REMOTE_CACHE = 200;
+
+/** Fetches the remote pictures among `stored` (logo, signatures) so uploadPath can embed them. */
+export async function preloadUploadImages(stored: Array<string | null | undefined>) {
+  const wanted = [...new Set(stored.filter((u): u is string => Boolean(u && /^https?:\/\//i.test(u) && !remoteImages.has(u))))];
+  await Promise.all(wanted.map(async (url) => {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) return;
+      if (remoteImages.size >= REMOTE_CACHE) remoteImages.delete(remoteImages.keys().next().value!);
+      remoteImages.set(url, Buffer.from(await response.arrayBuffer()));
+    } catch {
+      // Printed without it, as with a file missing on disk.
+    }
+  }));
+}
+
+/** Every logo and signature address in a document's data. */
+export function imageAddressesIn(value: unknown, found: string[] = []): string[] {
+  if (Array.isArray(value)) value.forEach((v) => imageAddressesIn(v, found));
+  else if (value && typeof value === "object" && !(value instanceof Date)) {
+    for (const [key, v] of Object.entries(value)) {
+      if ((key === "signatureUrl" || key === "logoPath") && typeof v === "string") found.push(v);
+      else imageAddressesIn(v, found);
+    }
+  }
+  return found;
+}
+
+/**
+ * An uploaded picture to embed: its place on disk, its bytes when it is on the
+ * picture store (fetched by preloadUploadImages), or null when it is not there.
+ */
+export function uploadPath(stored: string | null | undefined): string | Buffer | null {
   if (!stored) return null;
+  if (/^https?:\/\//i.test(stored)) return remoteImages.get(stored) ?? null;
   const name = path.basename(stored);
   const full = path.join(process.cwd(), "uploads", name);
   return existsSync(full) ? full : null;
@@ -109,7 +147,15 @@ export type LoadingOrderDocumentData = Awaited<ReturnType<typeof loadingOrderFor
  * working paper, not an instruction to load, and printing partial signatures
  * invites it to be treated as one.
  */
-export function renderLoadingOrderPdf(
+export async function renderLoadingOrderPdf(
+  order: LoadingOrderDocumentData,
+  company: DocumentCompany,
+): Promise<Buffer> {
+  await preloadUploadImages(imageAddressesIn([order, company]));
+  return drawLoadingOrderPdf(order, company);
+}
+
+function drawLoadingOrderPdf(
   order: LoadingOrderDocumentData,
   company: DocumentCompany,
 ): Promise<Buffer> {

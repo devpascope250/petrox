@@ -150,8 +150,27 @@ export class MobileCardsRepository {
       cars: (holding?.clientCarCardAssignments ?? []).map(({ assignedAt, clientCar }) => ({
         ...clientCar, tancapacity: Number(clientCar.tancapacity), assignedAt,
       })),
-
+      /**
+       * Fleet orders on this card with litres left, per truck (the old
+       * orders/verify): a sale for one of these plates is served against its
+       * line and may take at most `remaining`. `site` null = any station.
+       */
+      fleetOrders: await this.openFleetLines(own.id),
     };
+  }
+
+  private async openFleetLines(cardId: bigint) {
+    const today = new Date(`${new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10)}T00:00:00Z`);
+    const lines = await this.db.fleetOrderLine.findMany({
+      where: { status: "waiting", order: { cardId, status: "approved", OR: [{ validUntil: null }, { validUntil: { gte: today } }] } },
+      select: { id: true, plateNo: true, quantity: true, served: true,
+        order: { select: { orderNo: true, validUntil: true, site: { select: { id: true, name: true } } } } },
+      orderBy: [{ order: { createdAt: "asc" } }, { plateNo: "asc" }],
+    });
+    return lines.filter((l) => l.quantity.gt(l.served)).map((l) => ({
+      lineId: l.id, orderNo: l.order.orderNo, plateNo: l.plateNo, ordered: Number(l.quantity), served: Number(l.served),
+      remaining: Number(l.quantity.sub(l.served)), validUntil: l.order.validUntil?.toISOString().slice(0, 10) ?? null, site: l.order.site,
+    }));
   }
 
   /**

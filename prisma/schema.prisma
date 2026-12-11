@@ -208,13 +208,17 @@ model User {
   approvalDecisions            ApprovalDecision[]         @relation("ApprovalDecisionUser")
   approvalLinks                ApprovalLink[]             @relation("ApprovalLinkUser")
   walletDeposits               WalletDeposit[]            @relation("WalletDepositCreator")
+  invoicesCreated              ClientInvoice[]            @relation("ClientInvoiceCreator")
+  invoiceLinesRejected         ClientInvoiceLine[]        @relation("ClientInvoiceLineRejecter")
+  invoicePaymentsCreated       ClientInvoicePayment[]     @relation("ClientInvoicePaymentCreator")
+  fleetOrdersCreated           FleetOrder[]               @relation("FleetOrderCreator")
+  fleetOrdersApproved          FleetOrder[]               @relation("FleetOrderApprover")
+  fleetOrdersCancelled         FleetOrder[]               @relation("FleetOrderCanceller")
+  fleetOrderFills              FleetOrderFill[]           @relation("FleetOrderFillServer")
 
   @@index([roleId])
   @@index([siteId])
   @@index([officeId])
-  invoicesCreated        ClientInvoice[]          @relation("ClientInvoiceCreator")
-  invoiceLinesRejected   ClientInvoiceLine[]      @relation("ClientInvoiceLineRejecter")
-  invoicePaymentsCreated ClientInvoicePayment[]   @relation("ClientInvoicePaymentCreator")
 }
 
 enum UserPositions {
@@ -227,29 +231,37 @@ enum UserPositions {
 }
 
 model Client {
-  id                  String               @id @default(uuid())
-  clientCode          String               @unique
+  id                  String                 @id @default(uuid())
+  clientCode          String                 @unique
   name                String?
   phone               String?
   email               String?
   idTino              String?
   province            String?
-  proviceLocation     Location?            @relation("ProviceLocationsRef", fields: [province], references: [id], onDelete: SetNull)
+  proviceLocation     Location?              @relation("ProviceLocationsRef", fields: [province], references: [id], onDelete: SetNull)
   district            String?
-  districtLocation    Location?            @relation("DistrictLocationRef", fields: [district], references: [id], onDelete: SetNull)
+  districtLocation    Location?              @relation("DistrictLocationRef", fields: [district], references: [id], onDelete: SetNull)
   sector              String?
-  sectorLocation      Location?            @relation("SectorLocationRef", fields: [sector], references: [id], onDelete: SetNull)
-  status              Boolean              @default(true)
+  sectorLocation      Location?              @relation("SectorLocationRef", fields: [sector], references: [id], onDelete: SetNull)
+  status              Boolean                @default(true)
   /// Whether this client may earn a subsidy at all. The car at the pump must
   /// be allowed one too, so both flags have to be on.
-  subsidyAllowed      Boolean              @default(false)
+  subsidyAllowed      Boolean                @default(false)
   /// Postpay terms: how far its Postpay cards may spend before they lock (old limitation_amount).
-  creditLimit         Decimal?             @db.Decimal(18, 2)
+  creditLimit         Decimal?               @db.Decimal(18, 2)
   /// An approved invoice is due this many days after it is issued (old payment_days).
   paymentDays         Int?
   /// Still unpaid this many days after it fell due, it is overdue and the cards are blocked (old overduepyt).
   overdueDays         Int?
   termsSetAt          DateTime?
+  /// Blocked because an invoice went overdue: its invoiced cards cannot buy. Stays
+  /// after payment until someone unblocks it (creditUnblockedAt).
+  creditBlockedAt     DateTime?
+  creditBlockReason   String?                @db.Text
+  /// The last manual unblock: only invoices overdue after it block again.
+  creditUnblockedAt   DateTime?
+  creditUnblockedBy   String?
+  creditUnblockNote   String?                @db.Text
   /// The client's PIN, hashed: they enter it at the pump to pay with their coupons.
   pinHash             String?
   users               User[]
@@ -263,6 +275,7 @@ model Client {
   walletDeposits      WalletDeposit[]
   invoices            ClientInvoice[]
   invoicePayments     ClientInvoicePayment[]
+  fleetOrders         FleetOrder[]
 }
 
 model RefreshToken {
@@ -1465,6 +1478,8 @@ model TblSite {
   lubBaySales           LubBaySale[]
   lubBayTransferReturns LubBayTransferReturn[]
   lubBayRequisitions    LubBayRequisition[]
+  fleetOrders           FleetOrder[]
+  fleetOrderFills       FleetOrderFill[]
 
   @@index([id])
 }
@@ -1798,7 +1813,7 @@ model CompanyAccount {
   lubBayPoPayments           LubBayPoPayment[]
   lubBaySalePayments         LubBaySalePayment[]
   walletDeposits             WalletDeposit[]
-  invoicePayments    ClientInvoicePayment[]
+  invoicePayments            ClientInvoicePayment[]
 }
 
 enum CompanyAccountType {
@@ -1879,6 +1894,7 @@ model Card {
   originalCards  CardCopy[]      @relation("originalCards")
   copyCards      CardCopy[]      @relation("copyCardFromCard")
   walletDeposits WalletDeposit[]
+  fleetOrders    FleetOrder[]
 
   @@index([cardNumber])
   @@index([cardTypeId])
@@ -1914,7 +1930,9 @@ model CardSetting {
   /// The card may be used past its balance, to be settled later (postpaid).
   allowCredit         Boolean          @default(false)
   /// Its sales are billed on the client's invoice (Postpay, Loyalty) rather than
-  /// paid ahead from the wallet (Prepay: the client gets a statement).
+  /// paid ahead from the wallet (Prepay: the client gets a statement). Such a card
+  /// also follows the client's credit: locked past the limit or with an invoice
+  /// due, blocked once one is overdue.
   invoiced            Boolean          @default(false)
   /// Spending is capped at `limitAmount` per `limitPeriod`.
   hasLimit            Boolean          @default(false)
@@ -2440,6 +2458,11 @@ model GeneralTransaction {
   /// The invoice it is billed on, while it is (a rejected line frees it). Empty = not invoiced.
   invoiceId                  String?
   invoice                    ClientInvoice?              @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  /// The fleet order line this sale is served against, from initiate until it
+  /// is confirmed (it then has a fill) — kept after, for the record.
+  fleetOrderLineId           String?
+  fleetOrderLine             FleetOrderLine?             @relation(fields: [fleetOrderLineId], references: [id], onDelete: SetNull)
+  fleetOrderFill             FleetOrderFill?             @relation("FleetOrderFillSale")
 
   @@index([invoiceId])
   @@index([clientId, invoiceId])
@@ -4484,35 +4507,35 @@ enum ClientInvoiceLineKind {
 /// credit sales not yet on an invoice. Verify → Approve; paid by
 /// ClientInvoicePayment. What it says is copied on its lines and never changes.
 model ClientInvoice {
-  id           String              @id @default(uuid())
+  id           String                    @id @default(uuid())
   /// `INV-2026-0001`; old ones keep their code.
-  invoiceNo    String              @unique @db.VarChar(64)
+  invoiceNo    String                    @unique @db.VarChar(64)
   clientId     String
-  client       Client              @relation(fields: [clientId], references: [id])
-  periodFrom   DateTime            @db.Date
-  periodTo     DateTime            @db.Date
+  client       Client                    @relation(fields: [clientId], references: [id])
+  periodFrom   DateTime                  @db.Date
+  periodTo     DateTime                  @db.Date
   /// The day it is dated (the old invoice_date).
-  issuedOn     DateTime            @db.Date
+  issuedOn     DateTime                  @db.Date
   /// Of the lines still on it.
-  total        Decimal             @default(0) @db.Decimal(18, 2)
-  discount     Decimal             @default(0) @db.Decimal(18, 2)
-  subsidy      Decimal             @default(0) @db.Decimal(18, 2)
+  total        Decimal                   @default(0) @db.Decimal(18, 2)
+  discount     Decimal                   @default(0) @db.Decimal(18, 2)
+  subsidy      Decimal                   @default(0) @db.Decimal(18, 2)
   /// What the client pays: total − discount − subsidy (as the old invoices were paid).
-  amountDue    Decimal             @default(0) @db.Decimal(18, 2)
-  paidAmount   Decimal             @default(0) @db.Decimal(18, 2)
+  amountDue    Decimal                   @default(0) @db.Decimal(18, 2)
+  paidAmount   Decimal                   @default(0) @db.Decimal(18, 2)
   paidAt       DateTime?
   /// Set at approval from the client's terms: due, then overdue. Empty = no terms.
-  dueOn        DateTime?           @db.Date
-  overdueOn    DateTime?           @db.Date
-  status       ClientInvoiceStatus @default(pending)
-  approvalStep Int                 @default(0)
+  dueOn        DateTime?                 @db.Date
+  overdueOn    DateTime?                 @db.Date
+  status       ClientInvoiceStatus       @default(pending)
+  approvalStep Int                       @default(0)
   decidedAt    DateTime?
-  closeReason  String?             @db.Text
-  note         String?             @db.Text
+  closeReason  String?                   @db.Text
+  note         String?                   @db.Text
   createdBy    String
-  creator      User                @relation("ClientInvoiceCreator", fields: [createdBy], references: [id])
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  creator      User                      @relation("ClientInvoiceCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
   lines        ClientInvoiceLine[]
   sales        GeneralTransaction[]
   allocations  ClientInvoiceAllocation[]
@@ -4523,30 +4546,30 @@ model ClientInvoice {
 }
 
 model ClientInvoiceLine {
-  id             String                @id @default(uuid())
-  invoiceId      String
-  invoice        ClientInvoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  kind           ClientInvoiceLineKind
+  id            String                @id @default(uuid())
+  invoiceId     String
+  invoice       ClientInvoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  kind          ClientInvoiceLineKind
   /// The sale it bills (kept after a rejection, for the trail).
-  transactionId  String?
+  transactionId String?
   /// An old service, until services move over.
-  oldServiceId   Int?
-  saleDate       DateTime
-  siteName       String?               @db.VarChar(191)
-  plate          String?               @db.VarChar(64)
-  card           String?               @db.VarChar(64)
-  product        String                @db.VarChar(191)
-  quantity       Decimal               @default(0) @db.Decimal(18, 2)
-  unitPrice      Decimal               @default(0) @db.Decimal(18, 2)
-  amount         Decimal               @db.Decimal(18, 2)
-  discount       Decimal               @default(0) @db.Decimal(18, 2)
-  subsidy        Decimal               @default(0) @db.Decimal(18, 2)
+  oldServiceId  Int?
+  saleDate      DateTime
+  siteName      String?               @db.VarChar(191)
+  plate         String?               @db.VarChar(64)
+  card          String?               @db.VarChar(64)
+  product       String                @db.VarChar(191)
+  quantity      Decimal               @default(0) @db.Decimal(18, 2)
+  unitPrice     Decimal               @default(0) @db.Decimal(18, 2)
+  amount        Decimal               @db.Decimal(18, 2)
+  discount      Decimal               @default(0) @db.Decimal(18, 2)
+  subsidy       Decimal               @default(0) @db.Decimal(18, 2)
   /// Taken off for correction: the sale is free to go on another invoice.
-  rejected       Boolean               @default(false)
-  rejectComment  String?               @db.Text
-  rejectedBy     String?
-  rejecter       User?                 @relation("ClientInvoiceLineRejecter", fields: [rejectedBy], references: [id])
-  rejectedAt     DateTime?
+  rejected      Boolean               @default(false)
+  rejectComment String?               @db.Text
+  rejectedBy    String?
+  rejecter      User?                 @relation("ClientInvoiceLineRejecter", fields: [rejectedBy], references: [id])
+  rejectedAt    DateTime?
 
   @@index([invoiceId])
   @@index([transactionId])
@@ -4596,4 +4619,112 @@ model ClientInvoiceAllocation {
 
   @@index([paymentId])
   @@index([invoiceId])
+}
+
+/// A fleet order (old "client order", tbl_orders): a client sets litres per truck
+/// on one of its cards; the trucks are served against their lines at the pump,
+/// in as many fills as it takes. Made and approved in the client's own login.
+model FleetOrder {
+  id           String           @id @default(uuid())
+  /// ORD20261202-122256-718, as the old system numbered them.
+  orderNo      String           @unique @db.VarChar(64)
+  clientId     String
+  client       Client           @relation(fields: [clientId], references: [id])
+  /// The card the trucks are served on: the physical card scanned at the pump.
+  cardId       BigInt
+  card         Card             @relation(fields: [cardId], references: [id])
+  /// Only this station may serve it; null = any station.
+  siteId       String?
+  site         TblSite?         @relation(fields: [siteId], references: [id])
+  /// The last day it may be served on (inclusive); null = no end.
+  validUntil   DateTime?        @db.Date
+  note         String?          @db.Text
+  /// The client's own order paper (PDF or picture).
+  documentUrl  String?          @db.VarChar(512)
+  status       FleetOrderStatus @default(pending)
+  createdBy    String
+  creator      User             @relation("FleetOrderCreator", fields: [createdBy], references: [id])
+  approvedBy   String?
+  approver     User?            @relation("FleetOrderApprover", fields: [approvedBy], references: [id])
+  approvedAt   DateTime?
+  cancelledBy  String?
+  canceller    User?            @relation("FleetOrderCanceller", fields: [cancelledBy], references: [id])
+  cancelledAt  DateTime?
+  cancelReason String?          @db.Text
+  /// When the last line was served in full.
+  fulfilledAt  DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  lines        FleetOrderLine[]
+  fills        FleetOrderFill[]
+
+  @@index([clientId, status])
+  @@index([cardId, status])
+}
+
+/// pending: made, not yet approved · approved: may be served (partly served shows
+/// as "in progress") · fulfilled: every line served · cancelled.
+enum FleetOrderStatus {
+  pending
+  approved
+  fulfilled
+  cancelled
+}
+
+/// One truck on an order (old tbl_order_items): its plate and the litres it may take.
+model FleetOrderLine {
+  id            String               @id @default(uuid())
+  orderId       String
+  order         FleetOrder           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  plateNo       String               @db.VarChar(50)
+  /// Litres ordered; for a full tank, the tank's capacity.
+  quantity      Decimal              @db.Decimal(12, 2)
+  served        Decimal              @default(0) @db.Decimal(12, 2)
+  isFullTank    Boolean              @default(false)
+  tankCapacity  Decimal?             @db.Decimal(12, 2)
+  status        FleetOrderLineStatus @default(waiting)
+  firstServedAt DateTime?
+  lastServedAt  DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  fills         FleetOrderFill[]
+  /// Sales opened against this line and not yet confirmed or cancelled.
+  openSales     GeneralTransaction[]
+
+  @@unique([orderId, plateNo])
+  @@index([plateNo])
+}
+
+/// waiting: nothing served · served: all its litres · partial: closed part-served
+/// (its order cancelled) · cancelled: closed before any was served.
+enum FleetOrderLineStatus {
+  waiting
+  served
+  partial
+  cancelled
+}
+
+/// One fill against a line (old tbl_order_fulfillments): a confirmed sale.
+model FleetOrderFill {
+  id            String             @id @default(uuid())
+  orderId       String
+  order         FleetOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  lineId        String
+  line          FleetOrderLine     @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  transactionId String             @unique
+  transaction   GeneralTransaction @relation("FleetOrderFillSale", fields: [transactionId], references: [id])
+  quantity      Decimal            @db.Decimal(12, 2)
+  balanceBefore Decimal            @db.Decimal(12, 2)
+  balanceAfter  Decimal            @db.Decimal(12, 2)
+  siteId        String?
+  site          TblSite?           @relation(fields: [siteId], references: [id])
+  servedBy      String?
+  server        User?              @relation("FleetOrderFillServer", fields: [servedBy], references: [id])
+  servedAt      DateTime
+  /// Why an old fill was carried over differently (e.g. litres differ from its sale).
+  note          String?            @db.Text
+  createdAt     DateTime           @default(now())
+
+  @@index([lineId])
+  @@index([orderId])
 }

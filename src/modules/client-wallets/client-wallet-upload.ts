@@ -1,9 +1,8 @@
 import type { FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
+import { storeUpload } from "../../utils/upload-store.js";
 
 export async function parseWalletMovementMultipart(request: FastifyRequest) {
   const fields: Record<string, unknown> = {};
@@ -26,8 +25,7 @@ export async function parseWalletMovementMultipart(request: FastifyRequest) {
     const extension = path.extname(originalName);
     const baseName = path.basename(originalName, extension) || "supporting-document";
     const filename = `${baseName}-${Date.now()}-${randomUUID()}${extension}`;
-    await pipeline(part.file, createWriteStream(path.join(uploadDirectory, filename)));
-    uploadedDocUrl = `/uploads/${filename}`;
+    uploadedDocUrl = await storeUpload(part.file, filename, path.join(uploadDirectory, filename), `/uploads/${filename}`);
   }
 
   return uploadedDocUrl ? { ...fields, supportingDocUrl: uploadedDocUrl } : fields;

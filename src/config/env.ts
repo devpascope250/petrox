@@ -54,6 +54,14 @@ const schema = z.object({
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
   /** Public base address of the server, put in front of `/uploads/…` paths sent to the POS. */
   STATIC_URL: z.url().optional().transform((value) => value?.replace(/\/+$/, "")),
+  /**
+   * The picture store (upload.ikwim.com): every uploaded picture is sent to
+   * `<IMAGE_UPLOAD_URL>/upload` and kept as `<IMAGE_UPLOAD_URL>/images/<name>`.
+   * Documents (PDF) stay in ./uploads. Empty = pictures stay in ./uploads too.
+   */
+  IMAGE_UPLOAD_URL: unset(z.url()).transform((value) => value?.replace(/\/+$/, "")),
+  /** Key for the picture store, when it asks for one (its config.php `upload_key`). */
+  IMAGE_UPLOAD_KEY: unset(z.string()),
 
   /**
    * Database backups. Without BACKUP_ENCRYPTION_KEY (32 random bytes, base64:

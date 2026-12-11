@@ -1,3 +1,4 @@
+import { unblockCredit } from "./credit-standing.js";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { registerApprovalHandler } from "../approvals/approvals.js";
@@ -34,6 +35,13 @@ export const clientInvoiceRoutes: FastifyPluginAsync = async (app) => {
     success(await invoices.account(parseInput(z.object({ clientId: uuidSchema }), request.params).clientId)));
   app.put("/accounts/:clientId/terms", { preHandler: [app.authenticate, terms] }, async (request) =>
     success(await invoices.setTerms(parseInput(z.object({ clientId: uuidSchema }), request.params).clientId, parseInput(termsSchema, request.body))));
+  // Lifts an overdue block by hand; the note says why (paid, promised, agreed).
+  app.post("/accounts/:clientId/unblock", { preHandler: [app.authenticate, terms] }, async (request) => {
+    const { clientId } = parseInput(z.object({ clientId: uuidSchema }), request.params);
+    const { note } = parseInput(z.object({ note: z.string().trim().min(3).max(500) }), request.body);
+    await unblockCredit(app.prisma, clientId, user(request), note);
+    return success(await invoices.account(clientId));
+  });
   app.get("/preview", { preHandler: [app.authenticate, make] }, async (request) =>
     success(await invoices.preview(parseInput(periodSchema, request.query))));
 
