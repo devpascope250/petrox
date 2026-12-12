@@ -96,7 +96,10 @@ export const stockStatusPamasSchema = z.object({status: z.enum(StockStatus)})
 export const planStatusParamsSchema = z.object({status: z.enum(PlanStatus) });
 export const paginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20)
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  /** A column to sort by, as a path from the listed record (see `sortedBy`). */
+  sortBy: z.string().max(80).optional(),
+  sortDir: z.enum(["asc", "desc"]).optional(),
 });
 
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;

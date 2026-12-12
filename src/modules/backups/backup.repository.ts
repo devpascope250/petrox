@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { BackupTrigger, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
@@ -23,7 +24,7 @@ export class BackupRepository {
 
   async list(query: PaginationQuery) {
     const [rows, total] = await this.db.$transaction([
-      this.db.backup.findMany({ ...paginationArgs(query), orderBy: { createdAt: "desc" }, select: backupSelect }),
+      this.db.backup.findMany({ ...paginationArgs(query), orderBy: sortedBy("Backup", query, [{ createdAt: "desc" }]), select: backupSelect }),
       this.db.backup.count(),
     ]);
     return [rows.map(presentBackup), total] as const;

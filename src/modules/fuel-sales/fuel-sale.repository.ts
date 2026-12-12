@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/pagination.js";
@@ -183,7 +184,7 @@ export class FuelSaleRepository {
     const where = this.where(siteId, query);
     const [rows, totals] = await Promise.all([
       this.db.fuelSale.findMany({
-        where, select: saleSelect, ...paginationArgs(query), orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        where, select: saleSelect, ...paginationArgs(query), orderBy: sortedBy("FuelSale", query, [{ createdAt: "desc" }, { id: "desc" }]),
       }),
       this.db.fuelSale.aggregate({ where, _count: { _all: true },
         _sum: { quantity: true, amount: true, discountAmount: true, subsidyAmount: true } }),

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 
 export class AuthRepository {
@@ -55,11 +56,11 @@ export class AuthRepository {
       this.db.refreshToken.updateMany({ where: { impersonationId: id, revokedAt: null }, data: { revokedAt: now } }),
     ]);
   }
-  listImpersonations(where: Prisma.ImpersonationSessionWhereInput, skip: number, take: number) {
+  listImpersonations(where: Prisma.ImpersonationSessionWhereInput, skip: number, take: number, sort: object = {}) {
     const person = { select: { id: true, firstName: true, lastName: true, email: true, role: { select: { name: true } } } };
     return Promise.all([
       this.db.impersonationSession.findMany({
-        where, skip, take, orderBy: { startedAt: "desc" },
+        where, skip, take, orderBy: sortedBy("ImpersonationSession", sort, [{ startedAt: "desc" }]),
         include: { admin: person, user: person, _count: { select: { actions: true } } },
       }),
       this.db.impersonationSession.count({ where }),

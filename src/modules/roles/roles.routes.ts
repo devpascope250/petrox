@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
 
@@ -26,7 +27,7 @@ const routes: FastifyPluginAsync = async (app) => {
       const [items, total] = await app.prisma.$transaction([
         app.prisma.role.findMany({
           ...paginationArgs(query),
-          orderBy: { name: "asc" },
+          orderBy: sortedBy("Role", query, [{ name: "asc" }]),
           include: { permissions: { include: { permission: true } } },
         }),
         app.prisma.role.count(),

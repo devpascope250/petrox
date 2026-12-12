@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -62,7 +63,7 @@ export class LubBaySitePrices {
       this.db.itemUnit.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: [{ item: { name: "asc" } }, { factorialValue: "asc" }],
+        orderBy: sortedBy("ItemUnit", query, [{ item: { name: "asc" } }, { factorialValue: "asc" }]),
         select: {
           id: true, factorialValue: true, unit: { select: { id: true, code: true, name: true } }, item: itemRef,
           itemPrices: { where: { status: "active" }, orderBy: { createdAt: "desc" }, take: 1, select: { price: true } },

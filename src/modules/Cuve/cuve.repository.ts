@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { AuthUser, seesEverySite } from "../../shared/auth/context-user.js";
 import { NotFoundError } from "../../utils/errors.js";
@@ -171,7 +172,7 @@ export class CuveRepository {
       };
       const [rows, total, movements, sales, laterMovements] = await Promise.all([
         tx.cuveTransaction.findMany({
-          where, include: transactionInclude, ...paginationArgs(query), orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          where, include: transactionInclude, ...paginationArgs(query), orderBy: sortedBy("CuveTransaction", query, [{ createdAt: "desc" }, { id: "desc" }]),
         }),
         tx.cuveTransaction.count({ where }),
         tx.cuveTransaction.groupBy({ by: ["direction"], where, _sum: { quantity: true } }),

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { randomBytes } from "node:crypto";
 import { couponExpiry } from "../client-coupons/coupon-rules.js";
@@ -65,7 +66,7 @@ export class ClientWalletRepository {
       this.db.clientWallet.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("ClientWallet", query, [{ createdAt: "desc" }]),
         select: clientWalletSelect
       }),
       this.db.clientWallet.count({ where })
@@ -124,7 +125,7 @@ export class ClientWalletRepository {
       this.db.walletTransaction.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("walletTransaction", query, [{ createdAt: "desc" }]),
         select: walletTransactionSelect
       }),
       this.db.walletTransaction.count({ where })

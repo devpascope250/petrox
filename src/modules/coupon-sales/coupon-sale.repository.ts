@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { CouponSaleClientQuery } from "./coupon-sale.schema.js";
@@ -21,7 +22,7 @@ export class CouponSaleRepository {
       this.db.client.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: { name: "asc" },
+        orderBy: sortedBy("Client", query, [{ name: "asc" }]),
         select: {
           id: true, clientCode: true, name: true, email: true, phone: true, status: true,
           clientWallets: {

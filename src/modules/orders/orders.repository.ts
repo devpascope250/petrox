@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type {
   PlanStatus,
   Prisma,
@@ -21,9 +22,9 @@ export class OrderRepository {
       this.db.order.findMany({
       where,
       ...paginationArgs(query),
-      orderBy: {
+      orderBy: sortedBy("Order", query, [{
         createdAt: "desc",
-      },
+      }]),
       select: {
         id: true,
         orderPlanId: true,

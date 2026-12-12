@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -47,7 +48,7 @@ const routes: FastifyPluginAsync = async (app) => {
       db.clientCar.count({ where }),
       db.clientCar.findMany({
         where, ...paginationArgs(q),
-        orderBy: [{ client: { name: "asc" } }, { plateNo: "asc" }],
+        orderBy: sortedBy("ClientCar", q, [{ client: { name: "asc" } }, { plateNo: "asc" }]),
         select: {
           id: true, plateNo: true, status: true, subsidyAllowed: true, tancapacity: true,
           client: { select: { id: true, clientCode: true, name: true, subsidyAllowed: true } },

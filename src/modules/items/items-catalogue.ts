@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
@@ -144,7 +145,7 @@ export class ItemsCatalogue {
       this.db.item.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: [{ itemClass: { name: "asc" } }, { name: "asc" }],
+        orderBy: sortedBy("Item", query, [{ itemClass: { name: "asc" } }, { name: "asc" }]),
         select: catalogueSelect,
       }),
       this.db.item.count({ where }),

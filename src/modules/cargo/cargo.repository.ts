@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { CargoStatus, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { generatePfiCode } from "../../utils/randomCodegen.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -56,7 +57,7 @@ export class CargoRepository {
       this.db.cargo.findMany({
       where,
       ...paginationArgs(query),
-      orderBy: { createdAt: "desc" },
+      orderBy: sortedBy("Cargo", query, [{ createdAt: "desc" }]),
       select: {
         id: true,
         status: true,

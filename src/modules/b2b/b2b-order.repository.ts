@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { currentPeriod, nextDocumentNumber, nextSequenceValue } from "../../shared/numbering/index.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -144,7 +145,7 @@ export class B2BOrderRepository {
     return this.db.$transaction([
       this.db.b2BOrder.findMany({
         ...paginationArgs(query), where, select: orderSelect,
-        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        orderBy: sortedBy("B2BOrder", query, [{ createdAt: "desc" }, { id: "asc" }]),
       }),
       this.db.b2BOrder.count({ where }),
     ]);

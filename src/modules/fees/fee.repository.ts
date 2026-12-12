@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
@@ -100,7 +101,7 @@ export class FeeRepository {
       this.db.feeType.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ status: "asc" }, { name: "asc" }],
+        orderBy: sortedBy("FeeType", query, [{ status: "asc" }, { name: "asc" }]),
         select: feeTypeSelect,
       }),
       this.db.feeType.count({ where }),

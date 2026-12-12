@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -85,7 +86,7 @@ export class LubBayTransferReturns {
       } : {}),
     };
     const [rows, total] = await this.db.$transaction([
-      this.db.lubBayTransferReturn.findMany({ ...paginationArgs(query), where, select: returnSelect, orderBy: { createdAt: "desc" } }),
+      this.db.lubBayTransferReturn.findMany({ ...paginationArgs(query), where, select: returnSelect, orderBy: sortedBy("LubBayTransferReturn", query, [{ createdAt: "desc" }])}),
       this.db.lubBayTransferReturn.count({ where }),
     ]);
     return paginatedData(rows.map(present), total, query);

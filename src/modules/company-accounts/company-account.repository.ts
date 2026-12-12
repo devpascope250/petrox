@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
@@ -35,7 +36,7 @@ export class CompanyAccountRepository {
     return this.db.$transaction([
       this.db.companyAccount.findMany({
         ...paginationArgs(query),
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("CompanyAccount", query, [{ createdAt: "desc" }]),
         select: companyAccountSelect
       }),
       this.db.companyAccount.count()

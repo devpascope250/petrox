@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -68,7 +69,7 @@ export class LubBayPoPayments {
       } : {}),
     };
     const [rows, total, sum] = await this.db.$transaction([
-      this.db.lubBayPoPayment.findMany({ ...paginationArgs(query), where, select: paymentSelect, orderBy: [{ paidOn: "desc" }, { createdAt: "desc" }] }),
+      this.db.lubBayPoPayment.findMany({ ...paginationArgs(query), where, select: paymentSelect, orderBy: sortedBy("LubBayPoPayment", query, [{ paidOn: "desc" }, { createdAt: "desc" }])}),
       this.db.lubBayPoPayment.count({ where }),
       this.db.lubBayPoPayment.aggregate({ where: { ...where, status: "active" }, _sum: { amount: true } }),
     ]);

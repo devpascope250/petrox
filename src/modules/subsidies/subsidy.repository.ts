@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { fromDate, toDate } from "../shifts/shift-scope.js";
@@ -97,7 +98,7 @@ export class SubsidyRepository {
     return this.db.$transaction([
       this.db.subsidy.findMany({
         ...paginationArgs(query), where, select: subsidySelect,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: sortedBy("Subsidy", query, [{ createdAt: "desc" }, { id: "desc" }]),
       }),
       this.db.subsidy.count({ where }),
     ]);

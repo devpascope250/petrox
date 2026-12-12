@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
@@ -39,7 +40,7 @@ export class UsersRepository {
 
   list(query: PaginationQuery) {
     return this.db.$transaction([
-      this.db.user.findMany({ ...paginationArgs(query),where: {clientId: {equals: null }} , orderBy: { createdAt: "desc" }, select: publicUserSelect }),
+      this.db.user.findMany({ ...paginationArgs(query),where: {clientId: {equals: null }} , orderBy: sortedBy("User", query, [{ createdAt: "desc" }]), select: publicUserSelect }),
       this.db.user.count({where: {clientId: {equals: null}}})
     ]);
   }

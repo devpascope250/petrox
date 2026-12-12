@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { PrismaClient, Prisma } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs, paginatedData } from "../../shared/pagination/index.js";
 import { expireCoupons } from "./coupon-rules.js";
@@ -24,7 +25,7 @@ export class ClientCouponRepository {
     const { clientId, couponPlanId, status, usage, code, export: exported } = query;
     const where: Prisma.ClientCouponWhereInput = { clientId, couponPlanId, status, usage, code, export: exported };
     const [items, total] = await this.db.$transaction([
-      this.db.clientCoupon.findMany({ where, ...paginationArgs(query), orderBy: [{ createdAt: "desc" }, { id: "desc" }], include }),
+      this.db.clientCoupon.findMany({ where, ...paginationArgs(query), orderBy: sortedBy("ClientCoupon", query, [{ createdAt: "desc" }, { id: "desc" }]), include }),
       this.db.clientCoupon.count({ where }),
     ]);
     return paginatedData(items, total, query);
@@ -47,7 +48,7 @@ export class ClientCouponRepository {
     };
     const [clients, total] = await this.db.$transaction([
       this.db.client.findMany({
-        where, ...paginationArgs(query), orderBy: [{ name: "asc" }, { clientCode: "asc" }],
+        where, ...paginationArgs(query), orderBy: sortedBy("Client", query, [{ name: "asc" }, { clientCode: "asc" }]),
         select: { id: true, clientCode: true, name: true, email: true, phone: true },
       }),
       this.db.client.count({ where }),

@@ -1,3 +1,4 @@
+import { sortedBy } from "../shared/pagination/sorting.js";
 import { Prisma, PrismaClient } from "../../prisma/generated/prisma/client.js";
 import { receivedAsRecorded, sumReceivedMovements, toleranceFor } from "../modules/central-stock/tolerance-rules.js";
 import { receiptWindow } from "../modules/central-stock/receipt-window.js";
@@ -167,7 +168,7 @@ export class ReportRepository {
       this.db.order.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ orderDate: "desc" }, { id: "desc" }],
+        orderBy: sortedBy("Order", query, [{ orderDate: "desc" }, { id: "desc" }]),
         select: {
           id: true,
           orderCode: true,
@@ -260,7 +261,7 @@ export class ReportRepository {
       this.db.supplier.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ name: "asc" }, { id: "asc" }],
+        orderBy: sortedBy("Supplier", query, [{ name: "asc" }, { id: "asc" }]),
         select: {
           id: true,
           name: true,
@@ -309,7 +310,7 @@ export class ReportRepository {
       this.db.item.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ name: "asc" }, { id: "asc" }],
+        orderBy: sortedBy("Item", query, [{ name: "asc" }, { id: "asc" }]),
         select: {
           id: true,
           name: true,
@@ -361,7 +362,7 @@ export class ReportRepository {
       this.db.deport.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ name: "asc" }, { id: "asc" }],
+        orderBy: sortedBy("Deport", query, [{ name: "asc" }, { id: "asc" }]),
         select: {
           id: true,
           name: true,
@@ -433,7 +434,7 @@ export class ReportRepository {
       this.db.item.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ name: "asc" }, { id: "asc" }],
+        orderBy: sortedBy("Item", query, [{ name: "asc" }, { id: "asc" }]),
         select: {
           id: true,
           name: true,
@@ -803,7 +804,7 @@ export class ReportRepository {
       this.db.orderPlan.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ startDate: "desc" }, { id: "desc" }],
+        orderBy: sortedBy("OrderPlan", query, [{ startDate: "desc" }, { id: "desc" }]),
         select: {
           id: true,
           name: true,
@@ -855,7 +856,7 @@ export class ReportRepository {
           tx.centralStock.findMany({
             where,
             ...paginationArgs(query),
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            orderBy: sortedBy("CentralStock", query, [{ createdAt: "desc" }, { id: "desc" }]),
             select: {
               id: true,
               ambQuantity: true,
@@ -1045,7 +1046,7 @@ export class ReportRepository {
           tx.stockTransaction.findMany({
             where,
             ...paginationArgs(query),
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            orderBy: sortedBy("StockTransaction", query, [{ createdAt: "desc" }, { id: "desc" }]),
             select: {
               id: true,
               quantity: true,

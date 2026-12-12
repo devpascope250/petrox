@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -43,7 +44,7 @@ export class LubBayB2BClients {
       } : {}),
     };
     const [rows, total] = await this.db.$transaction([
-      this.db.lubBayB2BClient.findMany({ ...paginationArgs(query), where, select: clientSelect, orderBy: { name: "asc" } }),
+      this.db.lubBayB2BClient.findMany({ ...paginationArgs(query), where, select: clientSelect, orderBy: sortedBy("LubBayB2BClient", query, [{ name: "asc" }])}),
       this.db.lubBayB2BClient.count({ where }),
     ]);
     return paginatedData(rows, total, query);
@@ -178,7 +179,7 @@ export class LubBayB2BQuotations {
       } : {}),
     };
     const [rows, total] = await this.db.$transaction([
-      this.db.lubBayB2BQuotation.findMany({ ...paginationArgs(query), where, select: quotationSelect, orderBy: { createdAt: "desc" } }),
+      this.db.lubBayB2BQuotation.findMany({ ...paginationArgs(query), where, select: quotationSelect, orderBy: sortedBy("LubBayB2BQuotation", query, [{ createdAt: "desc" }])}),
       this.db.lubBayB2BQuotation.count({ where }),
     ]);
     return paginatedData(rows.map(presentQuotation), total, query);
@@ -362,7 +363,7 @@ export class LubBayB2BOrders {
       } : {}),
     };
     const [rows, total] = await this.db.$transaction([
-      this.db.lubBayB2BOrder.findMany({ ...paginationArgs(query), where, select: orderSelect, orderBy: { createdAt: "desc" } }),
+      this.db.lubBayB2BOrder.findMany({ ...paginationArgs(query), where, select: orderSelect, orderBy: sortedBy("LubBayB2BOrder", query, [{ createdAt: "desc" }])}),
       this.db.lubBayB2BOrder.count({ where }),
     ]);
     return paginatedData(rows.map(presentOrder), total, query);

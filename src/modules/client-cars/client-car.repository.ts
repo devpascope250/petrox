@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/pagination.js";
@@ -100,7 +101,7 @@ export class ClientCarRepository {
       ...(query.search ? { OR: [{ plateNo: { contains: query.search.replace(/[\s-]+/g, "") } }, { trackNo: { contains: query.search } }] } : {}),
     };
     const [rows, total] = await this.db.$transaction([
-      this.db.clientCar.findMany({ where, select: carSelect, ...paginationArgs(query), orderBy: [{ status: "asc" }, { createdAt: "desc" }] }),
+      this.db.clientCar.findMany({ where, select: carSelect, ...paginationArgs(query), orderBy: sortedBy("ClientCar", query, [{ status: "asc" }, { createdAt: "desc" }])}),
       this.db.clientCar.count({ where }),
     ]);
     return paginatedData(rows.map(presentCar), total, query);

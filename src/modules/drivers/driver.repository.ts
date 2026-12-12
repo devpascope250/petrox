@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { rigSearch } from "../../shared/search/index.js";
@@ -25,7 +26,7 @@ export class DriverRepository {
        * rows differently between queries — so the same driver could appear on
        * two pages while another appeared on none.
        */
-      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      orderBy: sortedBy("Driver", query, [{ createdAt: "desc" }, { id: "asc" }]),
       select: {
         id: true,
        names: true,

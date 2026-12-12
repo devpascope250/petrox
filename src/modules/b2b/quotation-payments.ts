@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -344,7 +345,7 @@ export class PaymentModeRepository {
       ...(query.search && { OR: [{ name: { contains: query.search } }, { description: { contains: query.search } }] }),
     };
     return this.db.$transaction([
-      this.db.paymentMode.findMany({ ...paginationArgs(query), where, select: modeSelect, orderBy: [{ name: "asc" }, { id: "asc" }] }),
+      this.db.paymentMode.findMany({ ...paginationArgs(query), where, select: modeSelect, orderBy: sortedBy("PaymentMode", query, [{ name: "asc" }, { id: "asc" }])}),
       this.db.paymentMode.count({ where }),
     ]);
   }

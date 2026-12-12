@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { ConflictError, NotFoundError } from "../../utils/errors.js";
@@ -30,7 +31,7 @@ export class NozzleRepository {
       this.db.tblNozzle.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: sortedBy("TblNozzle", query, [{ createdAt: "desc" }, { id: "desc" }]),
         select: nozzleSelect,
       }),
       this.db.tblNozzle.count({ where }),

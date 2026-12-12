@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
@@ -205,7 +206,7 @@ export class NominationRepository {
       this.db.nomination.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("Nomination", query, [{ createdAt: "desc" }]),
         select: nominationSelect,
       }),
       this.db.nomination.count({ where }),

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PagedDatesQuery } from "../../shared/validation/index.js";
@@ -18,7 +19,7 @@ export class PfiRepository {
       this.db.pfi.findMany({
       where,
       ...paginationArgs(query),
-      orderBy: { createdAt: "desc" },
+      orderBy: sortedBy("Pfi", query, [{ createdAt: "desc" }]),
       select: {
       id: true,
       amount: true,

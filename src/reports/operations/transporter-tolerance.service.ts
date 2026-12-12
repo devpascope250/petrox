@@ -1,3 +1,4 @@
+import { sortedBy, sortRowsBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { receivedAsRecorded, sumReceivedMovements, toleranceFor } from "../../modules/central-stock/tolerance-rules.js";
@@ -210,7 +211,7 @@ export class TransporterToleranceService {
     const [all, page, total] = await Promise.all([
       this.db.centralStock.findMany({ where, select: tripSelect, orderBy: { createdAt: "desc" } }),
       this.db.centralStock.findMany({
-        where, ...paginationArgs(query), orderBy: { createdAt: "desc" }, select: tripSelect,
+        where, ...paginationArgs(query), orderBy: sortedBy("CentralStock", query, [{ createdAt: "desc" }]), select: tripSelect,
       }),
       this.db.centralStock.count({ where }),
     ]);
@@ -272,6 +273,8 @@ export class TransporterToleranceService {
     }), { trips: 0, carried: 0, received: 0, lossQty: 0, gainQty: 0, difference: 0,
       chargeableQty: 0, overTolerance: 0, unjudged: 0 });
 
+    // Judged in memory, so sorted here too when a column sort is asked.
+    if (query.overTolerance !== undefined) sortRowsBy(judged, query);
     const shown = query.overTolerance === undefined
       ? page.filter(isImported).map((trip) => this.present(trip))
       : judged.slice((query.page - 1) * query.pageSize, query.page * query.pageSize);

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { NotFoundError } from "../../utils/errors.js";
@@ -32,7 +33,7 @@ export class ParkingRepository {
       this.db.parking.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: [{ status: "asc" }, { name: "asc" }],
+        orderBy: sortedBy("Parking", query, [{ status: "asc" }, { name: "asc" }]),
         select: parkingSelect,
       }),
       this.db.parking.count({ where }),

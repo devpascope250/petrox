@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { CentralOrderStatus, Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { rigSearch } from "../../shared/search/index.js";
@@ -324,7 +325,7 @@ export class CentralStockOrderRepository {
         where,
         // `createdAt` alone is not a total order, and loads raised in the same
         // second would then repeat across pages.
-        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        orderBy: sortedBy("LoadingOrder", query, [{ createdAt: "desc" }, { id: "asc" }]),
         include: {
           loadedOrders: {
             where: scopedLines(scope),
@@ -377,7 +378,7 @@ export class CentralStockOrderRepository {
       this.db.loadingOrder.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("LoadingOrder", query, [{ createdAt: "desc" }]),
         select: {
           id: true, totalQuantity: true, status: true, authorizationStatus: true,
           createdAt: true, updatedAt: true,

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
@@ -140,7 +141,7 @@ export class FleetOrders {
       ...(query.search ? { OR: [{ orderNo: { contains: query.search } }, { note: { contains: query.search } }, { lines: { some: { plateNo: { contains: plateKey(query.search) } } } }] } : {}),
     };
     const [rows, total] = await Promise.all([
-      this.db.fleetOrder.findMany({ where, select: orderSelect, orderBy: { createdAt: "desc" }, ...paginationArgs(query) }),
+      this.db.fleetOrder.findMany({ where, select: orderSelect, orderBy: sortedBy("FleetOrder", query, [{ createdAt: "desc" }]), ...paginationArgs(query) }),
       this.db.fleetOrder.count({ where }),
     ]);
     return paginatedData(rows.map(present), total, query);

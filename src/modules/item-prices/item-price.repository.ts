@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -69,7 +70,7 @@ export class ItemPriceRepository {
         where,
         select: priceSelect,
         // The price in force sits above its history.
-        orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+        orderBy: sortedBy("ItemPrice", query, [{ status: "asc" }, { createdAt: "desc" }]),
       }),
       this.db.itemPrice.count({ where }),
     ]);

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
@@ -98,7 +99,7 @@ export class PumpIndexRepository {
     const [rows, total, sums, approved] = await this.db.$transaction([
       this.db.pumpIndex.findMany({
         where, ...paginationArgs(query),
-        orderBy: [{ dateOn: "desc" }, { createdAt: "desc" }],
+        orderBy: sortedBy("PumpIndex", query, [{ dateOn: "desc" }, { createdAt: "desc" }]),
         select: readingSelect,
       }),
       this.db.pumpIndex.count({ where }),

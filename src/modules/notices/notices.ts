@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { ApprovalType, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { emailService } from "../../utils/emailService.js";
 import { NotFoundError } from "../../utils/errors.js";
@@ -40,7 +41,7 @@ export class Notices {
   async list(userId: string, query: { page: number; pageSize: number; unread?: boolean }) {
     const where: Prisma.NoticeRecipientWhereInput = { userId, ...(query.unread ? { isRead: false } : {}) };
     const [rows, total] = await this.db.$transaction([
-      this.db.noticeRecipient.findMany({ ...paginationArgs(query), where, select: noticeSelect, orderBy: { notice: { createdAt: "desc" } } }),
+      this.db.noticeRecipient.findMany({ ...paginationArgs(query), where, select: noticeSelect, orderBy: sortedBy("NoticeRecipient", query, [{ notice: { createdAt: "desc" } }])}),
       this.db.noticeRecipient.count({ where }),
     ]);
     return paginatedData(rows.map(present), total, query);

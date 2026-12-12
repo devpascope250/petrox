@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { assertCarItems, assertPlatesFree } from "../client-cars/client-car.repository.js";
 import { AuthUser } from "../../shared/auth/context-user.js";
@@ -43,7 +44,7 @@ export class ClientRepository {
       
     }
     return this.db.$transaction([
-      this.db.user.findMany({ ...paginationArgs(query), where: whereClause, orderBy: { createdAt: "desc" }, select: publicUserSelect }),
+      this.db.user.findMany({ ...paginationArgs(query), where: whereClause, orderBy: sortedBy("User", query, [{ createdAt: "desc" }]), select: publicUserSelect }),
       this.db.user.count({where: whereClause})
     ]);
   }
@@ -56,7 +57,7 @@ export class ClientRepository {
     const where: Prisma.ClientWhereInput = actor.position === "clientAdmin" ? { id: actor.clientId ?? "" } : {};
     return this.db.$transaction([
       this.db.client.findMany({
-        ...paginationArgs(query), where, orderBy: [{ name: "asc" }, { clientCode: "asc" }], select: organizationSelect,
+        ...paginationArgs(query), where, orderBy: sortedBy("Client", query, [{ name: "asc" }, { clientCode: "asc" }]), select: organizationSelect,
       }),
       this.db.client.count({ where }),
     ]);

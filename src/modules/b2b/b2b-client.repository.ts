@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { ConflictError, NotFoundError } from "../../utils/errors.js";
@@ -23,7 +24,7 @@ export class B2BClientRepository {
     return this.db.$transaction([
       this.db.b2BClient.findMany({
         ...paginationArgs(query), where, select: clientSelect,
-        orderBy: [{ name: "asc" }, { id: "asc" }],
+        orderBy: sortedBy("B2BClient", query, [{ name: "asc" }, { id: "asc" }]),
       }),
       this.db.b2BClient.count({ where }),
     ]);

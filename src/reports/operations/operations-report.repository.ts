@@ -1,3 +1,4 @@
+import { sortedBy, sortRowsBy } from "../../shared/pagination/sorting.js";
 import { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { presentFees, reportFeeSelect, sumFeeTotals } from "../../modules/fees/fee.repository.js";
@@ -71,7 +72,7 @@ export class OperationsReportRepository {
           tx.order.findMany({
             where,
             ...paginationArgs(query),
-            orderBy: [{ orderDate: "desc" }, { id: "desc" }],
+            orderBy: sortedBy("Order", query, [{ orderDate: "desc" }, { id: "desc" }]),
             select: {
               id: true,
               orderCode: true,
@@ -472,6 +473,8 @@ export class OperationsReportRepository {
           a.periodStart.getTime() - b.periodStart.getTime()
           || a.depot.name.localeCompare(b.depot.name)
           || a.product.name.localeCompare(b.product.name));
+        // A column sort asked for overrides that order (stable, so ties keep it).
+        sortRowsBy(rows, query);
 
         const { skip, take } = paginationArgs(query);
         return {

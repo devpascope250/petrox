@@ -1,3 +1,4 @@
+import { sortRowsBy } from "../../shared/pagination/sorting.js";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -35,7 +36,10 @@ const routes: FastifyPluginAsync = async (app) => {
     const q = parseInput(listQuery, request.query);
     const rows = await classifySales(db, q as TrackingFilter);
     const listed = q.state === "all" ? rows : rows.filter((r) => r.state === q.state);
-    const page = listed.slice((q.page - 1) * q.pageSize, q.page * q.pageSize);
+    // Worked out in memory, so a column sort is applied here (on a copy: `rows` feeds the summary).
+    const sorted = [...listed];
+    sortRowsBy(sorted, q);
+    const page = sorted.slice((q.page - 1) * q.pageSize, q.page * q.pageSize);
     const details = await db.generalTransaction.findMany({
       where: { id: { in: page.map((r) => r.id) } },
       select: {

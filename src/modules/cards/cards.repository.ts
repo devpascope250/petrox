@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
@@ -102,7 +103,7 @@ export class CardsRepository {
       }
       : scope;
     const [items, total] = await this.db.$transaction([
-      this.db.card.findMany({ ...paginationArgs(query), where, orderBy: { createdAt: "desc" }, select: cardWithHolderSelect }),
+      this.db.card.findMany({ ...paginationArgs(query), where, orderBy: sortedBy("Card", query, [{ createdAt: "desc" }]), select: cardWithHolderSelect }),
       this.db.card.count({ where })
     ]);
     return [items.map(serializeCardWithHolder), total] as const;
@@ -132,7 +133,7 @@ export class CardsRepository {
       this.db.cardCopyTransaction.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: sortedBy("CardCopyTransaction", query, [{ createdAt: "desc" }, { id: "desc" }]),
         select: {
           id: true, type: true, direction: true, amount: true, createdAt: true,
           user: { select: { id: true, firstName: true, lastName: true } },
@@ -196,7 +197,7 @@ export class CardsRepository {
       }
       : scope;
     const [items, total] = await this.db.$transaction([
-      this.db.cardCopy.findMany({ ...paginationArgs(query), where, orderBy: { createdAt: "desc" }, select: cardCopySelect }),
+      this.db.cardCopy.findMany({ ...paginationArgs(query), where, orderBy: sortedBy("CardCopy", query, [{ createdAt: "desc" }]), select: cardCopySelect }),
       this.db.cardCopy.count({ where })
     ]);
     return [items.map(serializeCopy), total] as const;
@@ -343,7 +344,7 @@ export class CardsRepository {
       this.db.client.findMany({
         ...paginationArgs(query),
         where,
-        orderBy: { name: "asc" },
+        orderBy: sortedBy("Client", query, [{ name: "asc" }]),
         select: {
           id: true, clientCode: true, name: true, email: true, phone: true, status: true,
           _count: { select: { cardCopies: { where: { status: true } } } }

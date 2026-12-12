@@ -1,3 +1,4 @@
+import { sortRowsBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { NotFoundError } from "../../utils/errors.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
@@ -140,6 +141,8 @@ export class LubBayStockStatus {
       .sort((a, b) => a.item.path.slice(0, -1).join(" › ").localeCompare(b.item.path.slice(0, -1).join(" › "))
         || a.item.name.localeCompare(b.item.name) || a.item.id.localeCompare(b.item.id) || a.unit.code.localeCompare(b.unit.code));
 
+    // A column sort asked for replaces the category sections (stable, so ties keep them).
+    sortRowsBy(rows, query);
     const valuation = rows.reduce((sum, row) => sum + row.valuation, 0);
     // Items in the order their rows are sorted; a page is pageSize items, with all their units.
     const itemIds = [...new Set(rows.map((row) => row.item.id))];

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
@@ -93,7 +94,7 @@ export class WalletDeposits {
   async list(query: z.infer<typeof depositListSchema>, userId: string) {
     const where = await this.where(query, userId);
     const [rows, total, sums, mine] = await Promise.all([
-      this.db.walletDeposit.findMany({ ...paginationArgs(query), where, select: depositSelect, orderBy: [{ createdAt: "desc" }, { id: "asc" }] }),
+      this.db.walletDeposit.findMany({ ...paginationArgs(query), where, select: depositSelect, orderBy: sortedBy("WalletDeposit", query, [{ createdAt: "desc" }, { id: "asc" }])}),
       this.db.walletDeposit.count({ where }),
       this.db.walletDeposit.groupBy({ by: ["status"], where: { ...where, status: undefined }, _count: true, _sum: { amount: true } }),
       this.waitingForMe(userId),

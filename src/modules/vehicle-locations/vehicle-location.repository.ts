@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { rigSearch } from "../../shared/search/index.js";
@@ -70,7 +71,7 @@ export class VehicleLocationRepository {
       this.db.vehicleLocation.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("VehicleLocation", query, [{ createdAt: "desc" }]),
         select: locationSelect,
       }),
       this.db.vehicleLocation.count({ where }),

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
@@ -61,7 +62,7 @@ export class CompanyStructureRepository {
         // `createdAt` alone is not a total order: rows written in the same
         // millisecond can come back in a different order per query, which
         // repeats one row across two pages and drops another.
-        orderBy: [{ departmentName: "asc" }, { id: "asc" }],
+        orderBy: sortedBy("CompanyDepartment", query, [{ departmentName: "asc" }, { id: "asc" }]),
         select: departmentSelect
       }),
       this.db.companyDepartment.count({ where })
@@ -126,11 +127,11 @@ export class CompanyStructureRepository {
         ...paginationArgs(query),
         where,
         // Grouped by department, the way the org chart reads.
-        orderBy: [
+        orderBy: sortedBy("CompanyOffice", query, [
           { department: { departmentName: "asc" } },
           { officeName: "asc" },
           { id: "asc" }
-        ],
+        ]),
         select: officeSelect
       }),
       this.db.companyOffice.count({ where })

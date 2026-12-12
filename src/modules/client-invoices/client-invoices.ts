@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { creditStanding } from "./credit-standing.js";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -185,7 +186,7 @@ export class ClientInvoices {
   async list(query: z.infer<typeof invoiceListSchema>, userId: string) {
     const where = await this.where(query, userId);
     const [rows, total, sums, mine] = await Promise.all([
-      this.db.clientInvoice.findMany({ ...paginationArgs(query), where, select: invoiceSelect, orderBy: [{ issuedOn: "desc" }, { createdAt: "desc" }, { id: "asc" }] }),
+      this.db.clientInvoice.findMany({ ...paginationArgs(query), where, select: invoiceSelect, orderBy: sortedBy("ClientInvoice", query, [{ issuedOn: "desc" }, { createdAt: "desc" }, { id: "asc" }])}),
       this.db.clientInvoice.count({ where }),
       this.db.clientInvoice.aggregate({ where, _sum: { amountDue: true, paidAmount: true } }),
       this.waitingForMe(userId),
@@ -444,7 +445,7 @@ export class ClientInvoices {
     };
     const [rows, total, sums] = await Promise.all([
       this.db.clientInvoicePayment.findMany({
-        ...paginationArgs(query), where, orderBy: [{ paidOn: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+        ...paginationArgs(query), where, orderBy: sortedBy("ClientInvoicePayment", query, [{ paidOn: "desc" }, { createdAt: "desc" }, { id: "asc" }]),
         select: {
           id: true, paymentNo: true, source: true, amount: true, toWallet: true, paidOn: true, reference: true, documentUrl: true, note: true, createdAt: true,
           client: { select: { id: true, name: true, clientCode: true } }, account: { select: { id: true, name: true } }, creator: userName,

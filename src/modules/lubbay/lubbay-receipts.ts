@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -107,7 +108,7 @@ export class LubBayReceipts {
       } : {}),
     };
     const [rows, total] = await this.db.$transaction([
-      this.db.lubBayReceipt.findMany({ ...paginationArgs(query), where, select: receiptSelect, orderBy: { createdAt: "desc" } }),
+      this.db.lubBayReceipt.findMany({ ...paginationArgs(query), where, select: receiptSelect, orderBy: sortedBy("LubBayReceipt", query, [{ createdAt: "desc" }])}),
       this.db.lubBayReceipt.count({ where }),
     ]);
     return paginatedData(rows.map(present), total, query);

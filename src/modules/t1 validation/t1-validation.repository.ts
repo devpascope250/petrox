@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { ExtraT1ValidationStatus, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { recordStage } from "../nominations/nomination-stage.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -127,7 +128,7 @@ export class T1ValidationRepository {
       this.db.t1Validation.findMany({
       where,
       ...paginationArgs(query),
-      orderBy: { createdAt: "desc" },
+      orderBy: sortedBy("T1Validation", query, [{ createdAt: "desc" }]),
       select: {
         id: true,
         exportingCountry: true,
@@ -477,7 +478,7 @@ export class T1RaiseRepository {
       this.db.order.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: { orderDate: "desc" },
+        orderBy: sortedBy("Order", query, [{ orderDate: "desc" }]),
         select: {
           id: true,
           orderCode: true,
@@ -529,7 +530,7 @@ export class T1RaiseRepository {
       this.db.driverVehicles.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("DriverVehicles", query, [{ createdAt: "desc" }]),
         select: {
           id: true,
           driver: {
@@ -609,7 +610,7 @@ export class T1RaiseRepository {
       this.db.nomination.findMany({
         where,
         ...paginationArgs(query),
-        orderBy: { createdAt: "desc" },
+        orderBy: sortedBy("Nomination", query, [{ createdAt: "desc" }]),
         select: {
           id: true,
           ambQuantity: true,

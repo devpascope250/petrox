@@ -212,7 +212,7 @@ export class AuthService {
       ...(query.endDate ? { lt: new Date(Date.UTC(query.endDate.getUTCFullYear(), query.endDate.getUTCMonth(), query.endDate.getUTCDate() + 1)) } : {}),
     } : undefined;
     const where = { ...(startedAt ? { startedAt } : {}), ...(query.adminId ? { adminId: query.adminId } : {}), ...(query.userId ? { userId: query.userId } : {}) };
-    const [rows, total] = await this.repo.listImpersonations(where, (query.page - 1) * query.pageSize, query.pageSize);
+    const [rows, total] = await this.repo.listImpersonations(where, (query.page - 1) * query.pageSize, query.pageSize, query);
     const now = new Date();
     return paginatedData(rows.map(({ _count, ...r }) => ({ ...r, actions: _count.actions,
       status: r.endedAt ? "ended" : r.expiresAt <= now ? "lapsed" : "open" })), total, query);

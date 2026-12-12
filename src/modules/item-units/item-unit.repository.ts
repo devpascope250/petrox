@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -67,7 +68,7 @@ export class ItemUnitRepository {
         ...paginationArgs(query),
         where,
         select: itemUnitSelect,
-        orderBy: [{ item: { name: "asc" } }, { factorialValue: "asc" }],
+        orderBy: sortedBy("ItemUnit", query, [{ item: { name: "asc" } }, { factorialValue: "asc" }]),
       }),
       this.db.itemUnit.count({ where }),
     ]);

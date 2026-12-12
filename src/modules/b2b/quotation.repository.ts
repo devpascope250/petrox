@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/index.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -67,7 +68,7 @@ export class QuotationRepository {
     return this.db.$transaction([
       this.db.quotation.findMany({
         ...paginationArgs(query), where, select: quotationSelect,
-        orderBy: [{ dateDone: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+        orderBy: sortedBy("Quotation", query, [{ dateDone: "desc" }, { createdAt: "desc" }, { id: "asc" }]),
       }),
       this.db.quotation.count({ where }),
     ]).then(([rows, total]) => [rows.map(withPayment), total] as const);

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/index.js";
@@ -55,7 +56,7 @@ export class RequisitionRepository {
         where,
         // `createdAt` alone is not a total order, and a batch of requisitions
         // raised in the same second would then repeat across pages.
-        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        orderBy: sortedBy("Requisition", query, [{ createdAt: "desc" }, { id: "asc" }]),
         select: requisitionSelect,
       }),
       this.db.requisition.count({ where }),

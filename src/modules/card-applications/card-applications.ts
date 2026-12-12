@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -41,7 +42,7 @@ export class CardApplications {
     if (own && query.clientId && query.clientId !== own) throw forbidden("You can only see your own company's applications");
     const where: Prisma.CardApplicationWhereInput = { ...(own ? { clientId: own } : query.clientId ? { clientId: query.clientId } : {}), ...(query.status ? { status: query.status } : {}) };
     const [rows, total] = await Promise.all([
-      this.db.cardApplication.findMany({ where, select, orderBy: { createdAt: "desc" }, ...paginationArgs(query) }),
+      this.db.cardApplication.findMany({ where, select, orderBy: sortedBy("CardApplication", query, [{ createdAt: "desc" }]), ...paginationArgs(query) }),
       this.db.cardApplication.count({ where }),
     ]);
     return paginatedData(rows, total, query);

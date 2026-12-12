@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { PrismaClient, Prisma } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs, paginatedData } from "../../shared/pagination/index.js";
 import type { CreateCouponPlanInput, UpdateCouponPlanInput, CouponPlanQuery } from "./coupon-plan.schema.js";
@@ -9,7 +10,7 @@ export class CouponPlanRepository {
     const { search, status } = query;
     const where: Prisma.CouponPlanWhereInput = { status, ...(search ? { name: { contains: search } } : {}) };
     const [items, total] = await this.db.$transaction([
-      this.db.couponPlan.findMany({ where, ...paginationArgs(query), orderBy: [{ createdAt: "desc" }, { id: "desc" }], include }),
+      this.db.couponPlan.findMany({ where, ...paginationArgs(query), orderBy: sortedBy("CouponPlan", query, [{ createdAt: "desc" }, { id: "desc" }]), include }),
       this.db.couponPlan.count({ where }),
     ]);
     return paginatedData(items, total, query);

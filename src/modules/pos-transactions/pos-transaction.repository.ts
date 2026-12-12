@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { NotFoundError } from "../../utils/errors.js";
@@ -226,7 +227,7 @@ export class PosTransactionRepository {
     const [rows, total, byStatus] = await this.db.$transaction([
       this.db.generalTransaction.findMany({
         where, ...paginationArgs(query),
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: sortedBy("GeneralTransaction", query, [{ createdAt: "desc" }, { id: "desc" }]),
         select: rowSelect,
       }),
       this.db.generalTransaction.count({ where }),

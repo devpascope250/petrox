@@ -13,6 +13,7 @@
  *   GET  /legacy-items/unit-codes  units a new product can be counted in
  *   PUT  /legacy-items/:oldId      { action: match|create|skip, itemUnitId?, parentId?, unitCode?, factor? }
  */
+import { sortRowsBy } from "../../shared/pagination/sorting.js";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { success } from "../../shared/http/index.js";
@@ -31,6 +32,8 @@ const listQuery = z.object({
   classId: z.coerce.number().int().optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(200).default(50),
+  sortBy: z.string().max(80).optional(),
+  sortDir: z.enum(["asc", "desc"]).optional(),
 });
 const unitsQuery = z.object({ search: z.string().trim().optional(), oldId: z.string().optional() });
 const saveBody = z.object({
@@ -110,6 +113,7 @@ const routes: FastifyPluginAsync = async (app) => {
       if (needle && !normalizeName(`${r.old_id} ${r.old_name} ${r.old_group} ${r.new_item_name}`).includes(needle)) return false;
       return true;
     });
+    sortRowsBy(filtered, q);
     const page = filtered.slice((q.page - 1) * q.pageSize, q.page * q.pageSize);
     const { byId, pathOf } = await catalogue();
     const unitRows = await prisma.itemUnit.findMany({

@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -64,7 +65,7 @@ export class LubBayRequisitions {
       } : {}),
     };
     const [rows, total, waiting] = await this.db.$transaction([
-      this.db.lubBayRequisition.findMany({ ...paginationArgs(query), where, select: requisitionSelect, orderBy: { createdAt: "desc" } }),
+      this.db.lubBayRequisition.findMany({ ...paginationArgs(query), where, select: requisitionSelect, orderBy: sortedBy("LubBayRequisition", query, [{ createdAt: "desc" }])}),
       this.db.lubBayRequisition.count({ where }),
       // The tabs' counts, whatever the dates: what waits for review and for a transfer.
       this.db.lubBayRequisition.groupBy({ by: ["status"], where: { ...(siteId ? { siteId } : {}), status: { in: ["pending", "approved"] } }, _count: { _all: true }, orderBy: { status: "asc" } }),

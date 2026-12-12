@@ -1,3 +1,4 @@
+import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import type { PaginationQuery } from "../../shared/validation/index.js";
@@ -39,7 +40,7 @@ export class DiscountRepository {
   list(query: PaginationQuery, clientId?: string) {
     const where: Prisma.DiscountWhereInput = clientId ? { clientId } : {};
     return this.db.$transaction([
-      this.db.discount.findMany({ ...paginationArgs(query), where, orderBy: { createdAt: "desc" }, select: discountSelect }),
+      this.db.discount.findMany({ ...paginationArgs(query), where, orderBy: sortedBy("Discount", query, [{ createdAt: "desc" }]), select: discountSelect }),
       this.db.discount.count({ where })
     ]);
   }
