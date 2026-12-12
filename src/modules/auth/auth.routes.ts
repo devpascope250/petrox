@@ -19,6 +19,11 @@ const authRoutes: FastifyPluginAsync = async (app) => {
   app.post("/refresh", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, controller.refresh);
   app.post("/logout", controller.logout);
   app.get("/me", { preHandler: [app.authenticate] }, controller.me);
+  // "View as": a super admin works as another user, every change logged.
+  app.post("/impersonate", { preHandler: [app.authenticate] }, controller.impersonate);
+  app.post("/impersonate/stop", { preHandler: [app.authenticate] }, controller.stopImpersonating);
+  app.get("/impersonations", { preHandler: [app.authenticate] }, controller.impersonations);
+  app.get("/impersonations/:id/actions", { preHandler: [app.authenticate] }, controller.impersonationActions);
   app.get("/me/permissions", { preHandler: [app.authenticate] }, controller.myPermissions);
   // Your own signature, as form data in a `signature` field. A loading order
   // cannot be authorized without one, and nobody may set anybody else's.

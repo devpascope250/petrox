@@ -8,6 +8,12 @@ export interface AuthUser {
   permissions: readonly string[];
   siteId: string | null;
   clientId: string | null;
+  /**
+   * Set while a super admin works as this user ("view as"). Everything runs
+   * as `userId`; `adminId` is who is really at the keyboard, and every saving
+   * request is logged against the session.
+   */
+  impersonation?: { sessionId: string; adminId: string } | null;
 }
 
 /**

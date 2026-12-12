@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailSchema, opaqueTokenSchema, passwordSchema, pinSchema } from "../../shared/validation/index.js";
+import { emailSchema, opaqueTokenSchema, pagedDatesQuerySchema, passwordSchema, pinSchema, recordIdSchema } from "../../shared/validation/index.js";
 
 /**
  * Login only asks that a password be given: the length rule is for choosing a
@@ -32,3 +32,13 @@ export const changePasswordSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** Starting a view-as session: the user to work as. */
+export const impersonateSchema = z.object({ userId: recordIdSchema });
+
+/** The view-as history: a page, a date window on when it started, and who. */
+export const impersonationListSchema = pagedDatesQuerySchema.extend({
+  adminId: recordIdSchema.optional(),
+  userId: recordIdSchema.optional(),
+});
+export type ImpersonationListQuery = z.infer<typeof impersonationListSchema>;

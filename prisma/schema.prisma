@@ -111,6 +111,9 @@ model User {
   office                     CompanyOffice?           @relation(fields: [officeId], references: [id], onDelete: SetNull)
   position                   UserPositions            @default(siteManager)
   refreshTokens              RefreshToken[]
+  /// View-as sessions this super admin started, and those started as this user.
+  impersonationsStarted      ImpersonationSession[]   @relation("ImpersonationAdmin")
+  impersonatedIn             ImpersonationSession[]   @relation("ImpersonationUser")
   passwordResetTokens        PasswordResetToken[]
   loginOtps                  LoginOtp[]
   cargoReturns               CargoReturn[]            @relation("CargoReturnDecider")
@@ -290,15 +293,54 @@ model Client {
 }
 
 model RefreshToken {
-  id        String    @id @default(uuid())
-  userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash String    @unique
-  expiresAt DateTime
-  createdAt DateTime  @default(now())
-  revokedAt DateTime?
+  id              String                @id @default(uuid())
+  userId          String
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash       String                @unique
+  expiresAt       DateTime
+  createdAt       DateTime              @default(now())
+  revokedAt       DateTime?
+  /// Set when this token belongs to a view-as session: it then signs in as
+  /// `userId` only while that session is open.
+  impersonationId String?
+  impersonation   ImpersonationSession? @relation(fields: [impersonationId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([impersonationId])
+}
+
+/// A super admin working as another user ("view as"), to see and do exactly
+/// what that user can. Requests run as `userId`; every saving request made
+/// meanwhile is logged in `actions`, under the admin who made it.
+model ImpersonationSession {
+  id            String                @id @default(uuid())
+  adminId       String
+  admin         User                  @relation("ImpersonationAdmin", fields: [adminId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User                  @relation("ImpersonationUser", fields: [userId], references: [id], onDelete: Cascade)
+  startedAt     DateTime              @default(now())
+  /// Past this the session can no longer refresh; null endedAt with a past
+  /// expiresAt means it simply lapsed.
+  expiresAt     DateTime
+  endedAt       DateTime?
+  actions       ImpersonationAction[]
+  refreshTokens RefreshToken[]
+
+  @@index([adminId, startedAt])
+  @@index([userId, startedAt])
+}
+
+/// One saving request (POST/PUT/PATCH/DELETE) made during a view-as session.
+model ImpersonationAction {
+  id         String               @id @default(uuid())
+  sessionId  String
+  session    ImpersonationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  method     String               @db.VarChar(10)
+  path       String               @db.VarChar(500)
+  statusCode Int
+  at         DateTime             @default(now())
+
+  @@index([sessionId, at])
 }
 
 /// A login waiting on its emailed code.

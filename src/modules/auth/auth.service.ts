@@ -4,12 +4,15 @@ import bcrypt from "bcryptjs";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { AppConfig } from "../../config/env.js";
 import { createOpaqueToken, generateTemporaryPin, hashPin, hashToken, verifyPin } from "../../utils/crypto.js";
-import { AppError, BusinessError, unauthorized } from "../../utils/errors.js";
+import { AppError, BusinessError, forbidden, unauthorized } from "../../utils/errors.js";
+import type { AuthUser as AuthContextUser } from "../../shared/auth/context-user.js";
+import { paginatedData } from "../../shared/pagination/index.js";
+import type { PaginationQuery } from "../../shared/validation/index.js";
 import { staticUrl } from "../../utils/static-url.js";
 import { readMobileForm } from "../mobile/transactions/transaction-form.js";
 import { AuthRepository } from "./auth.repository.js";
 import { emailService} from "../../utils/emailService.js";
-import type { ChangePasswordInput } from "./auth.schema.js";
+import type { ChangePasswordInput, ImpersonationListQuery } from "./auth.schema.js";
 
 /** Removes an uploaded file by its `/uploads/…` path; anything else is left alone. */
 async function removeUpload(uploaded: string | null) {
@@ -17,6 +20,7 @@ async function removeUpload(uploaded: string | null) {
   await rm(path.join(process.cwd(), "uploads", path.basename(uploaded)), { force: true });
 }
 type AuthUser = NonNullable<Awaited<ReturnType<AuthRepository["findUserByEmail"]>>>;
+type Impersonation = NonNullable<Awaited<ReturnType<AuthRepository["findImpersonation"]>>>;
 
 /**
  * The address shown back after a login, so the person knows where to look
@@ -100,22 +104,91 @@ export class AuthService {
   }
 
   /** The signed-in account, for restoring a session on page load. */
-  async me(userId: string) {
+  async me(userId: string, impersonation?: AuthContextUser["impersonation"]) {
     const user = await this.repo.findUserById(userId);
     this.ensureActive(user);
-    return { user: this.publicUser(user), permissions: this.permissions(user) ?? [] };
+    const session = impersonation ? await this.repo.findImpersonation(impersonation.sessionId) : null;
+    return { user: this.publicUser(user), permissions: this.permissions(user) ?? [], impersonation: this.publicImpersonation(session) };
   }
-  private async issue(user: AuthUser) {
+  /**
+   * A session for `user`. With `impersonation` it is a super admin's view-as
+   * session: the tokens sign in as `user`, carry the session id, and stop
+   * working the moment it ends.
+   */
+  private async issue(user: AuthUser, impersonation: Impersonation | null = null) {
     const permissions = this.permissions(user);
     if (!user || !user?.role || !user?.roleId || !permissions) throw unauthorized();
     const accessToken = this.app.jwt.sign(
-      { sub: user.id, roleId: user.roleId, role: user.role.name},
+      { sub: user.id, roleId: user.roleId, role: user.role.name, ...(impersonation ? { imp: impersonation.id } : {}) },
       { expiresIn: this.config.ACCESS_TOKEN_TTL }
     );
     const refreshToken = createOpaqueToken();
-    const expiresAt = new Date(Date.now() + this.config.REFRESH_TOKEN_TTL_DAYS * 86_400_000);
-    await this.repo.createRefreshToken(user.id, hashToken(refreshToken), expiresAt);
-    return { accessToken, refreshToken, user: this.publicUser(user), permissions };
+    const expiresAt = impersonation?.expiresAt ?? new Date(Date.now() + this.config.REFRESH_TOKEN_TTL_DAYS * 86_400_000);
+    await this.repo.createRefreshToken(user.id, hashToken(refreshToken), expiresAt, impersonation?.id ?? null);
+    return { accessToken, refreshToken, user: this.publicUser(user), permissions, impersonation: this.publicImpersonation(impersonation) };
+  }
+  /** What the app is told about a view-as session: whose it is, and until when. */
+  private publicImpersonation(session: Impersonation | null) {
+    if (!session) return null;
+    const { admin } = session;
+    return { sessionId: session.id, startedAt: session.startedAt, expiresAt: session.expiresAt,
+      admin: { id: admin.id, firstName: admin.firstName, lastName: admin.lastName, email: admin.email } };
+  }
+  /** A view-as session that may still be used, or null. */
+  private usable(session: Impersonation | null): session is Impersonation {
+    return !!session && !session.endedAt && session.expiresAt > new Date()
+      && session.admin.isActive && session.admin.position === "superAdmin";
+  }
+
+  /**
+   * A super admin starts working as another user, to see and do exactly what
+   * that user can. Only a super admin, never as themselves or another super
+   * admin, and never from inside another view-as session. The admin's own
+   * session is ended (`currentRefresh`); switching back issues a fresh one.
+   */
+  async startImpersonation(actor: AuthContextUser, targetId: string, currentRefresh: string | undefined) {
+    if (actor.impersonation) throw new AppError(409, "ALREADY_VIEWING_AS", "Switch back to your own account first");
+    if (actor.position !== "superAdmin") throw forbidden("Only a super administrator can view as another user");
+    if (targetId === actor.userId) throw new BusinessError("VIEW_AS_SELF", "You are already signed in as yourself");
+    const target = await this.repo.findUserById(targetId);
+    if (!target) throw new AppError(404, "USER_NOT_FOUND", "User not found");
+    if (!target.isActive || !target.role?.isActive) throw new BusinessError("VIEW_AS_INACTIVE", "That user is inactive, or their role is: they cannot sign in");
+    if (target.position === "superAdmin") throw new BusinessError("VIEW_AS_SUPER_ADMIN", "Another super administrator cannot be viewed as");
+    if (!this.permissions(target)) throw new BusinessError("VIEW_AS_NO_ROLE", "That user has no role, so there is nothing to view as");
+    const expiresAt = new Date(Date.now() + this.config.IMPERSONATION_TTL_HOURS * 3_600_000);
+    const started = await this.repo.startImpersonation(actor.userId, target.id, expiresAt);
+    if (currentRefresh) await this.logout(currentRefresh);
+    return this.issue(target, await this.repo.findImpersonation(started.id));
+  }
+
+  /** Back to the admin's own account: the view-as session ends for good. */
+  async stopImpersonation(actor: AuthContextUser) {
+    if (!actor.impersonation) throw new BusinessError("NOT_VIEWING_AS", "You are not viewing as anyone");
+    await this.repo.endImpersonation(actor.impersonation.sessionId);
+    const admin = await this.repo.findUserById(actor.impersonation.adminId);
+    this.ensureActive(admin);
+    if (admin.position !== "superAdmin") throw unauthorized();
+    return this.issue(admin);
+  }
+
+  /** Who viewed as whom, newest first, with how many changes each made. */
+  async impersonations(query: ImpersonationListQuery) {
+    const startedAt = query.startDate || query.endDate ? {
+      ...(query.startDate ? { gte: query.startDate } : {}),
+      // Through the end of that UTC day, whether a bare date or its last instant was sent.
+      ...(query.endDate ? { lt: new Date(Date.UTC(query.endDate.getUTCFullYear(), query.endDate.getUTCMonth(), query.endDate.getUTCDate() + 1)) } : {}),
+    } : undefined;
+    const where = { ...(startedAt ? { startedAt } : {}), ...(query.adminId ? { adminId: query.adminId } : {}), ...(query.userId ? { userId: query.userId } : {}) };
+    const [rows, total] = await this.repo.listImpersonations(where, (query.page - 1) * query.pageSize, query.pageSize);
+    const now = new Date();
+    return paginatedData(rows.map(({ _count, ...r }) => ({ ...r, actions: _count.actions,
+      status: r.endedAt ? "ended" : r.expiresAt <= now ? "lapsed" : "open" })), total, query);
+  }
+
+  /** The changes made in one view-as session, newest first. */
+  async impersonationActions(sessionId: string, query: PaginationQuery) {
+    const [rows, total] = await this.repo.listImpersonationActions(sessionId, (query.page - 1) * query.pageSize, query.pageSize);
+    return paginatedData(rows, total, query);
   }
   private ensureActive(user: AuthUser | null): asserts user is AuthUser {
     if (!user || !user.isActive || !user.role?.isActive) throw unauthorized("Invalid credentials");
@@ -232,12 +305,24 @@ export class AuthService {
     if (!stored || stored.revokedAt || stored.expiresAt <= new Date()) throw unauthorized("Invalid refresh token");
     const user = await this.repo.findUserById(stored.userId);
     this.ensureActive(user);
+    // A view-as token lives only as long as its session: once that has ended
+    // or lapsed, or its admin is no longer a super admin, it signs in nobody.
+    let impersonation: Impersonation | null = null;
+    if (stored.impersonationId) {
+      impersonation = await this.repo.findImpersonation(stored.impersonationId);
+      if (!this.usable(impersonation)) {
+        await this.repo.endImpersonation(stored.impersonationId);
+        throw unauthorized("The view-as session has ended: sign in again");
+      }
+    }
     await this.repo.revokeRefreshToken(stored.id);
-    return this.issue(user);
+    return this.issue(user, impersonation);
   }
+  /** Signing out of a view-as session ends that session too. */
   async logout(rawToken: string) {
     const stored = await this.repo.findRefreshToken(hashToken(rawToken));
     if (stored && !stored.revokedAt) await this.repo.revokeRefreshToken(stored.id);
+    if (stored?.impersonationId) await this.repo.endImpersonation(stored.impersonationId);
   }
   async createResetToken(email: string) {
     const user = await this.repo.findUserByEmail(email);

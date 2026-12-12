@@ -19,7 +19,8 @@ declare module "fastify" {
 
 declare module "@fastify/jwt" {
   interface FastifyJWT {
-    payload: { sub: string; roleId: string; role: string;};
-    user: { sub: string; roleId: string; role: string; permissions: string[] };
+    /** `imp`: the view-as session, when a super admin is working as `sub`. */
+    payload: { sub: string; roleId: string; role: string; imp?: string };
+    user: { sub: string; roleId: string; role: string; permissions: string[]; imp?: string };
   }
 }

@@ -2,9 +2,10 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { created, success } from "../../shared/http/index.js";
 import { parseInput } from "../../shared/validation/index.js";
 import { AuthService, isOtpChallenge, type OtpChallenge, type Session } from "./auth.service.js";
-import { changePasswordSchema, loginSchema, pinLoginSchema, resendOtpSchema, resetPasswordSchema, resetRequestSchema, verifyOtpSchema } from "./auth.schema.js";
+import { changePasswordSchema, impersonateSchema, impersonationListSchema, loginSchema, pinLoginSchema, resendOtpSchema, resetPasswordSchema, resetRequestSchema, verifyOtpSchema } from "./auth.schema.js";
 import type { AppConfig } from "../../config/env.js";
-import { unauthorized } from "../../utils/errors.js";
+import { forbidden, unauthorized } from "../../utils/errors.js";
+import { paginationQuerySchema, recordIdParamsSchema } from "../../shared/validation/index.js";
 
 const accessTokenCookie = "access_token";
 const refreshTokenCookie = "refresh_token";
@@ -110,17 +111,63 @@ export class AuthController {
   };
 
   me = async (request: FastifyRequest) =>
-    success(await this.service.me(request.contextUser!.userId));
+    success(await this.service.me(request.contextUser!.userId, request.contextUser!.impersonation));
+
+  /**
+   * A super admin starts working as another user. The admin's own cookies are
+   * replaced by the view-as session's; `stopImpersonating` brings them back.
+   */
+  impersonate = async (request: FastifyRequest, reply: FastifyReply) => {
+    const input = parseInput(impersonateSchema, request.body);
+    const session = await this.service.startImpersonation(request.contextUser!, input.userId, request.cookies[refreshTokenCookie]);
+    this.setSessionCookies(reply, session);
+    return success(this.publicSession(session));
+  };
+
+  stopImpersonating = async (request: FastifyRequest, reply: FastifyReply) => {
+    const session = await this.service.stopImpersonation(request.contextUser!);
+    this.setSessionCookies(reply, session);
+    return success(this.publicSession(session));
+  };
+
+  impersonations = async (request: FastifyRequest) => {
+    this.superAdminOnly(request);
+    return success(await this.service.impersonations(parseInput(impersonationListSchema, request.query)));
+  };
+
+  impersonationActions = async (request: FastifyRequest) => {
+    this.superAdminOnly(request);
+    const { id } = parseInput(recordIdParamsSchema, request.params);
+    return success(await this.service.impersonationActions(id, parseInput(paginationQuerySchema, request.query)));
+  };
+
+  /** The view-as history is the super admin's own: not even while viewing as someone. */
+  private superAdminOnly(request: FastifyRequest) {
+    const actor = request.contextUser!;
+    if (actor.position !== "superAdmin" || actor.impersonation) throw forbidden("Only a super administrator can see this");
+  }
+
+  /**
+   * Your password and signature are yours alone: a super admin viewing as
+   * someone may act for them, but never set these on their behalf.
+   */
+  private ownOnly(request: FastifyRequest) {
+    if (request.contextUser!.impersonation) throw forbidden("You are viewing as another user: their password and signature are theirs to set");
+  }
 
   /**
    * Your own signature: the image stamped on documents you authorize. Only
    * ever your own — see the service.
    */
-  saveSignature = async (request: FastifyRequest) =>
-    success(await this.service.saveSignature(request.contextUser!.userId, request));
+  saveSignature = async (request: FastifyRequest) => {
+    this.ownOnly(request);
+    return success(await this.service.saveSignature(request.contextUser!.userId, request));
+  };
 
-  removeSignature = async (request: FastifyRequest) =>
-    success(await this.service.removeSignature(request.contextUser!.userId));
+  removeSignature = async (request: FastifyRequest) => {
+    this.ownOnly(request);
+    return success(await this.service.removeSignature(request.contextUser!.userId));
+  };
 
   /** The signed-in user's own permissions, by name, grouped by module. */
   myPermissions = async (request: FastifyRequest) =>
@@ -131,6 +178,7 @@ export class AuthController {
    * handed a fresh pair of cookies and carries on.
    */
   changePassword = async (request: FastifyRequest, reply: FastifyReply) => {
+    this.ownOnly(request);
     const input = parseInput(changePasswordSchema, request.body);
     const session = await this.service.changePassword(request.contextUser!.userId, input);
     this.setSessionCookies(reply, session);

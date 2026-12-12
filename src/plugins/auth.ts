@@ -12,7 +12,20 @@ export default fp(async (app) => {
       if(!user) throw unauthorized();
       const permissions = user?.role ? user.role.permissions.map((item) => item.permission.code) : null;
       const siteId = (user?.sites && user?.sites?.length > 0) ? user.sites[0].siteId : null;
+      // A view-as session works only while it is open and its admin is still
+      // an active super admin: ending it, or demoting the admin, stops it at once.
+      let impersonation: { sessionId: string; adminId: string } | null = null;
+      if (request.user.imp) {
+        const session = await app.prisma.impersonationSession.findUnique({
+          where: { id: request.user.imp },
+          select: { id: true, adminId: true, userId: true, endedAt: true, expiresAt: true, admin: { select: { isActive: true, position: true } } },
+        });
+        if (!session || session.userId !== user.id || session.endedAt || session.expiresAt <= new Date()
+          || !session.admin.isActive || session.admin.position !== "superAdmin") throw unauthorized();
+        impersonation = { sessionId: session.id, adminId: session.adminId };
+      }
       request.contextUser = {
+        impersonation,
         userId: request.user.sub,
         roleId: request.user.roleId,
         role: request.user.role,
@@ -25,6 +38,20 @@ export default fp(async (app) => {
       throw unauthorized("Invalid or expired access token");
     }
   });
+  // Every saving request made while viewing as someone is kept against the
+  // session, whatever its outcome: the admin's trail of what they did as whom.
+  app.addHook("onResponse", async (request, reply) => {
+    const imp = request.contextUser?.impersonation;
+    if (!imp || ["GET", "HEAD", "OPTIONS"].includes(request.method)) return;
+    try {
+      await app.prisma.impersonationAction.create({
+        data: { sessionId: imp.sessionId, method: request.method, path: request.url.split("?")[0].slice(0, 500), statusCode: reply.statusCode },
+      });
+    } catch (error) {
+      request.log.error({ error }, "could not log a view-as action");
+    }
+  });
+
  function hasPermission(
   userPermissions: readonly string[],
   requiredPermission: string

@@ -1,4 +1,4 @@
-import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 
 export class AuthRepository {
   constructor(private readonly db: PrismaClient) {}
@@ -29,8 +29,47 @@ export class AuthRepository {
     });
   }
 
-  createRefreshToken(userId: string, tokenHash: string, expiresAt: Date) {
-    return this.db.refreshToken.create({ data: { userId, tokenHash, expiresAt } });
+  createRefreshToken(userId: string, tokenHash: string, expiresAt: Date, impersonationId: string | null = null) {
+    return this.db.refreshToken.create({ data: { userId, tokenHash, expiresAt, impersonationId } });
+  }
+  findImpersonation(id: string) {
+    return this.db.impersonationSession.findUnique({
+      where: { id },
+      include: { admin: { select: { id: true, firstName: true, lastName: true, email: true, isActive: true, position: true } } },
+    });
+  }
+  /** Opens a view-as session, closing any the admin still had open. */
+  async startImpersonation(adminId: string, userId: string, expiresAt: Date) {
+    const now = new Date();
+    const [, session] = await this.db.$transaction([
+      this.db.impersonationSession.updateMany({ where: { adminId, endedAt: null }, data: { endedAt: now } }),
+      this.db.impersonationSession.create({ data: { adminId, userId, expiresAt } }),
+    ]);
+    return session;
+  }
+  /** Ends it, and with it every token issued for it. */
+  endImpersonation(id: string) {
+    const now = new Date();
+    return this.db.$transaction([
+      this.db.impersonationSession.updateMany({ where: { id, endedAt: null }, data: { endedAt: now } }),
+      this.db.refreshToken.updateMany({ where: { impersonationId: id, revokedAt: null }, data: { revokedAt: now } }),
+    ]);
+  }
+  listImpersonations(where: Prisma.ImpersonationSessionWhereInput, skip: number, take: number) {
+    const person = { select: { id: true, firstName: true, lastName: true, email: true, role: { select: { name: true } } } };
+    return Promise.all([
+      this.db.impersonationSession.findMany({
+        where, skip, take, orderBy: { startedAt: "desc" },
+        include: { admin: person, user: person, _count: { select: { actions: true } } },
+      }),
+      this.db.impersonationSession.count({ where }),
+    ]);
+  }
+  listImpersonationActions(sessionId: string, skip: number, take: number) {
+    return Promise.all([
+      this.db.impersonationAction.findMany({ where: { sessionId }, skip, take, orderBy: { at: "desc" } }),
+      this.db.impersonationAction.count({ where: { sessionId } }),
+    ]);
   }
   findRefreshToken(tokenHash: string) {
     return this.db.refreshToken.findUnique({ where: { tokenHash }, include: { user: true } });

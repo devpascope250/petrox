@@ -19,6 +19,8 @@ const schema = z.object({
   PIN_HMAC_SECRET: z.string().min(32),
   ACCESS_TOKEN_TTL: z.string().default("15m"),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  /** How long a super admin's "view as" session lasts before it must be started again. */
+  IMPERSONATION_TTL_HOURS: z.coerce.number().positive().default(4),
   /**
    * Signing in with a password is confirmed by a code emailed to the account's
    * own address. How long that code lives, and how many wrong ones end the

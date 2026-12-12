@@ -108,7 +108,7 @@ describe("HTTP API", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       success: true,
-      data: { userId: "user-id", roleId: "role-id", role: "Manager", permissions: ["users.read"] }
+      data: { userId: "user-id", roleId: "role-id", role: "Manager", permissions: ["users.read"], siteId: null, impersonation: null }
     });
   });
 });
