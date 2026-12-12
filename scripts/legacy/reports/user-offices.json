@@ -2,11 +2,6 @@
   "skipped": [
     {
       "table": "tbl_users",
-      "oldId": "1",
-      "reason": "NOTE IKWIM IKWIM: role changed in the new system, kept"
-    },
-    {
-      "table": "tbl_users",
       "oldId": "462",
       "reason": "sano rugema lambert: no office in the old system — place them by hand (old role 10)"
     },

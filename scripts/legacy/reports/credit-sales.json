@@ -3,7 +3,7 @@
     {
       "table": "tbl_nozzle_trans",
       "oldId": "summary",
-      "reason": "9450 credit sales carried over: 977883 L, 2342639585 RWF, discount 8899611, subsidy 0; left out: 2757 × credit sale never confirmed by the station (status 0) (577600233 RWF); 147 × shift takings per pay mode (CASH), no client or litres: the cash report is generated from sales (62197728 RWF); 3251 × shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales (11109033389 RWF); 73 × shift takings per pay mode (BK 00040-00300627-57), no client or litres: the cash report is generated from sales (4850303 RWF); 17 × client sale paid MoMo in the per-nozzle table (status 0): not a credit sale (5721069 RWF); 31 × shift takings per pay mode (EQUITY 4002200203550), no client or litres: the cash report is generated from sales (2326665 RWF); 6 × client sale paid CASH in the per-nozzle table (status 0): not a credit sale (484400 RWF); 2 × client sale paid BK 00040-00300627-57 in the per-nozzle table (status 0): not a credit sale (74936 RWF); 605 × shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales (171496609 RWF); 56 × TestPump Return: fuel put back in the tank, not a sale (16232010 RWF); 91 × shift takings per pay mode (TestPump Return), no client or litres: the cash report is generated from sales (11648059 RWF); 442 × shift takings per pay mode (CHECK), no client or litres: the cash report is generated from sales (759107644 RWF); 839 × shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales (2663538879 RWF); 21 × shift takings per pay mode (BK 100195709388 USD), no client or litres: the cash report is generated from sales (2013830 RWF); 5 × client sale paid TPE in the per-nozzle table (status 0): not a credit sale (151403 RWF); 3 × client sale paid BK 100195709388 USD in the per-nozzle table (status 0): not a credit sale (100000 RWF); 2 × client sale paid EQUITY 4002200203550 in the per-nozzle table (status 0): not a credit sale (150000 RWF); 1577 × shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales (390173873 RWF); 1098 × shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales (369678868 RWF); 2 × credit sale cancelled in the old system (91000 RWF)"
+      "reason": "0 credit sales carried over: 0 L, 0 RWF, discount 0, subsidy 0; left out: 2757 × credit sale never confirmed by the station (status 0) (577600233 RWF); 147 × shift takings per pay mode (CASH), no client or litres: the cash report is generated from sales (62197728 RWF); 3271 × shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales (11119254115 RWF); 73 × shift takings per pay mode (BK 00040-00300627-57), no client or litres: the cash report is generated from sales (4850303 RWF); 17 × client sale paid MoMo in the per-nozzle table (status 0): not a credit sale (5721069 RWF); 31 × shift takings per pay mode (EQUITY 4002200203550), no client or litres: the cash report is generated from sales (2326665 RWF); 6 × client sale paid CASH in the per-nozzle table (status 0): not a credit sale (484400 RWF); 2 × client sale paid BK 00040-00300627-57 in the per-nozzle table (status 0): not a credit sale (74936 RWF); 613 × shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales (172848502 RWF); 56 × TestPump Return: fuel put back in the tank, not a sale (16232010 RWF); 93 × shift takings per pay mode (TestPump Return), no client or litres: the cash report is generated from sales (11699518 RWF); 446 × shift takings per pay mode (CHECK), no client or litres: the cash report is generated from sales (760636813 RWF); 867 × shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales (2779333359 RWF); 21 × shift takings per pay mode (BK 100195709388 USD), no client or litres: the cash report is generated from sales (2013830 RWF); 5 × client sale paid TPE in the per-nozzle table (status 0): not a credit sale (151403 RWF); 3 × client sale paid BK 100195709388 USD in the per-nozzle table (status 0): not a credit sale (100000 RWF); 2 × client sale paid EQUITY 4002200203550 in the per-nozzle table (status 0): not a credit sale (150000 RWF); 1589 × shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales (392585465 RWF); 1107 × shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales (371486449 RWF); 2 × credit sale cancelled in the old system (91000 RWF)"
     },
     {
       "table": "tbl_nozzle_trans",
@@ -17447,11 +17447,6 @@
     },
     {
       "table": "tbl_nozzle_trans",
-      "oldId": "5066",
-      "reason": "NOTE carried over, but matches card/voucher sale 30603 (same client, plate, litres, day): maybe recorded twice in the old system"
-    },
-    {
-      "table": "tbl_nozzle_trans",
       "oldId": "5067",
       "reason": "credit sale never confirmed by the station (status 0)"
     },
@@ -28832,11 +28827,6 @@
     },
     {
       "table": "tbl_nozzle_trans",
-      "oldId": "10680",
-      "reason": "NOTE carried over, but matches card/voucher sale 63435 (same client, plate, litres, day): maybe recorded twice in the old system"
-    },
-    {
-      "table": "tbl_nozzle_trans",
       "oldId": "10722",
       "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
     },
@@ -30714,26 +30704,6 @@
       "table": "tbl_nozzle_trans",
       "oldId": "11963",
       "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
-    },
-    {
-      "table": "tbl_nozzle_trans",
-      "oldId": "11964",
-      "reason": "NOTE carried over, but matches card/voucher sale 64622 (same client, plate, litres, day): maybe recorded twice in the old system"
-    },
-    {
-      "table": "tbl_nozzle_trans",
-      "oldId": "11965",
-      "reason": "NOTE carried over, but matches card/voucher sale 64623 (same client, plate, litres, day): maybe recorded twice in the old system"
-    },
-    {
-      "table": "tbl_nozzle_trans",
-      "oldId": "11966",
-      "reason": "NOTE carried over, but matches card/voucher sale 64624 (same client, plate, litres, day): maybe recorded twice in the old system"
-    },
-    {
-      "table": "tbl_nozzle_trans",
-      "oldId": "11968",
-      "reason": "NOTE carried over, but matches card/voucher sale 64626 (same client, plate, litres, day): maybe recorded twice in the old system"
     },
     {
       "table": "tbl_nozzle_trans",
@@ -51897,11 +51867,6 @@
     },
     {
       "table": "tbl_nozzle_trans",
-      "oldId": "23613",
-      "reason": "NOTE carried over, but matches card/voucher sale 136765 (same client, plate, litres, day): maybe recorded twice in the old system"
-    },
-    {
-      "table": "tbl_nozzle_trans",
       "oldId": "23619",
       "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
     },
@@ -54977,6 +54942,11 @@
     },
     {
       "table": "tbl_nozzle_trans",
+      "oldId": "25156",
+      "reason": "shift takings per pay mode (TestPump Return), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
       "oldId": "25084",
       "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
     },
@@ -55082,6 +55052,11 @@
     },
     {
       "table": "tbl_nozzle_trans",
+      "oldId": "25157",
+      "reason": "shift takings per pay mode (TestPump Return), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
       "oldId": "25108",
       "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
     },
@@ -55164,6 +55139,411 @@
       "table": "tbl_nozzle_trans",
       "oldId": "25149",
       "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25160",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25161",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25162",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25163",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25166",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25167",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25168",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25175",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25176",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25177",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25178",
+      "reason": "shift takings per pay mode (CHECK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25179",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25180",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25181",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25188",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25189",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25190",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25191",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25192",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25212",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25213",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25214",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25215",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25216",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25223",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25225",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25233",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25235",
+      "reason": "shift takings per pay mode (CHECK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25236",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25238",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25239",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25240",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25249",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25250",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25251",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25252",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25253",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25254",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25257",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25267",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25268",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25270",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25271",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25272",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25274",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25275",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25276",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25278",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25279",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25280",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25286",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25287",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25288",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25289",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25297",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25299",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25300",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25301",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25302",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25303",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25304",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25305",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25306",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25311",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25321",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25322",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25323",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25324",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25326",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25327",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25342",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25343",
+      "reason": "shift takings per pay mode (TPE), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25344",
+      "reason": "shift takings per pay mode (VISA Equity), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25345",
+      "reason": "shift takings per pay mode (VISA BK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25346",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25348",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25349",
+      "reason": "shift takings per pay mode (CHECK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25350",
+      "reason": "shift takings per pay mode (CHECK), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25351",
+      "reason": "shift takings per pay mode (MoMo), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25352",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
+    },
+    {
+      "table": "tbl_nozzle_trans",
+      "oldId": "25353",
+      "reason": "shift takings per pay mode (Bank Transfer), no client or litres: the cash report is generated from sales"
     }
   ],
   "rejected": []

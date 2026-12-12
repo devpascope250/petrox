@@ -1,6 +1,11 @@
 {
   "skipped": [
     {
+      "table": "TblShift",
+      "oldId": "cleared",
+      "reason": "the new database's own 3 shifts, 3 site shifts and 0 pump plans were cleared, so the old shifts come in whole"
+    },
+    {
       "table": "tbl_shift_site",
       "oldId": "1",
       "reason": "HOURS: old 07:00–01:30 at site 2; the new Shift 1 runs 07:00–13:00 everywhere"

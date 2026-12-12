@@ -163,7 +163,7 @@
     {
       "table": "tbl_orders",
       "oldId": "-",
-      "reason": "NOTE 131 old orders: 756 trucks, 2625 fills linked to their sales; 32 fills where the order's litres differ from the sale's (kept, listed); 0 fills whose sale is not here; 0 orders whose maker was not carried over (made by the migration actor)"
+      "reason": "NOTE 132 old orders: 760 trucks, 2642 fills linked to their sales; 32 fills where the order's litres differ from the sale's (kept, listed); 0 fills whose sale is not here; 0 orders whose maker was not carried over (made by the migration actor)"
     }
   ],
   "rejected": [

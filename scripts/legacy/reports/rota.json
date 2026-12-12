@@ -2627,13 +2627,18 @@
     },
     {
       "table": "tbl_pump_attender",
+      "oldId": "27046",
+      "reason": "no rota row for user 2498 on site shift 16, 2026-12-11"
+    },
+    {
+      "table": "tbl_pump_attender",
       "oldId": "26918",
       "reason": "no rota row for user 2230 on site shift 21, 2026-12-13"
     },
     {
       "table": "legacy_rota",
       "oldId": "summary",
-      "reason": "from 2025-01-01: 34919 old rota rows → 34678 (224 duplicates merged), 2025-03-03 to 2026-12-13; 38 absent, 3630 chiefs, 1888 extra shifts; 25463 pump assignments → 24950 pumps on rostered days with 83102 nozzles; 509 without a rota row, 16 nozzles not on their pump"
+      "reason": "from 2025-01-01: 34920 old rota rows → 34679 (224 duplicates merged), 2025-03-03 to 2026-12-13; 38 absent, 3630 chiefs, 1888 extra shifts; 25558 pump assignments → 25044 pumps on rostered days with 83430 nozzles; 510 without a rota row, 16 nozzles not on their pump"
     }
   ],
   "rejected": []

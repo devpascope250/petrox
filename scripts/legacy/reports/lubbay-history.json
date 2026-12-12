@@ -1,79 +1,94 @@
 {
   "skipped": [
     {
+      "table": "tbl_reg_po",
+      "oldId": "TO12I81253471",
+      "reason": "OPEN: a transfer still waiting in the old system — carried over as pending, approve and receive it in the app"
+    },
+    {
+      "table": "tbl_reg_po",
+      "oldId": "TO12T11251481",
+      "reason": "OPEN: a transfer still waiting in the old system — carried over as pending, approve and receive it in the app"
+    },
+    {
+      "table": "tbl_reg_po",
+      "oldId": "TO12A71253521",
+      "reason": "OPEN: a transfer still waiting in the old system — carried over as pending, approve and receive it in the app"
+    },
+    {
       "table": "lubbay_history",
       "oldId": "summary",
-      "reason": "from 2025-01-01: 181 receipts, 493 transfers, 6354 sales (12128 lines), 433 stock counts, 16959 ledger rows; 109 times stock was found before an old out; 48 transfer picks short; 19 product/places lined up at the end; 1 credit lines with no client; 0 lines with no account"
+      "reason": "from 2025-01-01: 183 receipts, 496 transfers, 6419 sales (12247 lines), 439 stock counts, 17096 ledger rows; 110 times stock was found before an old out; 48 transfer picks short; 18 product/places lined up at the end; 1 credit lines with no client; 0 lines with no account"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-11-16 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 85.73"
+      "reason": "2025-11-16 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 85.73"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-11-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 49.78"
+      "reason": "2025-11-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 49.78"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-11-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 165.93"
+      "reason": "2025-11-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 165.93"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-11-22 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 82.96"
+      "reason": "2025-11-22 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 82.96"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-11-22 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 63.61"
+      "reason": "2025-11-22 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 63.61"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-11-22 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 69.14"
+      "reason": "2025-11-22 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 69.14"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-07 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2025-12-07 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 221.24"
+      "reason": "2025-12-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 221.24"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2025-12-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 33.19"
+      "reason": "2025-12-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 33.19"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 331.86"
+      "reason": "2025-12-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 331.86"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2025-12-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 55.31"
+      "reason": "2025-12-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 55.31"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2025-12-21 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 276.55"
+      "reason": "2025-12-21 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 276.55"
     },
     {
       "table": "lubbay_history",
@@ -103,177 +118,177 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-01-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2026-01-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-01-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 553.10"
+      "reason": "2026-01-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 553.10"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-01-23 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-01-23 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-01-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-01-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-01-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 276.55"
+      "reason": "2026-01-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 276.55"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-04 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 124.45"
+      "reason": "2026-02-04 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 124.45"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 69.14"
+      "reason": "2026-02-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 69.14"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 276.55"
+      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 276.55"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-11 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 13.83"
+      "reason": "2026-02-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 13.83"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-03-08 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2026-03-08 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-03-20 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2026-03-20 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-03-27 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 553.10"
+      "reason": "2026-03-27 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 553.10"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-03-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 55.31"
+      "reason": "2026-03-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 55.31"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-04-03 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2026-04-03 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-04-20 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 82.96"
+      "reason": "2026-04-20 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 82.96"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-04-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 82.96"
+      "reason": "2026-04-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 82.96"
     },
     {
       "table": "lubbay_history",
@@ -293,7 +308,7 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-05-04 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 27.65"
+      "reason": "2026-05-04 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 27.65"
     },
     {
       "table": "lubbay_history",
@@ -318,17 +333,17 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-05-29 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 235.07"
+      "reason": "2026-05-29 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 235.07"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-05-29 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 318.03"
+      "reason": "2026-05-29 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 318.03"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-05-29 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 553.10"
+      "reason": "2026-05-29 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 553.10"
     },
     {
       "table": "lubbay_history",
@@ -343,17 +358,17 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-06-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 24.89"
+      "reason": "2026-06-19 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 24.89"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-06-20 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 11.06"
+      "reason": "2026-06-20 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 11.06"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-06-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 553.10"
+      "reason": "2026-06-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 553.10"
     },
     {
       "table": "lubbay_history",
@@ -378,17 +393,17 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-07-14 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 82.96"
+      "reason": "2026-07-14 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 82.96"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-07-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 55.31"
+      "reason": "2026-07-24 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 55.31"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-07-26 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 55.31"
+      "reason": "2026-07-26 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 55.31"
     },
     {
       "table": "lubbay_history",
@@ -418,7 +433,7 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-09-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 69.14"
+      "reason": "2026-09-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 69.14"
     },
     {
       "table": "lubbay_history",
@@ -428,7 +443,7 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-09-10 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 55.31"
+      "reason": "2026-09-10 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 55.31"
     },
     {
       "table": "lubbay_history",
@@ -448,7 +463,7 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-09-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 196.35"
+      "reason": "2026-09-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 196.35"
     },
     {
       "table": "lubbay_history",
@@ -463,42 +478,42 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 5.53"
+      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 5.53"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 5.53"
+      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 5.53"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 5.53"
+      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 5.53"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 5.53"
+      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 5.53"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 5.53"
+      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 5.53"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 5.53"
+      "reason": "2026-10-30 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 5.53"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-11-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 82.96"
+      "reason": "2026-11-09 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 82.96"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-11-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 55.31"
+      "reason": "2026-11-12 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 55.31"
     },
     {
       "table": "lubbay_history",
@@ -508,17 +523,17 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-11-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 33.19"
+      "reason": "2026-11-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 33.19"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-11-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 82.96"
+      "reason": "2026-11-17 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 82.96"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-11-23 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 71.90"
+      "reason": "2026-11-23 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 71.90"
     },
     {
       "table": "lubbay_history",
@@ -528,12 +543,12 @@
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-11-28 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 243.36"
+      "reason": "2026-11-28 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 243.36"
     },
     {
       "table": "lubbay_history",
       "oldId": "found",
-      "reason": "2026-11-28 275c844b-592e-472a-ab3a-cd64b5adc121 unit ed23854d-5c61-404c-b644-398cc880bed4: 16.59"
+      "reason": "2026-11-28 275c844b-592e-472a-ab3a-cd64b5adc121 unit ea29f3a2-87ec-4d70-bce3-7550b203b446: 16.59"
     },
     {
       "table": "lubbay_history",
@@ -549,6 +564,11 @@
       "table": "lubbay_history",
       "oldId": "found",
       "reason": "2026-12-03 93569bc9-c8ff-43e1-9e60-0728bc7e2413 unit 379558e5-2bfb-4900-971f-961c4da7ccee: 2.00"
+    },
+    {
+      "table": "lubbay_history",
+      "oldId": "found",
+      "reason": "2026-12-10 93569bc9-c8ff-43e1-9e60-0728bc7e2413 unit 379558e5-2bfb-4900-971f-961c4da7ccee: 1.00"
     }
   ],
   "rejected": []

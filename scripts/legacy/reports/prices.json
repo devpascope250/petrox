@@ -2,6 +2,81 @@
   "skipped": [
     {
       "table": "tbl_item_price",
+      "oldId": "1902",
+      "reason": "order price Gas total Energy 12KG KG: KEPT 23400; the old system says 24600"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1901",
+      "reason": "order price Gas total Energy 6KG KG: KEPT 11700; the old system says 12300"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1898",
+      "reason": "order price AZOLLA ZS 32 (20L) 20X1L: CORRECTED 5254.53 (the old price per old unit) → 105090.6 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1893",
+      "reason": "order price RUBIA TIR 7400 15W40 (5L) 3X5L: CORRECTED 8045.3 (the old price per old unit) → 120679.5 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1892",
+      "reason": "order price RUBIA G 6200 SAE 40 XTRA 3X5L: CORRECTED 7504.34 (the old price per old unit) → 112565.1 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1891",
+      "reason": "order price RUBIA G 6200 SAE 40 XTRA 12X1L: CORRECTED 8214.95 (the old price per old unit) → 98579.4 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1890",
+      "reason": "order price QUARTZ 9000 5W40 3X4L: CORRECTED 10600.1 (the old price per old unit) → 127201.2 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1889",
+      "reason": "order price QUARTZ 9000 5W40 12X1L: CORRECTED 10720.4 (the old price per old unit) → 128644.8 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1888",
+      "reason": "order price QUARTZ INEO MC3 5W30 3X5L: CORRECTED 14297.6 (the old price per old unit) → 214464 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1887",
+      "reason": "order price QUARTZ 5000 SL 20W50 12X1L: CORRECTED 7950.93 (the old price per old unit) → 95411.16 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1886",
+      "reason": "order price QUARTZ 5000 SL 20W50 3X4L: CORRECTED 7827.35 (the old price per old unit) → 93928.2 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1885",
+      "reason": "order price HI-PERF 4T 500 20W50 12X1L: CORRECTED 6715.08 (the old price per old unit) → 80580.96 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1884",
+      "reason": "order price WINDSHILD CLEANER 12B1L (12X1L) 12X1L: CORRECTED 7333.01 (the old price per old unit) → 87996.12 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1883",
+      "reason": "order price HBF 4 (BRAKE FLUID) 16X500ML: CORRECTED 12782 (the old price per old unit) → 102256 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1882",
+      "reason": "order price HBF 4 (BRAKE FLUID) 24X250ML: CORRECTED 13006.7 (the old price per old unit) → 78040.2 per pack"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1876",
       "reason": "an older price for the same new unit"
     },
@@ -12,8 +87,53 @@
     },
     {
       "table": "tbl_item_price",
+      "oldId": "1857",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1855",
       "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1775",
+      "reason": "order price RUBIA FLEET HD 50015W40 12X1L: CORRECTED 6651.33 (the old price per old unit) → 79815.96 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1774",
+      "reason": "order price RUBIA FLEET HD 50015W40 3X5L: CORRECTED 5980.18 (the old price per old unit) → 89702.7 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1772",
+      "reason": "order price RUBIA TIR 7400 15W40 (5L) 208X1L: CORRECTED 6020.05 (the old price per old unit) → 1252090.27 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1764",
+      "reason": "order price HI-PERF 4T 500 20W50 16X500ML: CORRECTED 7949.63 (the old price per old unit) → 63597.04 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1763",
+      "reason": "order price TRAX. AXLE 7 85W140 (3X5L) 3X5L: CORRECTED 6664.07 (the old price per old unit) → 99961.05 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1762",
+      "reason": "order price TRAX. AXLE 7 80WS90 (3X5L) 3X5L: CORRECTED 6441.05 (the old price per old unit) → 96615.75 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1761",
+      "reason": "order price COOLELF AUTO SUPRA -26C 12X1L: CORRECTED 6469.5 (the old price per old unit) → 77634 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1758",
+      "reason": "order price RUBIA TIR 7400 15W40 (5L) 12X1L: CORRECTED 6909.66 (the old price per old unit) → 82915.92 per pack"
     },
     {
       "table": "tbl_item_price",
@@ -37,8 +157,33 @@
     },
     {
       "table": "tbl_item_price",
+      "oldId": "1721",
+      "reason": "order price 6KG CYLINDER RUBIS KG: KEPT 20000; the old system says 200"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1720",
+      "reason": "order price 12KG CYLINDER RUBIS KG: KEPT 37000; the old system says 200"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1715",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1706",
       "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1705",
+      "reason": "order price SAILUN 185/70r14 PC: KEPT 58000; the old system says 60000"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1683",
+      "reason": "order price TOUBLESS SEAL PC: KEPT 200; the old system says 160"
     },
     {
       "table": "tbl_item_price",
@@ -57,6 +202,36 @@
     },
     {
       "table": "tbl_item_price",
+      "oldId": "1590",
+      "reason": "order price RUBIA TIR 8800 10W40 12X1L: CORRECTED 7914.45 (the old price per old unit) → 94973.4 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1589",
+      "reason": "order price RUBIA TIR 8800 10W40 3X5L: CORRECTED 7686.04 (the old price per old unit) → 115290.6 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1588",
+      "reason": "order price RUBIA XT 15W40 12X1L: CORRECTED 6504.37 (the old price per old unit) → 78052.44 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1587",
+      "reason": "order price RUBIA XT 15W40 3X5L: CORRECTED 6216.52 (the old price per old unit) → 93247.8 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1583",
+      "reason": "order price QUARTZ 7000 15W50 (SN) 12X1L: CORRECTED 7174.96 (the old price per old unit) → 86099.52 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1578",
+      "reason": "order price FLUIDMATIC D2 16X500ML: CORRECTED 9067.37 (the old price per old unit) → 72538.96 per pack"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1547",
       "reason": "its product was not carried over"
     },
@@ -64,6 +239,26 @@
       "table": "tbl_item_price",
       "oldId": "1516",
       "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1508",
+      "reason": "order price AZOLLA ZS 68 (20L) 20X1L: CORRECTED 4744 (the old price per old unit) → 94880 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1505",
+      "reason": "order price FLUIDMATIC D2 3X5L: CORRECTED 7969 (the old price per old unit) → 119535 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1501",
+      "reason": "order price RUBIA XT 15W40 208X1L: CORRECTED 5609 (the old price per old unit) → 1166597.34 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1492",
+      "reason": "order price QUARTZ 7000 15W50 (SN) 3X4L: CORRECTED 6648 (the old price per old unit) → 79776 per pack"
     },
     {
       "table": "tbl_item_price",
@@ -87,8 +282,23 @@
     },
     {
       "table": "tbl_item_price",
+      "oldId": "1353",
+      "reason": "order price ENGEN TQH 20/32 PETRONAS (20L) 20X1L: CORRECTED 201 (the old price per old unit) → 4020 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1352",
+      "reason": "order price ENGEN TQH 20/46 PETRONAS (20L) 20X1L: CORRECTED 201 (the old price per old unit) → 4020 per pack"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1351",
       "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1332",
+      "reason": "order price Plaquette Asmico KD 9728 PC: KEPT 7500; the old system says 200"
     },
     {
       "table": "tbl_item_price",
@@ -257,6 +467,11 @@
     },
     {
       "table": "tbl_item_price",
+      "oldId": "1220",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1219",
       "reason": "an older price for the same new unit"
     },
@@ -292,6 +507,11 @@
     },
     {
       "table": "tbl_item_price",
+      "oldId": "1192",
+      "reason": "order price ENGEN XTREME 5W30 (petrons) 3X5L: CORRECTED 200 (the old price per old unit) → 3000 per pack"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1190",
       "reason": "its product was not carried over"
     },
@@ -307,8 +527,23 @@
     },
     {
       "table": "tbl_item_price",
+      "oldId": "1180",
+      "reason": "order price ENGEN TQH 20/68 (20L) 20X1L: CORRECTED 200 (the old price per old unit) → 4000 per pack"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1179",
+      "reason": "an older price for the same new unit"
+    },
+    {
+      "table": "tbl_item_price",
       "oldId": "1178",
       "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_item_price",
+      "oldId": "1175",
+      "reason": "order price SHELL HELIX HX8-5W40 12X1L: CORRECTED 200 (the old price per old unit) → 2400 per pack"
     },
     {
       "table": "tbl_item_price",
@@ -982,8 +1217,328 @@
     },
     {
       "table": "tbl_iSte_price",
+      "oldId": "4558",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 16): KEPT 7800; the old system says 118800"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4556",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 11): KEPT 7800; the old system says 118800"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4552",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 3): KEPT 7800; the old system says 118800"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4550",
+      "reason": "site price COOLELF AUTO SUPRA -26C 12X1L (old site 2): KEPT 7800; the old system says 118800"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4546",
+      "reason": "site price FLUIDMATIC D2 3X5L (old site 16): KEPT 10800; the old system says 180000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4540",
+      "reason": "site price FLUIDMATIC D2 3X5L (old site 3): KEPT 10800; the old system says 180000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4534",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 16): KEPT 10800; the old system says 96000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4532",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 11): KEPT 10800; the old system says 96000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4528",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 3): KEPT 10800; the old system says 96000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4526",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 2): KEPT 10800; the old system says 96000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4522",
+      "reason": "site price WINDSHILD CLEANER 12B1L (12X1L) 12X1L (old site 16): KEPT 5000; the old system says 96000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4516",
+      "reason": "site price WINDSHILD CLEANER 12B1L (12X1L) 12X1L (old site 3): KEPT 5000; the old system says 96000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4498",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 16): KEPT 13600; the old system says 88200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4496",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 11): KEPT 13600; the old system says 88200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4492",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 3): KEPT 13600; the old system says 88200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4490",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 2): KEPT 13600; the old system says 88200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4486",
+      "reason": "site price HBF 4 (BRAKE FLUID) 16X500ML (old site 16): KEPT 13600; the old system says 117600"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4480",
+      "reason": "site price HBF 4 (BRAKE FLUID) 16X500ML (old site 3): KEPT 13600; the old system says 117600"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4478",
+      "reason": "site price HBF 4 (BRAKE FLUID) 16X500ML (old site 2): KEPT 14000; the old system says 117600"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4474",
+      "reason": "site price TRAX. AXLE 7 85W140 (3X5L) 3X5L (old site 16): KEPT 8500; the old system says 157500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4468",
+      "reason": "site price TRAX. AXLE 7 85W140 (3X5L) 3X5L (old site 3): KEPT 8500; the old system says 157500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4462",
+      "reason": "site price TRAX. AXLE 7 80WS90 (3X5L) 3X5L (old site 16): KEPT 8500; the old system says 142500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4456",
+      "reason": "site price TRAX. AXLE 7 80WS90 (3X5L) 3X5L (old site 3): KEPT 8500; the old system says 142500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4414",
+      "reason": "site price RUBIA FLEET HD 50015W40 3X5L (old site 16): KEPT 8400; the old system says 147000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4408",
+      "reason": "site price RUBIA FLEET HD 50015W40 3X5L (old site 3): KEPT 8400; the old system says 147000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4402",
+      "reason": "site price RUBIA FLEET HD 50015W40 12X1L (old site 16): KEPT 8400; the old system says 117600"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4400",
+      "reason": "site price RUBIA FLEET HD 50015W40 12X1L (old site 11): KEPT 8000; the old system says 117600"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4396",
+      "reason": "site price RUBIA FLEET HD 50015W40 12X1L (old site 3): KEPT 8400; the old system says 117600"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4390",
+      "reason": "site price RUBIA XT 15W40 208X1L (old site 16): KEPT 7900; the old system says 1809484.19"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4384",
+      "reason": "site price RUBIA XT 15W40 208X1L (old site 3): KEPT 7900; the old system says 1809484.19"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4378",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 16): KEPT 8400; the old system says 114000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4372",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 3): KEPT 8400; the old system says 114000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4370",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 2): KEPT 8400; the old system says 114000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4366",
+      "reason": "site price RUBIA XT 15W40 3X5L (old site 16): KEPT 8400; the old system says 142500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4364",
+      "reason": "site price RUBIA XT 15W40 3X5L (old site 11): KEPT 8400; the old system says 142500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4360",
+      "reason": "site price RUBIA XT 15W40 3X5L (old site 3): KEPT 8400; the old system says 142500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4354",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 208X1L (old site 16): KEPT 8200; the old system says 1913477.54"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4348",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 208X1L (old site 3): KEPT 7900; the old system says 1913477.54"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4342",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 12X1L (old site 16): KEPT 8700; the old system says 115200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4340",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 12X1L (old site 11): KEPT 8700; the old system says 115200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4336",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 12X1L (old site 3): KEPT 8700; the old system says 115200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4334",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 12X1L (old site 2): KEPT 8700; the old system says 115200"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4330",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 3X5L (old site 16): KEPT 8700; the old system says 144000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4324",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 3X5L (old site 3): KEPT 8700; the old system says 144000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4320",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4318",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4316",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4314",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4312",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4310",
+      "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4282",
+      "reason": "site price QUARTZ 5000 SL 20W50 12X1L (old site 16): KEPT 8300; the old system says 110400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4276",
+      "reason": "site price QUARTZ 5000 SL 20W50 12X1L (old site 3): KEPT 8300; the old system says 110400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4270",
+      "reason": "site price QUARTZ 5000 SL 20W50 3X4L (old site 16): KEPT 8300; the old system says 110400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4264",
+      "reason": "site price QUARTZ 5000 SL 20W50 3X4L (old site 3): KEPT 8300; the old system says 110400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4262",
+      "reason": "site price QUARTZ 5000 SL 20W50 3X4L (old site 2): KEPT 8300; the old system says 110400"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4258",
+      "reason": "site price RUBIA G 6200 SAE 40 XTRA 3X5L (old site 16): KEPT 7500; the old system says 135000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4252",
+      "reason": "site price RUBIA G 6200 SAE 40 XTRA 3X5L (old site 3): KEPT 7500; the old system says 135000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4250",
+      "reason": "site price RUBIA G 6200 SAE 40 XTRA 3X5L (old site 2): KEPT 7500; the old system says 135000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4246",
+      "reason": "site price RUBIA G 6200 SAE 40 XTRA 12X1L (old site 16): KEPT 7500; the old system says 108000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4244",
+      "reason": "site price RUBIA G 6200 SAE 40 XTRA 12X1L (old site 11): KEPT 7500; the old system says 108000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "4240",
+      "reason": "site price RUBIA G 6200 SAE 40 XTRA 12X1L (old site 3): KEPT 7500; the old system says 108000"
+    },
+    {
+      "table": "tbl_iSte_price",
       "oldId": "3710",
       "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3586",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 11): CORRECTED 12000 (the old price per old unit) → 144000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3574",
+      "reason": "site price RUBIA TIR 8800 10W40 3X5L (old site 3): CORRECTED 12000 (the old price per old unit) → 180000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3572",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 3): CORRECTED 12000 (the old price per old unit) → 144000 per pack"
     },
     {
       "table": "tbl_iSte_price",
@@ -1032,6 +1587,51 @@
     },
     {
       "table": "tbl_iSte_price",
+      "oldId": "3360",
+      "reason": "site price WINDSHILD CLEANER 12B1L (12X1L) 12X1L (old site 10): CORRECTED 5000 (the old price per old unit) → 60000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3358",
+      "reason": "site price HBF 4 (BRAKE FLUID) 24X250ML (old site 10): CORRECTED 13600 (the old price per old unit) → 81600 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3356",
+      "reason": "site price FLUIDMATIC D2 16X500ML (old site 10): CORRECTED 10800 (the old price per old unit) → 86400 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3354",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 10): CORRECTED 12000 (the old price per old unit) → 144000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3352",
+      "reason": "site price RUBIA XT 15W40 12X1L (old site 10): CORRECTED 8400 (the old price per old unit) → 100800 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3350",
+      "reason": "site price RUBIA TIR 7400 15W40 (5L) 12X1L (old site 10): CORRECTED 8700 (the old price per old unit) → 104400 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3348",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 10): CORRECTED 15500 (the old price per old unit) → 186000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3346",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 10): CORRECTED 12500 (the old price per old unit) → 150000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3344",
+      "reason": "site price HI-PERF 4T 500 20W50 12X1L (old site 10): CORRECTED 8600 (the old price per old unit) → 103200 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
       "oldId": "3336",
       "reason": "its product was not carried over"
     },
@@ -1039,6 +1639,11 @@
       "table": "tbl_iSte_price",
       "oldId": "3322",
       "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "3268",
+      "reason": "site price TRIANGLE 215/65R16 PC (old site 3): KEPT 120000; the old system says 95000"
     },
     {
       "table": "tbl_iSte_price",
@@ -1062,6 +1667,11 @@
     },
     {
       "table": "tbl_iSte_price",
+      "oldId": "3020",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 2): CORRECTED 15500 (the old price per old unit) → 186000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
       "oldId": "3006",
       "reason": "an older price for the same site and unit"
     },
@@ -1074,6 +1684,21 @@
       "table": "tbl_iSte_price",
       "oldId": "3002",
       "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2996",
+      "reason": "site price AMPOULE/AUTO LUMP BURB 12V21W PC (old site 3): KEPT 1500; the old system says 500"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2937",
+      "reason": "site price HI-PERF 4T 500 20W50 12X1L (old site 11): CORRECTED 8600 (the old price per old unit) → 103200 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2933",
+      "reason": "site price SHELL HELIX HX8-5W40 12X1L (old site 16): CORRECTED 15000 (the old price per old unit) → 180000 per pack"
     },
     {
       "table": "tbl_iSte_price",
@@ -1094,6 +1719,21 @@
       "table": "tbl_iSte_price",
       "oldId": "2861",
       "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2853",
+      "reason": "site price TOUBLESS SEAL PC (old site 16): KEPT 2000; the old system says 3000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2851",
+      "reason": "site price RUBIA TIR 8800 10W40 3X5L (old site 16): CORRECTED 12000 (the old price per old unit) → 180000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2849",
+      "reason": "site price RUBIA TIR 8800 10W40 12X1L (old site 16): CORRECTED 12000 (the old price per old unit) → 144000 per pack"
     },
     {
       "table": "tbl_iSte_price",
@@ -1118,6 +1758,16 @@
     {
       "table": "tbl_iSte_price",
       "oldId": "2823",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2815",
+      "reason": "site price Plaquette Asmico - KD2640 PC (old site 3): KEPT 25000; the old system says 22000"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2799",
       "reason": "an older price for the same site and unit"
     },
     {
@@ -1182,6 +1832,31 @@
     },
     {
       "table": "tbl_iSte_price",
+      "oldId": "2635",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 2): CORRECTED 12500 (the old price per old unit) → 150000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2627",
+      "reason": "site price QUARTZ INEO MC3 5W30 3X5L (old site 2): CORRECTED 20500 (the old price per old unit) → 307500 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2623",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 11): CORRECTED 15500 (the old price per old unit) → 186000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2621",
+      "reason": "site price HI-PERF 4T 500 20W50 16X500ML (old site 2): CORRECTED 8600 (the old price per old unit) → 68800 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2605",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 11): CORRECTED 12500 (the old price per old unit) → 150000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
       "oldId": "2543",
       "reason": "an older price for the same site and unit"
     },
@@ -1207,12 +1882,32 @@
     },
     {
       "table": "tbl_iSte_price",
+      "oldId": "2375",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2367",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2361",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
       "oldId": "2357",
       "reason": "its product was not carried over"
     },
     {
       "table": "tbl_iSte_price",
       "oldId": "2353",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2347",
       "reason": "an older price for the same site and unit"
     },
     {
@@ -1272,42 +1967,42 @@
     },
     {
       "table": "tbl_iSte_price",
+      "oldId": "2106",
+      "reason": "site price QUARTZ INEO MC3 5W30 3X5L (old site 16): CORRECTED 20500 (the old price per old unit) → 307500 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2104",
+      "reason": "site price QUARTZ 9000 5W40 3X4L (old site 16): CORRECTED 15500 (the old price per old unit) → 186000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2102",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 16): CORRECTED 15500 (the old price per old unit) → 186000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2098",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 16): CORRECTED 12500 (the old price per old unit) → 150000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2092",
+      "reason": "site price HI-PERF 4T 500 20W50 12X1L (old site 16): CORRECTED 8600 (the old price per old unit) → 103200 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "2090",
+      "reason": "site price HI-PERF 4T 500 20W50 16X500ML (old site 16): CORRECTED 8600 (the old price per old unit) → 68800 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
       "oldId": "2080",
       "reason": "its product was not carried over"
     },
     {
       "table": "tbl_iSte_price",
-      "oldId": "2076",
-      "reason": "an older price for the same site and unit"
-    },
-    {
-      "table": "tbl_iSte_price",
-      "oldId": "2068",
-      "reason": "an older price for the same site and unit"
-    },
-    {
-      "table": "tbl_iSte_price",
-      "oldId": "2064",
-      "reason": "an older price for the same site and unit"
-    },
-    {
-      "table": "tbl_iSte_price",
-      "oldId": "2046",
-      "reason": "an older price for the same site and unit"
-    },
-    {
-      "table": "tbl_iSte_price",
-      "oldId": "2042",
-      "reason": "an older price for the same site and unit"
-    },
-    {
-      "table": "tbl_iSte_price",
       "oldId": "2040",
-      "reason": "an older price for the same site and unit"
-    },
-    {
-      "table": "tbl_iSte_price",
-      "oldId": "2036",
       "reason": "an older price for the same site and unit"
     },
     {
@@ -1329,6 +2024,56 @@
       "table": "tbl_iSte_price",
       "oldId": "1920",
       "reason": "its product was not carried over"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1874",
+      "reason": "site price AZOLLA ZS 68 (20L) 20X1L (old site 3): CORRECTED 6800 (the old price per old unit) → 136000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1872",
+      "reason": "site price ENGEN TQH 20/68 (20L) 20X1L (old site 3): CORRECTED 7000 (the old price per old unit) → 140000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1870",
+      "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1844",
+      "reason": "site price QUARTZ INEO MC3 5W30 3X5L (old site 3): CORRECTED 20500 (the old price per old unit) → 307500 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1842",
+      "reason": "site price QUARTZ 9000 5W40 3X4L (old site 3): CORRECTED 15500 (the old price per old unit) → 186000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1840",
+      "reason": "site price QUARTZ 9000 5W40 12X1L (old site 3): CORRECTED 15500 (the old price per old unit) → 186000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1838",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 3X4L (old site 3): CORRECTED 12500 (the old price per old unit) → 150000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1836",
+      "reason": "site price QUARTZ 7000 15W50 (SN) 12X1L (old site 3): CORRECTED 12500 (the old price per old unit) → 150000 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1832",
+      "reason": "site price HI-PERF 4T 500 20W50 16X500ML (old site 3): CORRECTED 8600 (the old price per old unit) → 68800 per pack"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "1830",
+      "reason": "site price HI-PERF 4T 500 20W50 12X1L (old site 3): CORRECTED 8600 (the old price per old unit) → 103200 per pack"
     },
     {
       "table": "tbl_iSte_price",
@@ -1454,6 +2199,16 @@
       "table": "tbl_iSte_price",
       "oldId": "246",
       "reason": "an older price for the same site and unit"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "552",
+      "reason": "site price PMS LT (old site 22): KEPT 2938; the old system says 1633"
+    },
+    {
+      "table": "tbl_iSte_price",
+      "oldId": "550",
+      "reason": "site price AGO LT (old site 22): KEPT 2927; the old system says 1647"
     },
     {
       "table": "tbl_iSte_price",

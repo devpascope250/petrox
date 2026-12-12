@@ -3,7 +3,7 @@
     {
       "table": "tbl_transaction",
       "oldId": "-",
-      "reason": "NOTE 123011 carried-over sales from ikwim_old: 0 display and 0 plate pictures linked under https://mis.ikwim.com/api/images; 7384 had none (or 404.png); 115627 already had a picture in the new app, kept; 0 no longer in the new app"
+      "reason": "NOTE 124315 carried-over sales from ikwim_old: 0 display and 0 plate pictures linked under https://mis.ikwim.com/api/images; 7435 had none (or 404.png); 116880 already had a picture in the new app, kept; 0 no longer in the new app"
     }
   ],
   "rejected": []
