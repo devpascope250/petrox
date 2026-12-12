@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError, forbidden } from "../../utils/errors.js";
-import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
+import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../../shared/pagination/index.js";
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 
@@ -9,7 +9,7 @@ const day = z.coerce.date("Choose the day").transform((d) => new Date(`${d.toISO
 const note = z.string().trim().max(2000).optional().nullable().transform((v) => v || null);
 const level = z.coerce.number("Enter the litres").min(0, "A level cannot be negative").max(1e9);
 
-export const tankDipListSchema = pagedDatesQuerySchema.extend({
+export const tankDipListSchema = pagedDatesQuerySchema.merge(sortQuerySchema).extend({
   siteId: uuidSchema.optional(),
   cuveId: uuidSchema.optional(),
   search: z.string().trim().max(100).optional().transform((v) => v || undefined),
@@ -57,7 +57,10 @@ export class TankDips {
       },
     };
     const [rows, total] = await this.db.$transaction([
-      this.db.tankDip.findMany({ ...paginationArgs(query), where, select: dipSelect, orderBy: [{ day: "desc" }, { createdAt: "desc" }] }),
+      this.db.tankDip.findMany({ ...paginationArgs(query), where, select: dipSelect, orderBy: orderByOf<Prisma.TankDipOrderByWithRelationInput>(query, {
+        day: (dir) => ({ day: dir }), level: (dir) => ({ level: dir }),
+        tank: (dir) => ({ cuve: { name: dir } }), site: (dir) => ({ cuve: { site: { name: dir } } }),
+      }, [{ day: "desc" }, { createdAt: "desc" }]) }),
       this.db.tankDip.count({ where }),
     ]);
     return paginatedData(rows.map(present), total, query);

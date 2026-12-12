@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { created, success } from "../../shared/http/index.js";
-import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
+import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../../shared/pagination/index.js";
 import { idParamsSchema, pagedDatesQuerySchema, parseInput, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 
@@ -18,7 +18,7 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : 
 const day = (s: string | Date) => new Date(`${typeof s === "string" ? s.slice(0, 10) : iso(s)}T00:00:00Z`);
 const text = (max: number) => z.string().trim().max(max).nullish().transform((v) => v || null);
 
-export const lossListSchema = pagedDatesQuerySchema.extend({
+export const lossListSchema = pagedDatesQuerySchema.merge(sortQuerySchema).extend({
   siteId: uuidSchema.optional(), attendantId: uuidSchema.optional(), status: z.enum(["pending", "approved", "rejected"]).optional(),
   kind: z.enum(["short", "over"]).optional(),
 });
@@ -59,7 +59,10 @@ export class AttendantLosses {
       ...(query.startDate || query.endDate ? { day: { ...(query.startDate ? { gte: day(query.startDate) } : {}), ...(query.endDate ? { lte: day(query.endDate) } : {}) } } : {}),
     };
     const [rows, total, short, over] = await Promise.all([
-      this.db.attendantLoss.findMany({ where, select: lossSelect, orderBy: [{ day: "desc" }, { createdAt: "desc" }], ...paginationArgs(query) }),
+      this.db.attendantLoss.findMany({ where, select: lossSelect, orderBy: orderByOf<Prisma.AttendantLossOrderByWithRelationInput>(query, {
+        day: (dir) => ({ day: dir }), amount: (dir) => ({ amount: dir }), totalSales: (dir) => ({ totalSales: dir }),
+        site: (dir) => ({ site: { name: dir } }), attendant: (dir) => ({ attendant: { firstName: dir } }), status: (dir) => ({ status: dir }),
+      }, [{ day: "desc" }, { createdAt: "desc" }]), ...paginationArgs(query) }),
       this.db.attendantLoss.count({ where }),
       this.db.attendantLoss.aggregate({ where: { AND: [where, { amount: { gt: 0 } }] }, _sum: { amount: true } }),
       this.db.attendantLoss.aggregate({ where: { AND: [where, { amount: { lt: 0 } }] }, _sum: { amount: true } }),

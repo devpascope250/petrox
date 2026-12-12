@@ -21,6 +21,7 @@ const authRoutes: FastifyPluginAsync = async (app) => {
   app.get("/me", { preHandler: [app.authenticate] }, controller.me);
   // "View as": a super admin works as another user, every change logged.
   app.post("/impersonate", { preHandler: [app.authenticate] }, controller.impersonate);
+  app.get("/impersonate/candidates", { preHandler: [app.authenticate] }, controller.impersonationCandidates);
   app.post("/impersonate/stop", { preHandler: [app.authenticate] }, controller.stopImpersonating);
   app.get("/impersonations", { preHandler: [app.authenticate] }, controller.impersonations);
   app.get("/impersonations/:id/actions", { preHandler: [app.authenticate] }, controller.impersonationActions);

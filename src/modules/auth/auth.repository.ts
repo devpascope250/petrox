@@ -65,6 +65,23 @@ export class AuthRepository {
       this.db.impersonationSession.count({ where }),
     ]);
   }
+  /** Every active user who may be viewed as (not super admins, not the admin), and the sites. */
+  impersonationCandidates(adminId: string) {
+    return Promise.all([
+      this.db.user.findMany({
+        where: { isActive: true, id: { not: adminId }, position: { not: "superAdmin" }, role: { isActive: true } },
+        select: {
+          id: true, firstName: true, lastName: true, email: true, position: true,
+          role: { select: { name: true } },
+          site: { select: { id: true } },
+          sites: { where: { status: "active" }, select: { siteId: true } },
+          client: { select: { id: true, name: true } },
+        },
+        orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+      }),
+      this.db.tblSite.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    ]);
+  }
   listImpersonationActions(sessionId: string, skip: number, take: number) {
     return Promise.all([
       this.db.impersonationAction.findMany({ where: { sessionId }, skip, take, orderBy: { at: "desc" } }),

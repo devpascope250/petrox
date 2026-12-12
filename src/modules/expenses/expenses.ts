@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
-import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
+import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../../shared/pagination/index.js";
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import {
@@ -50,7 +50,7 @@ export const budgetSchema = z.object({
   startDate: dateSchema, endDate: dateSchema, description: text(2000), status: z.enum(["active", "inactive"]).default("active"),
 }).refine((b) => b.endDate >= b.startDate, { path: ["endDate"], message: "The end comes after the start" });
 
-export const expenseListSchema = pagedDatesQuerySchema.extend({
+export const expenseListSchema = pagedDatesQuerySchema.merge(sortQuerySchema).extend({
   siteId: uuidSchema.optional(), categoryId: uuidSchema.optional(), itemId: uuidSchema.optional(),
   status: z.enum(["pending", "approved", "rejected", "paid", "cancelled"]).optional(),
   waiting: z.enum(["mine"]).optional(), search: z.string().trim().max(100).optional(),
@@ -183,7 +183,10 @@ export class Expenses {
     };
     const waitingWhere: Prisma.ExpenseWhereInput = { ...this.siteScope(actor), status: "pending", approvalStep: { in: (await stepsSignedBy(this.db, actor.userId)).filter((s) => s.type === TYPE).map((s) => s.step - 1) } };
     const [rows, total, sum, waitingForMe] = await Promise.all([
-      this.db.expense.findMany({ where, select: expenseSelect, orderBy: [{ expenseDate: "desc" }, { createdAt: "desc" }], ...paginationArgs(query) }),
+      this.db.expense.findMany({ where, select: expenseSelect, orderBy: orderByOf<Prisma.ExpenseOrderByWithRelationInput>(query, {
+        expenseNo: (dir) => ({ expenseNo: dir }), expenseDate: (dir) => ({ expenseDate: dir }), amount: (dir) => ({ amount: dir }),
+        site: (dir) => ({ site: { name: dir } }), item: (dir) => ({ item: { name: dir } }), beneficiary: (dir) => ({ beneficiaryName: dir }), status: (dir) => ({ status: dir }),
+      }, [{ expenseDate: "desc" }, { createdAt: "desc" }]), ...paginationArgs(query) }),
       this.db.expense.count({ where }),
       this.db.expense.aggregate({ where, _sum: { amount: true } }),
       this.db.expense.count({ where: waitingWhere }),

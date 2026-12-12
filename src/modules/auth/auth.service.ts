@@ -147,18 +147,51 @@ export class AuthService {
    * session is ended (`currentRefresh`); switching back issues a fresh one.
    */
   async startImpersonation(actor: AuthContextUser, targetId: string, currentRefresh: string | undefined) {
-    if (actor.impersonation) throw new AppError(409, "ALREADY_VIEWING_AS", "Switch back to your own account first");
-    if (actor.position !== "superAdmin") throw forbidden("Only a super administrator can view as another user");
-    if (targetId === actor.userId) throw new BusinessError("VIEW_AS_SELF", "You are already signed in as yourself");
+    // From inside a view-as session the admin switches straight to someone
+    // else: the session ends and a new one starts, still in the admin's name.
+    const adminId = this.realAdmin(actor);
+    if (targetId === adminId) throw new BusinessError("VIEW_AS_SELF", "That is your own account: use Switch back");
+    if (actor.impersonation && targetId === actor.userId) throw new BusinessError("VIEW_AS_SAME", "You are already viewing as this user");
     const target = await this.repo.findUserById(targetId);
     if (!target) throw new AppError(404, "USER_NOT_FOUND", "User not found");
     if (!target.isActive || !target.role?.isActive) throw new BusinessError("VIEW_AS_INACTIVE", "That user is inactive, or their role is: they cannot sign in");
     if (target.position === "superAdmin") throw new BusinessError("VIEW_AS_SUPER_ADMIN", "Another super administrator cannot be viewed as");
     if (!this.permissions(target)) throw new BusinessError("VIEW_AS_NO_ROLE", "That user has no role, so there is nothing to view as");
     const expiresAt = new Date(Date.now() + this.config.IMPERSONATION_TTL_HOURS * 3_600_000);
-    const started = await this.repo.startImpersonation(actor.userId, target.id, expiresAt);
+    const started = await this.repo.startImpersonation(adminId, target.id, expiresAt);
     if (currentRefresh) await this.logout(currentRefresh);
     return this.issue(target, await this.repo.findImpersonation(started.id));
+  }
+
+  /**
+   * The super admin really at the keyboard: themselves, or the one behind a
+   * view-as session (whom authentication has already checked is still one).
+   */
+  private realAdmin(actor: AuthContextUser) {
+    if (actor.impersonation) return actor.impersonation.adminId;
+    if (actor.position !== "superAdmin") throw forbidden("Only a super administrator can view as another user");
+    return actor.userId;
+  }
+
+  /**
+   * Who the Switch user picker offers, for the real super admin even while
+   * viewing as someone with fewer rights: every active user who may be viewed
+   * as, with their role, position and sites, and the sites to pick from.
+   */
+  async impersonationCandidates(actor: AuthContextUser) {
+    const adminId = this.realAdmin(actor);
+    const [users, sites] = await this.repo.impersonationCandidates(adminId);
+    return {
+      viewingAs: actor.impersonation ? actor.userId : null,
+      sites,
+      users: users.map(({ sites: assigned, site, client, role, ...u }) => ({
+        ...u,
+        role: role?.name ?? null,
+        client: client ? { id: client.id, name: client.name } : null,
+        // The home site first, then any other active assignment.
+        siteIds: [...new Set([site?.id, ...assigned.map((a) => a.siteId)].filter((id): id is string => Boolean(id)))],
+      })),
+    };
   }
 
   /** Back to the admin's own account: the view-as session ends for good. */

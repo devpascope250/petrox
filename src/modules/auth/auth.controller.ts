@@ -124,6 +124,10 @@ export class AuthController {
     return success(this.publicSession(session));
   };
 
+  /** The Switch user picker's people and sites. */
+  impersonationCandidates = async (request: FastifyRequest) =>
+    success(await this.service.impersonationCandidates(request.contextUser!));
+
   stopImpersonating = async (request: FastifyRequest, reply: FastifyReply) => {
     const session = await this.service.stopImpersonation(request.contextUser!);
     this.setSessionCookies(reply, session);

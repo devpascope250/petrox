@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
-import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
+import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../../shared/pagination/index.js";
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 
@@ -23,7 +23,7 @@ const day = (s: string | Date) => new Date(`${typeof s === "string" ? s.slice(0,
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}/, "A date, YYYY-MM-DD").transform((v) => v.slice(0, 10));
 const text = (max: number) => z.string().trim().max(max).nullish().transform((v) => v || null);
 
-export const cashListSchema = pagedDatesQuerySchema.extend({
+export const cashListSchema = pagedDatesQuerySchema.merge(sortQuerySchema).extend({
   siteId: uuidSchema.optional(), status: z.enum(["pending", "approved", "rejected"]).optional(), search: z.string().trim().max(100).optional(),
 });
 export const cashBodySchema = z.object({
@@ -120,7 +120,10 @@ export class CashReports {
       ...(query.search ? { OR: [{ reference: { contains: query.search } }, { site: { name: { contains: query.search } } }] } : {}),
     };
     const [rows, total, sum] = await Promise.all([
-      this.db.cashReport.findMany({ where, select: reportSelect, orderBy: [{ salesDate: "desc" }, { createdAt: "desc" }], ...paginationArgs(query) }),
+      this.db.cashReport.findMany({ where, select: reportSelect, orderBy: orderByOf<Prisma.CashReportOrderByWithRelationInput>(query, {
+        salesDate: (dir) => ({ salesDate: dir }), depositDate: (dir) => ({ depositDate: dir }), amount: (dir) => ({ amount: dir }),
+        site: (dir) => ({ site: { name: dir } }), bank: (dir) => ({ bank: { shortName: dir } }), status: (dir) => ({ status: dir }),
+      }, [{ salesDate: "desc" }, { createdAt: "desc" }]), ...paginationArgs(query) }),
       this.db.cashReport.count({ where }),
       this.db.cashReport.aggregate({ where, _sum: { amount: true } }),
     ]);

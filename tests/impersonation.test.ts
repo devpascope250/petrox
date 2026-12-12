@@ -19,7 +19,7 @@ function cookiesOf(response: { cookies: Array<{ name: string; value: string }> }
 
 describe("a super admin viewing as another user", () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
-  const ids = { adminRole: "", userRole: "", admin: "", user: "", otherAdmin: "", permission: "" };
+  const ids = { adminRole: "", userRole: "", admin: "", user: "", user2: "", otherAdmin: "", permission: "" };
   let adminCookies: Cookies;
 
   beforeAll(async () => {
@@ -37,6 +37,7 @@ describe("a super admin viewing as another user", () => {
     ids.admin = (await make("admin", adminRole.id, "superAdmin")).id;
     ids.user = (await make("user", userRole.id, "siteManager")).id;
     ids.otherAdmin = (await make("other", adminRole.id, "superAdmin")).id;
+    ids.user2 = (await make("second", userRole.id, "headOffice")).id;
     // The admin's own session, as a login would leave it (the emailed code is not what is tested here).
     adminCookies = { access_token: app.jwt.sign({ sub: ids.admin, roleId: adminRole.id, role: adminRole.name }) };
   });
@@ -44,8 +45,8 @@ describe("a super admin viewing as another user", () => {
   afterAll(async () => {
     const db = app.prisma;
     await db.impersonationSession.deleteMany({ where: { adminId: ids.admin } });
-    await db.refreshToken.deleteMany({ where: { userId: { in: [ids.admin, ids.user, ids.otherAdmin] } } });
-    await db.user.deleteMany({ where: { id: { in: [ids.admin, ids.user, ids.otherAdmin] } } });
+    await db.refreshToken.deleteMany({ where: { userId: { in: [ids.admin, ids.user, ids.user2, ids.otherAdmin] } } });
+    await db.user.deleteMany({ where: { id: { in: [ids.admin, ids.user, ids.user2, ids.otherAdmin] } } });
     await db.role.deleteMany({ where: { id: { in: [ids.adminRole, ids.userRole] } } });
     await app.close();
   });
@@ -108,6 +109,32 @@ describe("a super admin viewing as another user", () => {
       "POST /api/v1/auth/change-password 403",
       "POST /api/v1/auth/impersonate/stop 200",
     ]));
+  });
+
+  it("offers the Switch user picker to the real admin, and switches straight from one user to another", async () => {
+    const picker = await call("GET", "/api/v1/auth/impersonate/candidates", adminCookies);
+    expect(picker.statusCode).toBe(200);
+    const offered = picker.json().data.users.map((u: { id: string }) => u.id);
+    expect(offered).toEqual(expect.arrayContaining([ids.user, ids.user2]));
+    expect(offered).not.toContain(ids.admin);
+    expect(offered).not.toContain(ids.otherAdmin);
+
+    const first = cookiesOf(await call("POST", "/api/v1/auth/impersonate", adminCookies, { userId: ids.user }));
+    // Viewing as someone without the right to list users, the picker still answers for the admin behind it.
+    const inside = await call("GET", "/api/v1/auth/impersonate/candidates", first);
+    expect(inside.statusCode).toBe(200);
+    expect(inside.json().data.viewingAs).toBe(ids.user);
+
+    const second = await call("POST", "/api/v1/auth/impersonate", first, { userId: ids.user2 });
+    expect(second.statusCode).toBe(200);
+    expect(second.json().data.user.id).toBe(ids.user2);
+    expect(second.json().data.impersonation.admin.id).toBe(ids.admin);
+    // The first session is over.
+    expect((await call("GET", "/api/v1/auth/me", first)).statusCode).toBe(401);
+
+    const asUser = { access_token: app.jwt.sign({ sub: ids.user, roleId: ids.userRole, role: `${tag}-user` }) };
+    expect((await call("GET", "/api/v1/auth/impersonate/candidates", asUser)).statusCode).toBe(403);
+    await call("POST", "/api/v1/auth/impersonate/stop", cookiesOf(second));
   });
 
   it("stops working the moment the admin is no longer a super admin", async () => {
