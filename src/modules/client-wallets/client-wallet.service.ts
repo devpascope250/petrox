@@ -1,7 +1,7 @@
 import { seesEverySite } from "../../shared/auth/context-user.js";
 import { paginatedData } from "../../shared/pagination/index.js";
 import type { AuthUser } from "../../shared/auth/context-user.js";
-import type { PaginationQuery } from "../../shared/validation/index.js";
+import type { SearchablePaginationQuery } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { ClientWalletRepository } from "./client-wallet.repository.js";
 import { WalletDeposits } from "../wallet-deposits/wallet-deposits.js";
@@ -18,7 +18,7 @@ import type {
 export class ClientWalletService {
   constructor(private repo: ClientWalletRepository) {}
 
-  async list(query: PaginationQuery, actor: AuthUser) {
+  async list(query: SearchablePaginationQuery, actor: AuthUser) {
     const [items, total] = await this.repo.list(query, this.clientScope(actor));
     return paginatedData(items, total, query);
   }

@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
-import { paginationQuerySchema, parseInput } from "../../shared/validation/index.js";
+import { parseInput, searchablePaginationQuerySchema } from "../../shared/validation/index.js";
 import { ClientWalletRepository } from "./client-wallet.repository.js";
 import {
   clientWalletParamsSchema,
@@ -60,7 +60,7 @@ const routes: FastifyPluginAsync = async (app) => {
     "/",
     { preHandler: [app.authenticate, app.authorize("client.wallets.read")] },
     async (request) => success(await service.list(
-      parseInput(paginationQuerySchema, request.query),
+      parseInput(searchablePaginationQuerySchema, request.query),
       request.contextUser!
     ))
   );

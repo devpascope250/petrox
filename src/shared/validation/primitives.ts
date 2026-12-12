@@ -104,6 +104,12 @@ export const paginationQuerySchema = z.object({
 
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
+/** A page of a list with a free-text search box, searched on the server. */
+export const searchablePaginationQuerySchema = paginationQuerySchema.extend({
+  search: z.string().trim().max(100).optional().transform((value) => value || undefined),
+});
+export type SearchablePaginationQuery = z.infer<typeof searchablePaginationQuerySchema>;
+
 /**
  * The page a report list takes: up to 5000 rows, so the web's Excel export can
  * fetch a whole period in a few requests (the old system's reports did not

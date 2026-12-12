@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/clie
 import { assertCarItems, assertPlatesFree } from "../client-cars/client-car.repository.js";
 import { AuthUser } from "../../shared/auth/context-user.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
-import type { PaginationQuery } from "../../shared/validation/index.js";
+import type { SearchablePaginationQuery } from "../../shared/validation/index.js";
 import { NotFoundError } from "../../utils/errors.js";
 import { generateClientCode } from "../../utils/crypto.js";
 import type { CreateUserInput } from "./clients.schema.js";
@@ -37,12 +37,19 @@ const organizationSelect = {
 export class ClientRepository {
   constructor(private db: PrismaClient) {}
 
-  list(query: PaginationQuery, actor: AuthUser) {
-    const whereClause = {
-      ...(actor.position === "clientAdmin" ?  {clientId: actor.clientId} : {clientId : {not: { equals: null}}}),
-      // id: {not: {equals: actor.userId}},
-      
-    }
+  list(query: SearchablePaginationQuery & { clientId?: string }, actor: AuthUser) {
+    const search = query.search;
+    const whereClause: Prisma.UserWhereInput = {
+      // A client admin sees only their own people; anyone else may narrow to one client.
+      ...(actor.position === "clientAdmin"
+        ? { clientId: actor.clientId }
+        : query.clientId ? { clientId: query.clientId } : { clientId: { not: { equals: null } } }),
+      ...(search ? { OR: [
+        { firstName: { contains: search } }, { lastName: { contains: search } },
+        { email: { contains: search } }, { phone: { contains: search } },
+        { client: { is: { name: { contains: search } } } },
+      ] } : {}),
+    };
     return this.db.$transaction([
       this.db.user.findMany({ ...paginationArgs(query), where: whereClause, orderBy: sortedBy("User", query, [{ createdAt: "desc" }]), select: publicUserSelect }),
       this.db.user.count({where: whereClause})
@@ -53,14 +60,31 @@ export class ClientRepository {
    * The client organisations themselves, with their users, so one with no
    * user left still shows. A client admin sees only their own.
    */
-  organizations(query: PaginationQuery, actor: AuthUser) {
-    const where: Prisma.ClientWhereInput = actor.position === "clientAdmin" ? { id: actor.clientId ?? "" } : {};
+  organizations(query: SearchablePaginationQuery, actor: AuthUser) {
+    const search = query.search;
+    const where: Prisma.ClientWhereInput = {
+      ...(actor.position === "clientAdmin" ? { id: actor.clientId ?? "" } : {}),
+      // Searched here, not in the browser: there are far more clients than one page.
+      ...(search ? { OR: [
+        { name: { contains: search } }, { clientCode: { contains: search } }, { phone: { contains: search } },
+        { email: { contains: search } }, { idTino: { contains: search } },
+        { users: { some: { OR: [{ firstName: { contains: search } }, { lastName: { contains: search } }, { email: { contains: search } }] } } },
+      ] } : {}),
+    };
     return this.db.$transaction([
       this.db.client.findMany({
         ...paginationArgs(query), where, orderBy: sortedBy("Client", query, [{ name: "asc" }, { clientCode: "asc" }]), select: organizationSelect,
       }),
       this.db.client.count({ where }),
     ]);
+  }
+
+  options(actor: AuthUser) {
+    return this.db.client.findMany({
+      where: actor.position === "clientAdmin" ? { id: actor.clientId ?? "" } : {},
+      orderBy: [{ name: "asc" }, { clientCode: "asc" }],
+      select: { id: true, name: true, clientCode: true, phone: true, email: true, status: true, _count: { select: { users: true } } },
+    });
   }
 
   findOrganization(id: string) {

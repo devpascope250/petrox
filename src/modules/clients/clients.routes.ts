@@ -1,6 +1,10 @@
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
-import { idParamsSchema, paginationQuerySchema, parseInput } from "../../shared/validation/index.js";
+import { idParamsSchema, parseInput, searchablePaginationQuerySchema } from "../../shared/validation/index.js";
+import { z } from "zod";
+
+/** Client users: searched by name, email or phone, optionally of one client. */
+const clientUsersQuerySchema = searchablePaginationQuerySchema.extend({ clientId: z.string().max(64).optional() });
 import { ClientRepository } from "./clients.repository.js";
 import {
   createClientUserSchema,
@@ -13,10 +17,14 @@ const routes: FastifyPluginAsync = async (app) => {
   const service = new ClientService(new ClientRepository(app.prisma), app.config);
 
   app.get("/", { preHandler: [app.authenticate, app.authorize("clients.read")] }, async (request) =>
-    success(await service.list(parseInput(paginationQuerySchema, request.query), request.contextUser!)));
+    success(await service.list(parseInput(clientUsersQuerySchema, request.query), request.contextUser!)));
+
+  // Every client, just enough to pick one (name, code, contact, user count): not paged.
+  app.get("/options", { preHandler: [app.authenticate, app.authorize("clients.read")] }, async (request) =>
+    success(await service.options(request.contextUser!)));
 
   app.get("/organizations", { preHandler: [app.authenticate, app.authorize("clients.read")] }, async (request) =>
-    success(await service.organizations(parseInput(paginationQuerySchema, request.query), request.contextUser!)));
+    success(await service.organizations(parseInput(searchablePaginationQuerySchema, request.query), request.contextUser!)));
 
   app.put("/organizations/:id", { preHandler: [app.authenticate, app.authorize("clients.edit")] }, async (request) =>
     success(await service.updateOrganization(

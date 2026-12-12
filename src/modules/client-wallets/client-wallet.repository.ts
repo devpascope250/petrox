@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { couponExpiry } from "../client-coupons/coupon-rules.js";
 import { generateCouponCode } from "../../utils/randomCodegen.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
-import type { PaginationQuery } from "../../shared/validation/index.js";
+import type { SearchablePaginationQuery } from "../../shared/validation/index.js";
 import type {
   CreateClientWalletInput,
   TransferWalletToCardInput,
@@ -58,9 +58,12 @@ const walletTransactionSelect = {
 export class ClientWalletRepository {
   constructor(public db: PrismaClient) {}
 
-  list(query: PaginationQuery, clientId?: string) {
-    const where = {
-      ...(clientId ? { clientId } : {})
+  list(query: SearchablePaginationQuery, clientId?: string) {
+    const search = query.search;
+    const where: Prisma.ClientWalletWhereInput = {
+      ...(clientId ? { clientId } : {}),
+      // By the client's name or code, on the server: the list is paged.
+      ...(search ? { client: { is: { OR: [{ name: { contains: search } }, { clientCode: { contains: search } }] } } } : {}),
     };
     return this.db.$transaction([
       this.db.clientWallet.findMany({

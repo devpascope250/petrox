@@ -3,7 +3,7 @@ import type { AppConfig } from "../../config/env.js";
 import type { AuthUser } from "../../shared/auth/context-user.js";
 import { emailNewAccount } from "../../shared/emails/new-account-email.js";
 import { paginatedData } from "../../shared/pagination/index.js";
-import type { PaginationQuery } from "../../shared/validation/index.js";
+import type { SearchablePaginationQuery } from "../../shared/validation/index.js";
 import { generateTemporaryPin, hashPin } from "../../utils/crypto.js";
 import { hashClientPin } from "./client-pin.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
@@ -18,15 +18,21 @@ function presentOrganization<T extends { pinHash: string | null; users: unknown[
 export class ClientService {
   constructor(private repo: ClientRepository, private config: AppConfig) {}
 
-  async list(query: PaginationQuery, actor: AuthUser) {
+  async list(query: SearchablePaginationQuery & { clientId?: string }, actor: AuthUser) {
     const [items, total] = await this.repo.list(query, actor);
     return paginatedData(items, total, query);
   }
 
   /** The organisations, each with its users and whether it has a coupon PIN (never the PIN itself). */
-  async organizations(query: PaginationQuery, actor: AuthUser) {
+  async organizations(query: SearchablePaginationQuery, actor: AuthUser) {
     const [rows, total] = await this.repo.organizations(query, actor);
     return paginatedData(rows.map(presentOrganization), total, query);
+  }
+
+  /** Every client the actor may see, for pickers: a few fields each, never paged. */
+  async options(actor: AuthUser) {
+    const rows = await this.repo.options(actor);
+    return rows.map(({ _count, ...row }) => ({ ...row, userCount: _count.users }));
   }
 
   /** Edits an organisation's own details, PIN included. A client admin may only edit their own. */
