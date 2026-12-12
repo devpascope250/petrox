@@ -5,7 +5,7 @@
  *   tbl_transaction.image       → GeneralTransaction.displayPictureUrl (pump display)
  *   tbl_transaction.plate_image → GeneralTransaction.platePictureUrl
  *
- * Each becomes `<LEGACY_IMAGES_URL>/<file>` — the files stay on the old server.
+ * Each becomes `<LEGACY_IMAGES_URL>/<file>`, served by the picture store from the old folder.
  * `404.png` (no picture taken) is left empty. Only an empty column is filled:
  * a picture the new app holds is never replaced, so running it again changes nothing.
  */

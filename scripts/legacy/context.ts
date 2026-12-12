@@ -20,11 +20,14 @@ export const LEGACY_DB = process.env.LEGACY_DB ?? "ikwim_old";
 export const HISTORY_FROM = process.env.LEGACY_HISTORY_FROM ?? "2025-01-01";
 
 /**
- * Where the old system serves its uploaded pictures: a sale's pump display and
- * plate pictures are `<LEGACY_IMAGES_URL>/<file name>`. They stay there and the
- * new record keeps the full address (staticUrl leaves an https URL as it is).
+ * Where the old system's sale pictures (pump display, plate) are read from:
+ * `<LEGACY_IMAGES_URL>/<file name>`. The picture store (upload.ikwim.com)
+ * serves the very folder the old app wrote to (mis.ikwim.com/api/images), so
+ * old and new pictures share one address. The record keeps the full address
+ * (staticUrl leaves an https URL as it is). Links written before this changed
+ * are moved over by `pnpm legacy:picture-links`.
  */
-export const LEGACY_IMAGES_URL = (process.env.LEGACY_IMAGES_URL ?? "https://mis.ikwim.com/api/images").replace(/\/+$/, "");
+export const LEGACY_IMAGES_URL = (process.env.LEGACY_IMAGES_URL ?? "https://upload.ikwim.com/images").replace(/\/+$/, "");
 /** The old app wrote `404.png` when no picture was taken; that file does not exist. */
 export const NO_OLD_PICTURE = "404.png";
 export function oldImageUrl(name: string | null | undefined): string | null {

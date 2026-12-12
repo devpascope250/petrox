@@ -31,7 +31,8 @@
     "tolerance:recompute": "tsx --env-file=.env scripts/tolerance-recompute.ts",
     "postinstall": "prisma generate",
     "legacy:migrate": "tsx --env-file=.env scripts/legacy/run.ts",
-    "legacy:all": "tsx scripts/modules-sync.ts --apply && tsx --env-file=.env scripts/legacy/run.ts all --apply"
+    "legacy:all": "tsx scripts/modules-sync.ts --apply && tsx --env-file=.env scripts/legacy/run.ts all --apply",
+    "legacy:picture-links": "tsx scripts/legacy-picture-links.ts"
   },
   "engines": {
     "node": ">=22"
