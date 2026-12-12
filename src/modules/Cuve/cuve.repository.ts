@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
-import { AuthUser } from "../../shared/auth/context-user.js";
+import { AuthUser, seesEverySite } from "../../shared/auth/context-user.js";
 import { NotFoundError } from "../../utils/errors.js";
 import { CreateCuveSchema, CuveInventoryQuery, CuveTransactionsQuery } from "./cuve.schema.js";
 import { presentSale, saleSelect } from "../fuel-sales/fuel-sale.repository.js";
@@ -205,7 +205,7 @@ export class CuveRepository {
   async list(actor: AuthUser) {
     let whereClause: { siteId: string } | Record<string, never> = {};
 
-    if (actor.position === "siteManager") {
+    if (!seesEverySite(actor)) {
       if (!actor.siteId) throw new NotFoundError("Site not found for the current user.");
       whereClause = { siteId: actor.siteId };
     }

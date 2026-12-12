@@ -1,3 +1,4 @@
+import { seesEverySite } from "../../shared/auth/context-user.js";
 import type { AuthUser } from "../../shared/auth/context-user.js";
 import { paginatedData } from "../../shared/pagination/index.js";
 import { forbidden } from "../../utils/errors.js";
@@ -37,7 +38,7 @@ export class CouponSaleService {
   }
 
   private clientScope(actor: AuthUser) {
-    if (actor.position === "superAdmin" || actor.position === "siteManager") return undefined;
+    if (seesEverySite(actor) || actor.position === "siteManager") return undefined;
     if (!actor.clientId) throw forbidden("Your user account is not assigned to a client");
     return actor.clientId;
   }

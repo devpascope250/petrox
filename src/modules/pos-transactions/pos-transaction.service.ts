@@ -1,4 +1,4 @@
-import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { isSiteBound, type AuthUser, seesEverySite } from "../../shared/auth/context-user.js";
 import { forbidden } from "../../utils/errors.js";
 import { PosTransactionRepository } from "./pos-transaction.repository.js";
 import type { PosTransactionListQuery, PosTransactionReportQuery } from "./pos-transaction.schema.js";
@@ -22,7 +22,7 @@ export class PosTransactionService {
 
   /** The site someone is held to: none for a super administrator, their own for site staff. */
   private scope(actor: AuthUser) {
-    if (actor.position === "superAdmin") return undefined;
+    if (seesEverySite(actor)) return undefined;
     if (!isSiteBound(actor) || !actor.siteId) {
       throw forbidden("POS transactions require a super administrator or site staff assigned to a site");
     }

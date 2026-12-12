@@ -1,5 +1,5 @@
 import type { Prisma } from "../../../prisma/generated/prisma/client.js";
-import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { isSiteBound, type AuthUser, seesEverySite } from "../../shared/auth/context-user.js";
 import { forbidden } from "../../utils/errors.js";
 import { BUSINESS_UTC_OFFSET, DashboardRepository, type DailySales } from "./dashboard.repository.js";
 import type { DashboardQuery } from "./dashboard.schema.js";
@@ -195,7 +195,7 @@ export class DashboardService {
 
   /** Everything for a super administrator; their own site for site staff. */
   private scope(actor: AuthUser) {
-    if (actor.position === "superAdmin") return undefined;
+    if (seesEverySite(actor)) return undefined;
     if (!isSiteBound(actor) || !actor.siteId) {
       throw forbidden("The dashboard is for super administrators and site staff assigned to a site");
     }

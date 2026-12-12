@@ -1,4 +1,4 @@
-import { AuthUser, isSiteBound } from "../../shared/auth/context-user.js";
+import { AuthUser, isSiteBound, seesEverySite } from "../../shared/auth/context-user.js";
 import { AppError, forbidden } from "../../utils/errors.js";
 import { FuelSaleRepository } from "./fuel-sale.repository.js";
 import type { CreateFuelSale, FuelSaleListQuery, FuelSaleQuoteQuery, FuelSaleReportQuery } from "./fuel-sale.schema.js";
@@ -34,7 +34,7 @@ export class FuelSaleService {
 
   /** The site someone is held to: none for a super administrator, their own for site staff. */
   private scope(actor: AuthUser) {
-    if (actor.position === "superAdmin") return undefined;
+    if (seesEverySite(actor)) return undefined;
     if (!isSiteBound(actor) || !actor.siteId) {
       throw forbidden("Fuel sales require a super administrator or site staff assigned to a site");
     }

@@ -78,11 +78,20 @@ const othersUserSchema = userProfileSchema.extend({
   clientId: z.never().optional()
 });
 
+/** Head office staff: every site as their role allows, so no site of their own. */
+const headOfficeUserSchema = userProfileSchema.extend({
+  position: z.literal(UserPositions.headOffice),
+  clientDetails: z.never().optional(),
+  clientId: z.never().optional(),
+  siteId: z.never().optional()
+});
+
 /** Users managed independently from a client account. */
 export const createStaffUserSchema = z.discriminatedUnion("position", [
   siteManagerUserSchema,
   superAdminUserSchema,
-  othersUserSchema
+  othersUserSchema,
+  headOfficeUserSchema
 ]);
 
 /** A new client administrator, or a user attached to an existing client. */
@@ -96,7 +105,8 @@ export const createUserSchema = z.discriminatedUnion("position", [
   clientUserSchema,
   siteManagerUserSchema,
   superAdminUserSchema,
-  othersUserSchema
+  othersUserSchema,
+  headOfficeUserSchema
 ]);
 
 export const updateUserSchema = z.object({

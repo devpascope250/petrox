@@ -1,4 +1,4 @@
-import type { AuthUser } from "../../shared/auth/context-user.js";
+import { seesEverySite, type AuthUser } from "../../shared/auth/context-user.js";
 import { forbidden } from "../../utils/errors.js";
 
 /**
@@ -10,12 +10,12 @@ import { forbidden } from "../../utils/errors.js";
 
 /** The site a caller is limited to, or `undefined` for every site. */
 export function siteScope(actor: AuthUser): string | undefined {
-  if (actor.position === "superAdmin") return undefined;
+  if (seesEverySite(actor)) return undefined;
   if (actor.position === "siteManager") {
     if (!actor.siteId) throw forbidden("Your user account is not assigned to an active site");
     return actor.siteId;
   }
-  throw forbidden("Only super administrators and site managers can manage shifts");
+  throw forbidden("Only head office and site managers can manage shifts");
 }
 
 /** Refuses a site the caller does not manage. */
@@ -28,8 +28,8 @@ export function assertSiteAccess(siteId: string, actor: AuthUser) {
 
 /** A shift and its hours are shared by every site, so only head office changes them. */
 export function assertSuperAdmin(actor: AuthUser) {
-  if (actor.position !== "superAdmin") {
-    throw forbidden("Only super administrators can create or change shifts");
+  if (!seesEverySite(actor)) {
+    throw forbidden("Only head office can create or change shifts");
   }
 }
 

@@ -1,5 +1,5 @@
 import { Prisma } from "../../../prisma/generated/prisma/client.js";
-import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { isSiteBound, type AuthUser, seesEverySite } from "../../shared/auth/context-user.js";
 import { paginatedData } from "../../shared/pagination/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { fromDate } from "../shifts/shift-scope.js";
@@ -314,7 +314,7 @@ export class PumpIndexService {
 
   /** No site for a super administrator, their own for site staff. */
   private scope(actor: AuthUser) {
-    if (actor.position === "superAdmin") return undefined;
+    if (seesEverySite(actor)) return undefined;
     if (!isSiteBound(actor) || !actor.siteId) {
       throw forbidden("Pump index readings require a super administrator or site staff assigned to a site");
     }

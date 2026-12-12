@@ -51,6 +51,7 @@ export class UsersService {
           { value: "clientAdmin", label: "Client administrator", requires: "clientDetails" },
           { value: "clientUser", label: "Client user", requires: "clientId" },
           { value: "superAdmin", label: "Super administrator", requires: null },
+          { value: "headOffice", label: "Head office", requires: null },
           { value: "others", label: "Other site staff", requires: null }
         ];
 

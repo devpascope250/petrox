@@ -1,4 +1,4 @@
-import type { AuthUser } from "../../../shared/auth/context-user.js";
+import { seesEverySite, type AuthUser } from "../../../shared/auth/context-user.js";
 import { forbidden } from "../../../utils/errors.js";
 
 /**
@@ -7,7 +7,7 @@ import { forbidden } from "../../../utils/errors.js";
  * permissions their role holds.
  */
 export function assertCanManageSite(actor: AuthUser, siteId: string) {
-  if (actor.position === "superAdmin") return;
+  if (seesEverySite(actor)) return;
   if (actor.position === "siteManager" && actor.siteId && actor.siteId === siteId) return;
   throw forbidden("You can only manage POS devices for your own site");
 }

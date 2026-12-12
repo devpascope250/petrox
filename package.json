@@ -23,6 +23,7 @@
     "requisitions:setup": "tsx scripts/requisitions-setup.ts",
     "modules:setup": "tsx scripts/modules-setup.ts",
     "modules:sync": "tsx scripts/modules-sync.ts",
+    "head-office:positions": "tsx scripts/head-office-positions.ts",
     "admin:grant": "tsx scripts/super-admin.ts",
     "items:base-units": "tsx scripts/item-base-units.ts",
     "rota:dates": "tsx --env-file=.env scripts/pump-rota-dates.ts",

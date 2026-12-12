@@ -3,6 +3,7 @@ import { emailService } from "../../utils/emailService.js";
 /** How each position is named to the person it was created for. */
 const POSITION_LABELS: Record<string, string> = {
   superAdmin: "Super administrator",
+  headOffice: "Head office",
   siteManager: "Site manager",
   clientAdmin: "Client administrator",
   clientUser: "Client user",

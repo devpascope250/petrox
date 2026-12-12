@@ -1,6 +1,6 @@
 import { CentralOrderStatus } from "../../../prisma/generated/prisma/enums.js";
 import type { AppConfig } from "../../config/env.js";
-import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { isSiteBound, type AuthUser, seesEverySite } from "../../shared/auth/context-user.js";
 import { paginatedData } from "../../shared/pagination/index.js";
 import { NotFoundError, forbidden } from "../../utils/errors.js";
 import { within2DaysPeriod } from "../../utils/utils.js";
@@ -141,8 +141,8 @@ export class CentralStockOrderService {
   }
 
   private assertReceptionAccess(actor: AuthUser) {
-    if (actor.position !== "superAdmin" && actor.position !== "siteManager") {
-      throw forbidden("Only super administrators and site managers can view reception orders");
+    if (!seesEverySite(actor) && actor.position !== "siteManager") {
+      throw forbidden("Only head office and site managers can view reception orders");
     }
   }
 

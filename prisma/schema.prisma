@@ -241,6 +241,9 @@ enum UserPositions {
   clientUser
   /// Staff who work at a site but manage nothing there, e.g. a pompiste.
   others
+  /// Head office staff (directors, finance, ICT…): every site, as their role
+  /// allows, with no site of their own and none of a super admin's powers.
+  headOffice
 }
 
 model Client {

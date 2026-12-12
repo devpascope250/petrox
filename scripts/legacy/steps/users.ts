@@ -36,8 +36,23 @@ type OldUser = {
 
 export const ROLES_FILE = "roles";
 const CLIENT_ROLE = 7;
+/**
+ * Head office roles (directors, finance, ICT…), by their old name as
+ * `normalizeName` writes it: they work across every site, so they are
+ * `headOffice`, not site staff without a site.
+ */
+export const HEAD_OFFICE_ROLES = [
+  "CEO", "CFOO", "STRATEGIC MANAGEMENT", "COORDINATOR",
+  "DIRECTOR OF FINANCE DEPARTMENT", "DEPUTY DIRECTOR OF FINANCE DEPARTMENT",
+  "DEPUTY DIRECTOR OF SALES AND MARKETING DEPARTMENT", "DEPUTY OFFICER IN CHARGE OF ICT",
+  "DEPUTY OFFICER IN CHARGE OF SALES ACCOUNTS AND CREDITS CONTROL", "LOGISTIC",
+  "OPERATION MANAGER", "SAF", "MAIN STOCK MANAGER", "E CARD MANAGER",
+];
 /** New position from the old role's name; anything else is `others`. */
-const POSITION: Record<string, "superAdmin" | "siteManager"> = { ADMIN: "superAdmin", "SITE MANAGER": "siteManager" };
+const POSITION: Record<string, "superAdmin" | "siteManager" | "headOffice"> = {
+  ADMIN: "superAdmin", "SITE MANAGER": "siteManager",
+  ...Object.fromEntries(HEAD_OFFICE_ROLES.map((name) => [name, "headOffice" as const])),
+};
 const ROLE_MATCH: Record<string, string> = { ADMIN: "System Administrator" };
 
 export async function suggestRoles(tx: Tx): Promise<MatchRow[]> {

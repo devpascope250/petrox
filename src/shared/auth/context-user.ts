@@ -26,3 +26,13 @@ export interface AuthUser {
 export function isSiteBound(actor: Pick<AuthUser, "position">): boolean {
   return actor.position === "siteManager" || actor.position === "others";
 }
+
+/**
+ * Whether someone works across every site: a super administrator, or head
+ * office staff (directors, finance, ICT…). Head office sees and works on every
+ * site as its role allows, but holds none of a super administrator's own
+ * powers: managing users, viewing as someone.
+ */
+export function seesEverySite(actor: Pick<AuthUser, "position">): boolean {
+  return actor.position === "superAdmin" || actor.position === "headOffice";
+}
