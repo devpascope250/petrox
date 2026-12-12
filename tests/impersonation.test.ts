@@ -32,7 +32,7 @@ describe("a super admin viewing as another user", () => {
     const userRole = await db.role.create({ data: { name: `${tag}-user`, permissions: { create: [{ permissionId: permission.id }] } } });
     ids.adminRole = adminRole.id;
     ids.userRole = userRole.id;
-    const make = (name: string, roleId: string, position: "superAdmin" | "siteManager") =>
+    const make = (name: string, roleId: string, position: "superAdmin" | "siteManager" | "headOffice") =>
       db.user.create({ data: { email: `${name}-${tag}@example.test`, passwordHash: "x", firstName: name, lastName: "Test", roleId, position } });
     ids.admin = (await make("admin", adminRole.id, "superAdmin")).id;
     ids.user = (await make("user", userRole.id, "siteManager")).id;
