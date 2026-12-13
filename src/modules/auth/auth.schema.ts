@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailSchema, opaqueTokenSchema, pagedDatesQuerySchema, passwordSchema, pinSchema, recordIdSchema } from "../../shared/validation/index.js";
+import { emailSchema, opaqueTokenSchema, pagedDatesQuerySchema, passwordSchema, pinSchema, recordIdSchema, userPinSchema } from "../../shared/validation/index.js";
 
 /**
  * Login only asks that a password be given: the length rule is for choosing a
@@ -39,7 +39,7 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
  */
 export const changePinSchema = z.object({
   currentPassword: z.string().min(1, "Your current password is required"),
-  newPin: pinSchema,
+  newPin: userPinSchema,
 });
 export type ChangePinInput = z.infer<typeof changePinSchema>;
 

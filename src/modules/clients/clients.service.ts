@@ -4,7 +4,7 @@ import type { AuthUser } from "../../shared/auth/context-user.js";
 import { emailNewAccount } from "../../shared/emails/new-account-email.js";
 import { paginatedData } from "../../shared/pagination/index.js";
 import type { SearchablePaginationQuery } from "../../shared/validation/index.js";
-import { generateTemporaryPin, hashPin } from "../../utils/crypto.js";
+import { generateUserPin, hashPin } from "../../utils/crypto.js";
 import { hashClientPin } from "./client-pin.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import type { CreateUserInput, UpdateClientDetailsInput, UpdateUserInput } from "./clients.schema.js";
@@ -68,7 +68,7 @@ export class ClientService {
     }
 
     // The PIN entered on the form; without one, a generated PIN is shown once.
-    const temporaryPin = input.pin ? undefined : generateTemporaryPin();
+    const temporaryPin = input.pin ? undefined : generateUserPin();
     const clientPin = input.position === "clientAdmin" ? input.clientDetails.pin : undefined;
     const user = await this.repo.create(
       input,

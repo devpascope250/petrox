@@ -26,7 +26,7 @@ describe("changing your own PIN", () => {
     roleId = role.id;
     const user = await app.prisma.user.create({ data: {
       email: `user-${tag}@example.test`, passwordHash: await bcrypt.hash(password, 4), firstName: "Pin", lastName: "Test",
-      roleId, position: "siteManager", pinHash: hashPin("1234", config.PIN_HMAC_SECRET),
+      roleId, position: "siteManager", pinHash: hashPin("1234", config.PIN_HMAC_SECRET) // an old-system PIN: four digits,
     } });
     userId = user.id;
     cookies = { access_token: app.jwt.sign({ sub: userId, roleId, role: role.name }) };
@@ -46,26 +46,30 @@ describe("changing your own PIN", () => {
     expect((await change({ currentPassword: password, newPin: "5678" }, {})).statusCode).toBe(401);
   });
 
-  it("refuses a wrong password, a malformed PIN and the same PIN", async () => {
-    const wrong = await change({ currentPassword: "nope", newPin: "5678" });
+  it("keeps an old four-digit PIN working until it is changed", async () => {
+    const pinLogin = await app.inject({ method: "POST", url: "/api/v1/auth/pin-login", payload: { email: `user-${tag}@example.test`, pin: "1234" } });
+    expect(pinLogin.statusCode).toBe(200);
+  });
+
+  it("refuses a wrong password and any new PIN that is not exactly 5 digits", async () => {
+    const wrong = await change({ currentPassword: "nope", newPin: "56789" });
     expect(wrong.statusCode).toBe(422);
     expect(wrong.json().error.code).toBe("CURRENT_PASSWORD_WRONG");
-    expect((await change({ currentPassword: password, newPin: "12a4" })).statusCode).toBe(400);
-    const same = await change({ currentPassword: password, newPin: "1234" });
-    expect(same.json().error.code).toBe("PIN_UNCHANGED");
+    expect((await change({ currentPassword: password, newPin: "1234" })).statusCode).toBe(400);
+    expect((await change({ currentPassword: password, newPin: "123456" })).statusCode).toBe(400);
     expect(verifyPin("1234", await storedPin(), config.PIN_HMAC_SECRET)).toBe(true);
   });
 
   it("sets the new PIN, which then signs in at the pump", async () => {
-    const response = await change({ currentPassword: password, newPin: "908172" });
+    const response = await change({ currentPassword: password, newPin: "09817" });
     expect(response.statusCode).toBe(200);
-    expect(verifyPin("908172", await storedPin(), config.PIN_HMAC_SECRET)).toBe(true);
-    const pinLogin = await app.inject({ method: "POST", url: "/api/v1/auth/pin-login", payload: { email: `user-${tag}@example.test`, pin: "908172" } });
+    expect(verifyPin("09817", await storedPin(), config.PIN_HMAC_SECRET)).toBe(true);
+    const pinLogin = await app.inject({ method: "POST", url: "/api/v1/auth/pin-login", payload: { email: `user-${tag}@example.test`, pin: "09817" } });
     expect(pinLogin.statusCode).toBe(200);
   });
 
   it("is rate limited like the password, against guessing it", async () => {
     // Five tries a minute, the 401 included: the calls above used them all.
-    expect((await change({ currentPassword: "guess", newPin: "1111" })).statusCode).toBe(429);
+    expect((await change({ currentPassword: "guess", newPin: "11111" })).statusCode).toBe(429);
   });
 });

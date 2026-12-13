@@ -6,6 +6,7 @@ import {
   passwordSchema,
   phoneSchema,
   pinSchema,
+  userPinSchema,
   uuidSchema
 } from "../../shared/validation/index.js";
 import { carFieldsSchema } from "../client-cars/client-car.schema.js";
@@ -30,8 +31,8 @@ const userProfileSchema = z.object({
   lastName: nonEmptyNameSchema,
   position: z.enum(UserPositions),
   phone: phoneSchema.optional(),
-  /** Their PIN (4–8 digits). Left out, one is generated and returned once as `temporaryPin`. */
-  pin: pinSchema.optional(),
+  /** Their PIN (exactly 5 digits). Left out, one is generated and returned once as `temporaryPin`. */
+  pin: userPinSchema.optional(),
   roleId: uuidSchema.nullable().optional()
 });
 
@@ -109,7 +110,7 @@ const updateClientDetailsSchema = z.object({
 export const updateUserSchema = z.object({
   email: emailSchema.optional(),
   password: passwordSchema.optional(),
-  pin: pinSchema.nullable().optional(),
+  pin: userPinSchema.nullable().optional(),
   firstName: nonEmptyNameSchema.optional(),
   lastName: nonEmptyNameSchema.optional(),
   phone: phoneSchema.nullable().optional(),

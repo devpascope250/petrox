@@ -40,6 +40,12 @@ export const passwordSchema = z.string()
   .max(128, "Must contain at most 128 characters");
 export const pinSchema = z.string()
   .regex(/^\d{4,8}$/, "Must contain between 4 and 8 digits");
+/**
+ * A user's own PIN (the one typed at the pump), whenever one is chosen: exactly
+ * five digits. Checking one still takes `pinSchema`, so a PIN carried over
+ * from the old system (often four digits) signs in until it is changed.
+ */
+export const userPinSchema = z.string().regex(/^\d{5}$/, "Must be exactly 5 digits");
 export const opaqueTokenSchema = z.string()
   .min(32, "Token is invalid")
   .max(512, "Token is invalid");
