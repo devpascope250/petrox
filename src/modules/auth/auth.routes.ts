@@ -31,6 +31,7 @@ const authRoutes: FastifyPluginAsync = async (app) => {
   app.post("/me/signature", { preHandler: [app.authenticate] }, controller.saveSignature);
   app.delete("/me/signature", { preHandler: [app.authenticate] }, controller.removeSignature);
   app.post("/change-password", { ...limited, preHandler: [app.authenticate] }, controller.changePassword);
+  app.post("/change-pin", { ...limited, preHandler: [app.authenticate] }, controller.changePin);
   app.post("/password-reset/request", controller.requestReset);
   app.post("/password-reset/confirm", limited, controller.resetPassword);
 };

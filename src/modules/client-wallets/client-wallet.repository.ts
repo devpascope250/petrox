@@ -259,7 +259,7 @@ export class ClientWalletRepository {
         const credited = await tx.card.updateMany({
           where: {
             id: input.cardId,
-            state: 1,
+            state: { not: 2 }, // 2 = not usable; a busy card may still be credited
             balance: { lte: new Prisma.Decimal("9999999999999999.99").minus(amount) }
           },
           data: { balance: { increment: amount } }
@@ -269,11 +269,11 @@ export class ClientWalletRepository {
         }
       } else {
         const debited = await tx.card.updateMany({
-          where: { id: input.cardId, state: 1, balance: { gte: amount } },
+          where: { id: input.cardId, state: 0, balance: { gte: amount } },
           data: { balance: { decrement: amount } }
         });
         if (debited.count !== 1) {
-          throw new BusinessError("CARD_TRANSFER_FAILED", "Card is inactive or its balance is insufficient");
+          throw new BusinessError("CARD_TRANSFER_FAILED", "Card is busy at the pump, not usable, or its balance is insufficient");
         }
         const credited = await tx.clientWallet.updateMany({
           where: {
@@ -332,7 +332,7 @@ export class ClientWalletRepository {
       const credited = await tx.card.updateMany({
         where: {
           id: input.cardId,
-          state: 1,
+          state: { not: 2 }, // 2 = not usable; a busy card may still be credited
           balance: { lte: new Prisma.Decimal("9999999999999999.99").minus(amount) }
         },
         data: { balance: { increment: amount } }

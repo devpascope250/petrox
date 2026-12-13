@@ -2,7 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { created, success } from "../../shared/http/index.js";
 import { parseInput } from "../../shared/validation/index.js";
 import { AuthService, isOtpChallenge, type OtpChallenge, type Session } from "./auth.service.js";
-import { changePasswordSchema, impersonateSchema, impersonationListSchema, loginSchema, pinLoginSchema, resendOtpSchema, resetPasswordSchema, resetRequestSchema, verifyOtpSchema } from "./auth.schema.js";
+import { changePasswordSchema, changePinSchema, impersonateSchema, impersonationListSchema, loginSchema, pinLoginSchema, resendOtpSchema, resetPasswordSchema, resetRequestSchema, verifyOtpSchema } from "./auth.schema.js";
 import type { AppConfig } from "../../config/env.js";
 import { forbidden, unauthorized } from "../../utils/errors.js";
 import { paginationQuerySchema, recordIdParamsSchema } from "../../shared/validation/index.js";
@@ -187,6 +187,13 @@ export class AuthController {
     const session = await this.service.changePassword(request.contextUser!.userId, input);
     this.setSessionCookies(reply, session);
     return success(this.publicSession(session));
+  };
+
+  /** Your own PIN only: never while viewing as someone else. The session is untouched. */
+  changePin = async (request: FastifyRequest) => {
+    this.ownOnly(request);
+    await this.service.changePin(request.contextUser!.userId, parseInput(changePinSchema, request.body));
+    return success({ changed: true });
   };
 
   requestReset = async (request: FastifyRequest, reply: FastifyReply) =>

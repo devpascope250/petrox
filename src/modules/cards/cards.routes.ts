@@ -73,6 +73,9 @@ const routes: FastifyPluginAsync = async (app) => {
     success(await service.setPin(parseInput(cardParamsSchema, request.params).id, undefined, request.contextUser!)));
   app.patch("/copies/:id/status", { preHandler: [app.authenticate, app.authorize("cards.copy.edit")] }, async (request) =>
     success(await service.changeCopyStatus(parseInput(cardParamsSchema, request.params).id, request.contextUser!)));
+  // A copy becomes the client's main card; the old main card stays on as a copy.
+  app.post("/copies/:id/make-main", { preHandler: [app.authenticate, app.authorize("cards.copy.edit")] }, async (request) =>
+    success(await service.makeMain(parseInput(cardParamsSchema, request.params).id, request.contextUser!)));
   app.delete("/copies/:id", { preHandler: [app.authenticate, app.authorize("cards.copy.delete")] }, async (request) =>
     success(await service.deleteCopy(parseInput(cardParamsSchema, request.params).id, request.contextUser!)));
 };

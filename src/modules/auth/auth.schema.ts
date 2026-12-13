@@ -33,6 +33,16 @@ export const changePasswordSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
+/**
+ * Your own PIN, the one used at the pump: confirmed with your password, so a
+ * forgotten PIN (or none yet) can still be replaced.
+ */
+export const changePinSchema = z.object({
+  currentPassword: z.string().min(1, "Your current password is required"),
+  newPin: pinSchema,
+});
+export type ChangePinInput = z.infer<typeof changePinSchema>;
+
 /** Starting a view-as session: the user to work as. */
 export const impersonateSchema = z.object({ userId: recordIdSchema });
 

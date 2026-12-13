@@ -12,7 +12,7 @@ import { staticUrl } from "../../utils/static-url.js";
 import { readMobileForm } from "../mobile/transactions/transaction-form.js";
 import { AuthRepository } from "./auth.repository.js";
 import { emailService} from "../../utils/emailService.js";
-import type { ChangePasswordInput, ImpersonationListQuery } from "./auth.schema.js";
+import type { ChangePasswordInput, ChangePinInput, ImpersonationListQuery } from "./auth.schema.js";
 
 /** Removes an uploaded file by its `/uploads/…` path; anything else is left alone. */
 async function removeUpload(uploaded: string | null) {
@@ -404,6 +404,19 @@ export class AuthService {
     const updated = await this.repo.findUserById(userId);
     this.ensureActive(updated);
     return this.issue(updated);
+  }
+
+  /** Sets your own pump PIN, after checking your password. */
+  async changePin(userId: string, input: ChangePinInput) {
+    const user = await this.repo.findUserById(userId);
+    this.ensureActive(user);
+    if (!(await bcrypt.compare(input.currentPassword, user.passwordHash))) {
+      throw new AppError(422, "CURRENT_PASSWORD_WRONG", "That is not your current password");
+    }
+    if (user.pinHash && verifyPin(input.newPin, user.pinHash, this.config.PIN_HMAC_SECRET)) {
+      throw new AppError(422, "PIN_UNCHANGED", "The new PIN must differ from the current one");
+    }
+    await this.repo.changePin(userId, hashPin(input.newPin, this.config.PIN_HMAC_SECRET));
   }
 
   async resetPassword(token: string, password: string) {

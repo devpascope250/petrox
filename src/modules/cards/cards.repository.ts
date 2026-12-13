@@ -322,6 +322,69 @@ export class CardsRepository {
     return assignments.map(serializeCopy);
   }
 
+  /**
+   * Swaps a copy and its main card, inside one transaction: every row of the
+   * client's group is rebuilt on the new main card, the old main card's own
+   * row becomes a copy, and the balance moves across. Refused while either
+   * card has a sale open at the pump.
+   */
+  async makeMain(assignmentId: bigint, createdById: string) {
+    await this.db.$transaction(async (tx) => {
+      const copy = await tx.cardCopy.findUnique({
+        where: { id: assignmentId },
+        select: { id: true, clientId: true, cardId: true, cardCopyId: true, lastIndex: true, status: true },
+      });
+      if (!copy) throw new NotFoundError("Card assignment");
+      const oldMain = copy.cardId;
+      const newMain = copy.cardCopyId;
+      if (!newMain || newMain === oldMain) {
+        throw new ConflictError("ALREADY_MAIN", "This card is already the main card");
+      }
+      if (!copy.status) throw new ConflictError("COPY_INACTIVE", "Activate this copy before making it the main card");
+
+      const cards = await tx.card.findMany({
+        where: { id: { in: [oldMain, newMain] } },
+        select: { id: true, state: true, balance: true, cardTypeId: true, cardNumber: true },
+      });
+      const from = cards.find((card) => card.id === oldMain)!;
+      const to = cards.find((card) => card.id === newMain)!;
+      if (cards.some((card) => card.state === 1)) {
+        throw new ConflictError("CARD_BUSY", "A sale is open on one of these cards: finish it at the pump first");
+      }
+
+      // The client's group on the old main card; another client's old rows stay as history.
+      const group = await tx.cardCopy.findMany({
+        where: { clientId: copy.clientId, cardId: oldMain },
+        select: { id: true, cardCopyId: true },
+      });
+      for (const row of group) {
+        if (row.id === copy.id) {
+          await tx.cardCopy.update({ where: { id: row.id }, data: { cardId: newMain, cardCopyId: null, lastIndex: 1 } });
+        } else if (row.cardCopyId === null || row.cardCopyId === oldMain) {
+          // The old main card's own row: now a copy, taking the promoted copy's number.
+          await tx.cardCopy.update({ where: { id: row.id }, data: { cardId: newMain, cardCopyId: oldMain, lastIndex: copy.lastIndex } });
+        } else {
+          await tx.cardCopy.update({ where: { id: row.id }, data: { cardId: newMain } });
+        }
+      }
+
+      // Copies spend from the main card: the money and the card's rules go with it.
+      await tx.card.update({ where: { id: newMain }, data: { balance: { increment: from.balance }, cardTypeId: from.cardTypeId } });
+      await tx.card.update({ where: { id: oldMain }, data: { balance: 0 } });
+      if (!from.balance.isZero()) {
+        const note = `Main card changed from ${from.cardNumber ?? oldMain} to ${to.cardNumber ?? newMain}`;
+        const oldRow = group.find((row) => row.id !== copy.id && (row.cardCopyId === null || row.cardCopyId === oldMain));
+        await tx.cardCopyTransaction.create({
+          data: { carfdCopyId: oldRow?.id ?? copy.id, type: "TRANSFER", direction: "OUT", amount: from.balance, note, createdById },
+        });
+        await tx.cardCopyTransaction.create({
+          data: { carfdCopyId: copy.id, type: "TRANSFER", direction: "IN", amount: from.balance, note, createdById },
+        });
+      }
+    });
+    return this.db.cardCopy.findUniqueOrThrow({ where: { id: assignmentId }, select: cardCopySelect }).then(serializeCopy);
+  }
+
   /** Whether the client actively holds a card as a main card. */
   findClientMainCard(clientId: string, cardId: bigint) {
     return this.db.cardCopy.findFirst({ where: { clientId, cardId, status: true }, select: { id: true } });

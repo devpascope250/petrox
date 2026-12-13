@@ -157,6 +157,10 @@ export class AuthRepository {
   }
 
   /** A password the user changed themselves: every other session is dropped. */
+  changePin(userId: string, pinHash: string) {
+    return this.db.user.update({ where: { id: userId }, data: { pinHash }, select: { id: true } });
+  }
+
   changePassword(userId: string, passwordHash: string) {
     return this.db.$transaction([
       this.db.user.update({ where: { id: userId }, data: { passwordHash } }),

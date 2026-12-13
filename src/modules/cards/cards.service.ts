@@ -168,7 +168,8 @@ export class CardsService {
     }>();
     for (const assignment of assignments) {
       const group = groups.get(assignment.cardId) ?? { main: null, card: assignment.card, copies: [] };
-      if (assignment.cardCopyId) group.copies.push(assignment);
+      // The old system wrote a main card's own row as a copy of itself.
+      if (assignment.cardCopyId && assignment.cardCopyId !== assignment.cardId) group.copies.push(assignment);
       else group.main ??= assignment;
       groups.set(assignment.cardId, group);
     }
@@ -190,6 +191,17 @@ export class CardsService {
       };
     });
     return { client, cards };
+  }
+
+  /**
+   * Makes a copy the main card of its group. The old main card stays with the
+   * client as a copy, numbered as the promoted copy was; the balance and the
+   * card type move to the new main card, and the move is written in both
+   * cards' history. PINs and cars stay with their physical cards.
+   */
+  async makeMain(id: bigint, actor: AuthUser) {
+    await this.findCopy(id, actor);
+    return this.repo.makeMain(id, actor.userId);
   }
 
   async updateCopy(id: bigint, input: UpdateCardCopyInput, actor: AuthUser) {
