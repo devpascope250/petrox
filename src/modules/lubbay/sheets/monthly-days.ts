@@ -11,7 +11,7 @@ export async function salesByDay(db: PrismaClient, query: { startDate: Date; end
   const siteId = isSiteBound(actor) ? (actor.siteId ?? "none") : query.siteId;
   const [sales, classes] = await Promise.all([
     baySales(db, { ...(siteId ? { siteId } : {}), saleDate: { gte: query.startDate, lte: query.endDate } }),
-    db.item.findMany({ where: { parentId: null, NOT: { name: { contains: "FUEL" } } }, select: { id: true, name: true }, orderBy: { createdAt: "asc" } }),
+    db.item.findMany({ where: { parentId: null, isService: false, NOT: { name: { contains: "FUEL" } } }, select: { id: true, name: true }, orderBy: { createdAt: "asc" } }),
   ]);
   const only = query.classId ? classes.find((c) => c.id === query.classId) : undefined;
   const days: string[] = [];
@@ -33,15 +33,15 @@ export async function salesByDay(db: PrismaClient, query: { startDate: Date; end
   return { days, class: only ?? null, classes, items, totals, total: sum(totals) };
 }
 
-/** Client Loans Report: what clients took on credit at the bays, a row per pack — the old client_loans_report. */
+/** Client Loans Report: what clients took on credit at the bays, a row per pack — the old client_loans_report, which left services out. */
 export async function clientLoans(db: PrismaClient, query: { startDate: Date; endDate: Date; siteId?: string }, actor: AuthUser) {
   const siteId = isSiteBound(actor) ? (actor.siteId ?? "none") : query.siteId;
   const sales = await baySales(db, { ...(siteId ? { siteId } : {}), saleDate: { gte: query.startDate, lte: query.endDate } });
-  const rows = sales.filter((s) => s.credit > 0).flatMap((s) => s.lines.map((line) => {
+  const rows = sales.filter((s) => s.credit > 0).flatMap((s) => s.lines.filter((line) => !line.isService).map((line) => {
     const pack = packOf(line.unit);
     return {
       code: s.code, date: s.saleDate.toISOString().slice(0, 10), site: s.site.name, client: s.buyer,
-      product: line.isService ? line.name : `${line.name} - ${pack.count}`, unit: pack.bottle, quantity: line.quantity,
+      product: `${line.name} - ${pack.count}`, unit: pack.bottle, quantity: line.quantity,
       // Part paid at the counter: each line carries its share of what is left.
       amount: round(line.amount * (s.credit / s.total)),
     };

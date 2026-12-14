@@ -222,6 +222,8 @@ model User {
   expensePaymentsRecorded      ExpensePayment[]           @relation("ExpensePaymentRecorder")
   cashReportsDecided           CashReport[]               @relation("CashReportDecider")
   cashReportsReported          CashReport[]               @relation("CashReportReporter")
+  stationTakingsDecided        StationTaking[]            @relation("StationTakingDecider")
+  stationTakingsRecorded       StationTaking[]            @relation("StationTakingRecorder")
   skipDatesCreated             SiteSkipDate[]             @relation("SkipDateCreator")
   attendantLosses              AttendantLoss[]            @relation("AttendantLossAttendant")
   attendantLossesDecided       AttendantLoss[]            @relation("AttendantLossDecider")
@@ -1540,6 +1542,7 @@ model TblSite {
   siteBudgets           SiteBudget[]
   expenses              Expense[]
   cashReports           CashReport[]
+  stationTakings        StationTaking[]
   skipDates             SiteSkipDate[]
   attendantLosses       AttendantLoss[]
   cardApplications      CardApplication[]
@@ -1879,6 +1882,7 @@ model CompanyAccount {
   lubBaySalePayments         LubBaySalePayment[]
   walletDeposits             WalletDeposit[]
   invoicePayments            ClientInvoicePayment[]
+  stationTakings             StationTaking[]
 }
 
 enum CompanyAccountType {
@@ -2276,6 +2280,7 @@ model TblShiftSite {
   tankDips            TankDip[]
   expenses            Expense[]
   cashReports         CashReport[]
+  stationTakings      StationTaking[]
   attendantLosses     AttendantLoss[]
 
   @@index([shiftId])
@@ -3945,17 +3950,17 @@ model LubBayStockMove {
 /// price switches the one in force off, so history stays. A P.O line copies
 /// the price in force.
 model LubBayOrderPrice {
-  id         String     @id @default(uuid())
-  itemUnitId String
-  itemUnit   ItemUnit   @relation("LubBayOrderPriceUnit", fields: [itemUnitId], references: [id])
+  id           String     @id @default(uuid())
+  itemUnitId   String
+  itemUnit     ItemUnit   @relation("LubBayOrderPriceUnit", fields: [itemUnitId], references: [id])
   /// The purchase price (P.Price): what central pays per unit; a P.O line copies it.
-  price      Decimal    @db.Decimal(18, 2)
+  price        Decimal    @db.Decimal(18, 2)
   /// The unit selling price (U/S.Price) set beside it, as the old tbl_item_price.price; none until set.
-  sellingPrice Decimal? @db.Decimal(18, 2)
-  status     StatusType @default(active)
-  createdBy  String
-  creator    User       @relation("LubBayOrderPriceCreator", fields: [createdBy], references: [id])
-  createdAt  DateTime   @default(now())
+  sellingPrice Decimal?   @db.Decimal(18, 2)
+  status       StatusType @default(active)
+  createdBy    String
+  creator      User       @relation("LubBayOrderPriceCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime   @default(now())
 
   @@index([itemUnitId, status])
 }
@@ -3967,19 +3972,19 @@ model LubBayOrderPrice {
 /// one off, and removing the site price switches it off too, so the rows are
 /// the history.
 model SiteItemPrice {
-  id         String     @id @default(uuid())
-  siteId     String
-  site       TblSite    @relation(fields: [siteId], references: [id])
-  itemUnitId String
-  itemUnit   ItemUnit   @relation("SiteItemPriceUnit", fields: [itemUnitId], references: [id])
+  id            String     @id @default(uuid())
+  siteId        String
+  site          TblSite    @relation(fields: [siteId], references: [id])
+  itemUnitId    String
+  itemUnit      ItemUnit   @relation("SiteItemPriceUnit", fields: [itemUnitId], references: [id])
   /// This site's own selling price (U/S.Price), over the shared one on Order Pricing.
-  price      Decimal    @db.Decimal(18, 2)
+  price         Decimal    @db.Decimal(18, 2)
   /// This site's own purchase price (P.Price), when it differs from the shared Order Pricing one; none = shared.
-  purchasePrice Decimal? @db.Decimal(18, 2)
-  status     StatusType @default(active)
-  createdBy  String
-  creator    User       @relation("SiteItemPriceCreator", fields: [createdBy], references: [id])
-  createdAt  DateTime   @default(now())
+  purchasePrice Decimal?   @db.Decimal(18, 2)
+  status        StatusType @default(active)
+  createdBy     String
+  creator       User       @relation("SiteItemPriceCreator", fields: [createdBy], references: [id])
+  createdAt     DateTime   @default(now())
 
   @@index([siteId, itemUnitId, status])
   @@index([itemUnitId])
@@ -4963,6 +4968,40 @@ enum DecisionStatus {
   pending
   approved
   rejected
+}
+
+/// Money a forecourt took that day on anything but cash, one total per payment
+/// mode and shift: MoMo, Visa, a bank transfer, a cheque. For fuel sold without
+/// a sale of its own, so the meters can be read against what was paid. A sale
+/// recorded on the POS carries its own payment and is never repeated here.
+model StationTaking {
+  id         String         @id @default(uuid())
+  siteId     String
+  site       TblSite        @relation(fields: [siteId], references: [id])
+  /// The sales day, as the pump indexes count it.
+  dateOn     DateTime       @db.Date
+  shiftId    String?
+  shift      TblShiftSite?  @relation(fields: [shiftId], references: [id])
+  accountId  String
+  account    CompanyAccount @relation(fields: [accountId], references: [id])
+  amount     Decimal        @db.Decimal(18, 2)
+  /// Who paid: on a cheque or a transfer.
+  payerName  String?        @db.VarChar(191)
+  /// The bank, or the customer's account, it was drawn on.
+  payerBank  String?        @db.VarChar(191)
+  /// The cheque or transfer number.
+  reference  String?        @db.VarChar(191)
+  note       String?        @db.Text
+  status     DecisionStatus @default(pending)
+  decidedBy  String?
+  decider    User?          @relation("StationTakingDecider", fields: [decidedBy], references: [id])
+  decidedAt  DateTime?
+  recordedBy String
+  recorder   User           @relation("StationTakingRecorder", fields: [recordedBy], references: [id])
+  createdAt  DateTime       @default(now())
+
+  @@index([siteId, dateOn])
+  @@index([accountId])
 }
 
 /// A station's cash banked for a sales day (tbl_cash_report).

@@ -6,3 +6,7 @@ generated/
 *.log
 /backups/
 *.md
+# Phase 9 reports name payers and number plates: kept on this computer only.
+scripts/legacy/reports/bay-services.json
+scripts/legacy/reports/sale-payments.json
+scripts/legacy/reports/station-takings.json

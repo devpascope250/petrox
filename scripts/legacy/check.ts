@@ -13,6 +13,8 @@
  *    piece) × the pack, against what the new system sells at there. A price staff set in the
  *    new system after the migration is listed, not a failure. Fuel is left out: it sells at the company price.
  * 2. Card balances, card by card: tbl_cards.balance against Card.balance.
+ * 2b. Payments and services (phase 9): per site and day, the takings per payment mode, the
+ *    services, and how the migrated bay sales were paid, against the old rows.
  * 3. What was not carried: every step report's rejected rows, by reason.
  *
  * Prints a summary and writes scripts/legacy/reports/check.json with every
@@ -21,7 +23,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "../../prisma/generated/prisma/client.js";
-import { LEGACY_DB, oldPerPack } from "./context.js";
+import { HISTORY_FROM, LEGACY_DB, oldPerPack } from "./context.js";
 import { CENTRAL } from "./steps/sites.js";
 
 const db = new PrismaClient();
@@ -149,6 +151,52 @@ let failed = false;
   for (const d of diffs.slice(0, 15)) console.log(`   old card ${d.oldCard} (${d.serial}): old ${d.old}, new ${d.now}`);
   report.cards = { checked, differ: diffs.length, notCarried, oldTotal: oldTotal / 100, newTotal: newTotal / 100, diffs };
   if (diffs.length) failed = true;
+}
+
+// ── 2b. Payments and services ──
+{
+  const sites = await map("tbl_sites"), accounts = await map("tbl_accounts");
+  const key = (site: string | undefined, d: string, account: string | undefined) => `${site}|${d}|${account}`;
+  const tally = (rows: Array<{ k: string; v: unknown }>) => { const m = new Map<string, number>(); for (const r of rows) m.set(r.k, (m.get(r.k) ?? 0) + c(Number(r.v))); return m; };
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const compare = (name: string, want: Map<string, number>, have: Map<string, number>) => {
+    // Old amounts are floats: a franc of rounding is the same money.
+    const diffs = [...new Set([...want.keys(), ...have.keys()])].filter((k) => Math.abs((want.get(k) ?? 0) - (have.get(k) ?? 0)) > 100)
+      .map((k) => ({ siteDayAccount: k, old: (want.get(k) ?? 0) / 100, new: (have.get(k) ?? 0) / 100 }));
+    const sum = (m: Map<string, number>) => ([...m.values()].reduce((a, b) => a + b, 0) / 100).toFixed(2);
+    console.log(`${name}: ${want.size} site/day/modes checked, ${diffs.length} differ; totals old ${sum(want)} / new ${sum(have)}`);
+    for (const d of diffs.slice(0, 5)) console.log(`   ${d.siteDayAccount}: old ${d.old}, new ${d.new}`);
+    if (diffs.length) failed = true;
+    return { checked: want.size, differ: diffs.length, diffs };
+  };
+  const names = new Map((await old<{ id: number; name: string }>("SELECT acc_id id, acc_mode name FROM {old}.tbl_accounts")).map((a) => [String(a.id), a.name]));
+  const takings = (await old<{ s: number; d: string; m: number; v: unknown }>(`SELECT site_id s, DATE_FORMAT(createdAt, '%Y-%m-%d') d, pay_mode m, SUM(amount) v FROM {old}.tbl_nozzle_trans
+    WHERE COALESCE(client_id, 0) = 0 AND COALESCE(trans_id, 0) = 0 AND amount > 0 AND createdAt >= '${HISTORY_FROM}' GROUP BY 1, 2, 3`))
+    .filter((r) => !/^cash$|testpump/i.test(names.get(String(r.m)) ?? "") && sites.get(String(r.s)) && sites.get(String(r.s))!.newId !== CENTRAL);
+  const services = (await old<{ s: string; d: string; m: string; v: unknown }>(`SELECT site_id s, DATE_FORMAT(due_date, '%Y-%m-%d') d, mode m, SUM(amount) v FROM {old}.tbl_provided_services
+    WHERE due_date >= '${HISTORY_FROM}' GROUP BY 1, 2, 3`)).filter((r) => sites.get(String(r.s)));
+  report.takings = compare("Forecourt takings", tally(takings.map((r) => ({ k: key(sites.get(String(r.s))?.newId, r.d, accounts.get(String(r.m))?.newId), v: r.v }))),
+    tally((await db.stationTaking.findMany({ where: { note: { startsWith: "Old system NT-" } }, select: { siteId: true, dateOn: true, accountId: true, amount: true } })).map((r) => ({ k: key(r.siteId, iso(r.dateOn), r.accountId), v: r.amount }))));
+  const old9 = { status: "approved" as const, note: { startsWith: "Old system " } };
+  const served = await db.lubBaySale.findMany({ where: { ...old9, saleNo: { startsWith: "SRV-" } }, select: { siteId: true, saleDate: true, total: true, payments: { select: { accountId: true, amount: true } } } });
+  report.services = compare("Bay services", tally(services.map((r) => ({ k: key(sites.get(String(r.s))?.newId, r.d, accounts.get(String(r.m))?.newId), v: r.v }))),
+    tally(served.map((r) => ({ k: key(r.siteId, iso(r.saleDate), r.payments[0]?.accountId ?? "credit"), v: r.total }))));
+  const codes = new Map<string, Map<string, number>>();
+  for (const p of await old<{ code: string; m: string | null; v: unknown }>("SELECT trans_code code, py_mode m, SUM(pyt_amt) v FROM {old}.tbl_pyt WHERE st = 1 AND trans_code > '' GROUP BY 1, 2")) {
+    const modes = codes.get(p.code) ?? new Map<string, number>(); modes.set(accounts.get(String(p.m))?.newId ?? `mode ${p.m}`, c(Number(p.v))); codes.set(p.code, modes);
+  }
+  const wrong: Array<{ sale: string; old: Record<string, number>; new: Record<string, number> }> = []; let checked = 0;
+  for (const s of await db.lubBaySale.findMany({ where: { ...old9, saleNo: { startsWith: "BS-" } }, select: { saleNo: true, note: true, payments: { select: { accountId: true, amount: true } } } })) {
+    const modes = codes.get(/^Old system (\S+)/.exec(s.note ?? "")?.[1] ?? "");
+    if (!modes || !s.payments.length) continue;
+    checked++;
+    const have = new Map<string, number>(); for (const p of s.payments) have.set(p.accountId, (have.get(p.accountId) ?? 0) + c(Number(p.amount)));
+    if ([...new Set([...modes.keys(), ...have.keys()])].some((k) => k !== "credit" && Math.abs((modes.get(k) ?? 0) - (have.get(k) ?? 0)) > 100)) wrong.push({ sale: s.saleNo, old: Object.fromEntries(modes), new: Object.fromEntries(have) });
+  }
+  console.log(`Bay sale payments: ${checked} sales checked, ${wrong.length} paid differently`);
+  for (const w of wrong.slice(0, 5)) console.log(`   ${w.sale}: old ${JSON.stringify(w.old)}, new ${JSON.stringify(w.new)}`);
+  report.salePayments = { checked, differ: wrong.length, wrong };
+  if (wrong.length) failed = true;
 }
 
 // ── 3. What every step did not carry ──

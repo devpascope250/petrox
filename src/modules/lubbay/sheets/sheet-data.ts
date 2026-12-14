@@ -25,7 +25,7 @@ export async function sheetSite(db: PrismaClient, actor: AuthUser, siteId?: stri
 /** Product groups in catalogue order: each Class's own Items, the ones with products under them. */
 export async function productGroups(db: PrismaClient) {
   const classes = await db.item.findMany({
-    where: { parentId: null },
+    where: { parentId: null, isService: false },
     select: {
       name: true,
       items: { where: { items: { some: {} } }, select: { name: true }, orderBy: [{ createdAt: "asc" }, { name: "asc" }] },
@@ -54,6 +54,9 @@ const saleSelect = {
   },
   payments: { select: { amount: true, account: { select: { id: true, name: true, code: true, type: true } } } },
 } satisfies Prisma.LubBaySaleSelect;
+
+/** An account as the old sheets named it. */
+export const accountLabel = (account: { name: string; type: string }) => (account.type === "mobileMoney" ? "MoMo" : account.name);
 
 /** Approved bay sales, each line shared out over the packs it was drawn from, in litres (pieces). */
 export async function baySales(db: PrismaClient, where: Prisma.LubBaySaleWhereInput) {

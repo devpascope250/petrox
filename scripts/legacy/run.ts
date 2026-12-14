@@ -22,6 +22,8 @@
  *            attendant losses, card applications
  *   phase-8  people and access: departments and offices, one role per office (its old features →
  *            matches/features.csv), each user in their office with its role. Only adds: safe to re-run
+ *   phase-9  payments and services: how bay sales were really paid (tbl_pyt), bay and car wash services,
+ *            a forecourt's takings per payment mode (MoMo, Visa, cheque…)
  * A phase runs only once the one before it was applied.
  *
  * Each step runs in one transaction. Every old row ends as created, matched
@@ -60,6 +62,7 @@ import { migrateCardState } from "./steps/card-state.js";
 import { migrateClientDiscounts } from "./steps/client-discounts.js";
 import { migrateOffices, migrateOfficeRoles, migrateUserOffices } from "./steps/offices.js";
 import { migrateAttendantLosses, migrateBanks, migrateCardApplications, migrateCashReports, migrateExpenses } from "./steps/station-finance.js";
+import { migrateBayServices, migrateSalePayments, migrateStationTakings } from "./steps/old-payments.js";
 import { migrateSubsidies } from "./steps/subsidies.js";
 import { migrateRota, migrateShifts } from "./steps/shifts.js";
 import { migrateFuelHistory } from "./steps/fuel-history.js";
@@ -109,6 +112,9 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "remove-items", run: removeItems },
   { name: "unit-factors", run: fixUnitFactors },
   { name: "units", run: migrateUnits },
+  { name: "sale-payments", run: migrateSalePayments },
+  { name: "bay-services", run: migrateBayServices },
+  { name: "station-takings", run: migrateStationTakings },
 ];
 
 const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
@@ -121,6 +127,8 @@ const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
   { name: "phase-6", title: "meters and card money", steps: ["pump-indexes", "card-topups", "wallet-deposits", "approvers", "fuel-requisitions", "credit-sales", "client-invoices", "sale-pictures", "fleet-orders", "card-state"] },
   { name: "phase-7", title: "station finance", steps: ["banks", "expenses", "cash-reports", "attendant-losses", "card-applications"] },
   { name: "phase-8", title: "people and access", steps: ["offices", "office-roles", "user-offices"] },
+  // Found beside the old day sheets: how bay sales were paid, services, forecourt takings per payment mode.
+  { name: "phase-9", title: "payments and services", steps: ["sale-payments", "bay-services", "station-takings"] },
 ];
 for (const phase of PHASES) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
 

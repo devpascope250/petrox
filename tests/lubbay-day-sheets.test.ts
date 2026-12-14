@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fixed, frw, packOf, whole } from "../src/modules/lubbay/sheets/sheet-pdf.js";
-import { familyOf, groupOf, packLabel } from "../src/modules/lubbay/sheets/sheet-data.js";
-import { fuelOf, renderPisteSheet, salesDayOf, type PisteSheetData } from "../src/modules/lubbay/sheets/piste-sheet.js";
+import { accountLabel, familyOf, groupOf, packLabel } from "../src/modules/lubbay/sheets/sheet-data.js";
+import { fuelOf, modeRank, renderPisteSheet, salesDayOf, type PisteSheetData } from "../src/modules/lubbay/sheets/piste-sheet.js";
 import { renderBaySheet, sheetDay, type BaySheetData } from "../src/modules/lubbay/sheets/bay-sheet.js";
 
 const shift = (from: string, to: string) => ({ startAt: new Date(`1970-01-01T${from}:00Z`), endAt: new Date(`1970-01-01T${to}:00Z`) });
@@ -48,6 +48,10 @@ describe("how the old sheets wrote things", () => {
     expect(sheetDay(new Date("2026-12-01T00:00:00Z"))).toBe("2026 December 1st");
     expect(sheetDay(new Date("2026-12-12T00:00:00Z"))).toBe("2026 December 12th");
     expect(sheetDay(new Date("2026-12-23T00:00:00Z"))).toBe("2026 December 23rd");
+  });
+  it("payment modes, in the old sheet's names and order", () => {
+    const named = [["VISA BK", "card"], ["BK PAY", "transfer"], ["Bank Transfer", "transfer"], ["CHECK", "bank"], ["VISA Equity", "card"], ["MOBILE MONEY", "mobileMoney"]].map(([name, type]) => accountLabel({ name: name!, type: type! }));
+    expect(named.sort((a, b) => modeRank(a) - modeRank(b))).toEqual(["MoMo", "CHECK", "Bank Transfer", "VISA Equity", "VISA BK", "BK PAY"]);
   });
   it("product families and groups", () => {
     expect([familyOf("LUBLICANT"), familyOf("GAS"), familyOf("SPARE PARTS"), familyOf("FUEL")]).toEqual(["lubes", "gas", "spares", "fuel"]);

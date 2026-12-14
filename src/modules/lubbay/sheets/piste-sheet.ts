@@ -1,7 +1,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/prisma/client.js";
 import type { AuthUser } from "../../../shared/auth/context-user.js";
 import { KIGALI, PAGE, PISTE_STYLE, Sheet, fixed, frw, whole, type SheetCell } from "./sheet-pdf.js";
-import { DAY, baySales, dayCash, dayExpenses, dayStock, familyOf, monthStart, personName, productGroups, round, sheetSite, stockTable } from "./sheet-data.js";
+import { DAY, accountLabel, baySales, dayCash, dayExpenses, dayStock, familyOf, monthStart, personName, productGroups, round, sheetSite, stockTable } from "./sheet-data.js";
 
 type Fuel = "ESSENCE" | "DIESEL" | "KEROSENE";
 const FUELS: Fuel[] = ["ESSENCE", "DIESEL", "KEROSENE"];
@@ -10,6 +10,9 @@ export const fuelOf = (item: { name: string; itemClass?: { name: string } | null
   const name = `${item.name} ${item.itemClass?.name ?? ""}`;
   return /\b(ago|diesel|gas ?oil)\b/i.test(name) ? "DIESEL" : /\b(kero\w*|jet\w*|ik)\b/i.test(name) ? "KEROSENE" : "ESSENCE";
 };
+/** The order the old sheet listed the payment modes in; any other comes after. */
+const MODES = [/^momo$/i, /ch(e|è)(que|ck)/i, /transfer/i, /^visa equity/i, /^visa bk/i, /^visa/i];
+export const modeRank = (name: string) => { const i = MODES.findIndex((m) => m.test(name)); return i < 0 ? MODES.length : i; };
 const natural = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
 const minutes = (t: Date) => t.getUTCHours() * 60 + t.getUTCMinutes();
 
@@ -36,7 +39,7 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
   const { date } = query, from = monthStart(date), next = new Date(date.getTime() + DAY);
   const local = (day: Date) => new Date(day.getTime() - KIGALI);
   const fuelItem = { select: { name: true, itemClass: { select: { name: true } } } } as const;
-  const [indexes, before, cuves, dips, receptions, sold, shop, expenses, cash, catalogue] = await Promise.all([
+  const [indexes, before, cuves, dips, receptions, sold, shop, takings, expenses, cash, catalogue] = await Promise.all([
     db.pumpIndex.findMany({
       where: { siteId: site.id, dateOn: date },
       select: {
@@ -67,6 +70,11 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
       orderBy: { createdAt: "asc" },
     }),
     baySales(db, { siteId: site.id, saleDate: date }),
+    // What was taken per payment mode, for fuel with no sale of its own.
+    db.stationTaking.findMany({
+      where: { siteId: site.id, dateOn: date, status: { not: "rejected" } },
+      select: { amount: true, payerName: true, payerBank: true, reference: true, account: { select: { name: true, type: true } } }, orderBy: { createdAt: "asc" },
+    }),
     dayExpenses(db, site.id, date), dayCash(db, site.id, date), productGroups(db),
   ]);
   const litres = (r: { startIndex: unknown; endIndex: unknown }) => Number(r.endIndex) - Number(r.startIndex);
@@ -117,11 +125,17 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
   const today = sold.filter((t) => key(salesDayOf(t.createdAt, t.shift?.shift)) === key(date));
   const electronic = new Map<string, { fuel: number; shop: number; momo: boolean }>();
   const pay = (account: { name: string; type: string }, where: "fuel" | "shop", amount: number) => {
-    const row = electronic.get(account.name) ?? { fuel: 0, shop: 0, momo: account.type === "mobileMoney" };
-    row[where] += amount; electronic.set(account.name, row);
+    const name = accountLabel(account), row = electronic.get(name) ?? { fuel: 0, shop: 0, momo: account.type === "mobileMoney" };
+    row[where] += amount; electronic.set(name, row);
   };
   const credits = new Map<string, { name: string; card: string; amount: number }>();
-  const cheques: Array<[string, number]> = [];
+  const cheques = new Map<string, { name: string; amount: number }>();
+  const isCheque = (account: { name: string }) => /ch(e|è)(que|ck)/i.test(account.name);
+  // One line per payer, named with the first bank it paid from.
+  const cheque = (payer: string, bank: string | null, amount: number) => {
+    const row = cheques.get(payer) ?? { name: [payer, bank].filter(Boolean).join(" "), amount: 0 };
+    row.amount += amount; cheques.set(payer, row);
+  };
   const remises = { litres: 0, amount: 0, rows: new Map<string, { litres: number; amount: number }>() };
   const owes = (id: string, name: string, card: string, amount: number) => {
     const row = credits.get(`${id}|${card}`) ?? { name, card, amount: 0 };
@@ -134,7 +148,7 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
     for (const p of taken) {
       if (p.account.type === "cash") continue;
       pay(p.account, "fuel", Number(p.amount));
-      if (/ch(e|è)(que|ck)/i.test(p.account.name)) cheques.push([t.client?.name ?? p.reference ?? "—", Number(p.amount)]);
+      if (isCheque(p.account)) cheque(t.client?.name ?? p.reference ?? "—", null, Number(p.amount));
     }
     const left = round(Number(t.amount) - taken.reduce((s, p) => s + Number(p.amount), 0));
     if (t.client && left > 0 && !isLoyalty(type)) owes(t.client.id, t.client.name ?? "—", cardLabel(type), left);
@@ -144,6 +158,11 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
       row.litres += Number(t.quantity); row.amount += Number(t.discountAmount); remises.rows.set(who, row);
       remises.litres += Number(t.quantity); remises.amount += Number(t.discountAmount);
     }
+  }
+  for (const t of takings) {
+    if (t.account.type === "cash") continue;
+    pay(t.account, "fuel", Number(t.amount));
+    if (isCheque(t.account)) cheque(t.payerName ?? t.reference ?? "—", t.payerBank, Number(t.amount));
   }
   let lubes = 0, gas = 0;
   for (const s of shop) {
@@ -155,7 +174,8 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
   const sum = (values: number[]) => round(values.reduce((a, b) => a + b, 0));
   const fuelDay = FUELS.map((f) => ({ fuel: f, ...fuels.get(f)!, day: round(fuels.get(f)!.day), amount: round(fuels.get(f)!.amount) }));
   const total = round(sum(fuelDay.map((f) => f.amount)) + lubes + gas);
-  const paid = [...electronic].map(([name, row]) => ({ name, ...row, total: round(row.fuel + row.shop) }));
+  const paid = [...electronic].map(([name, row]) => ({ name, ...row, total: round(row.fuel + row.shop) }))
+    .sort((a, b) => modeRank(a.name) - modeRank(b.name) || natural(a.name, b.name));
   const totalElectronic = sum(paid.map((p) => p.total));
   const momo = sum(paid.filter((p) => p.momo).map((p) => p.total)), momoFee = round(momo * 0.005);
   const spent = expenses.map((e) => ({ name: e.item.name, note: e.description ?? "", amount: Number(e.amount) }));
@@ -169,7 +189,7 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
     nozzles: [...nozzles.values()].sort((a, b) => FUELS.indexOf(a.fuel) - FUELS.indexOf(b.fuel) || natural(a.pump, b.pump) || natural(a.nozzle, b.nozzle)),
     paid, totalElectronic, momo, momoFee, spent, totalSpent, // Cards first, as the old sheet listed them.
     credits: [...credits.values()].sort((a, b) => Number(a.card === "No Card") - Number(b.card === "No Card")), totalCredit,
-    cheques, remises: { ...remises, rows: [...remises.rows] }, deduction, toBank, cash, gapToBank: round(cash.approved - toBank),
+    cheques: [...cheques.values()].map((c) => [c.name, c.amount] as [string, number]), remises: { ...remises, rows: [...remises.rows] }, deduction, toBank, cash, gapToBank: round(cash.approved - toBank),
     attendants: [...attendants.values()].sort((a, b) => natural(a.name, b.name)), catalogue, stock,
     /** Every index confirmed and the day's cash approved; until then each page says it is not. */
     validated: indexes.length > 0 && indexes.every((r) => r.confirmedBy) && cash.settled,

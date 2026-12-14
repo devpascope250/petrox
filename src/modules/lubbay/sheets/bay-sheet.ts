@@ -1,9 +1,9 @@
 import type { PrismaClient } from "../../../../prisma/generated/prisma/client.js";
 import type { AuthUser } from "../../../shared/auth/context-user.js";
 import { BAY_STYLE, KIGALI, PAGE, Sheet, fixed, frw, whole, type SheetCell } from "./sheet-pdf.js";
-import { baySales, dayCash, dayExpenses, dayStock, groupOf, familyOf, monthStart, productGroups, round, sheetSite, stockTable } from "./sheet-data.js";
+import { accountLabel, baySales, dayCash, dayExpenses, dayStock, groupOf, familyOf, monthStart, productGroups, round, sheetSite, stockTable } from "./sheet-data.js";
 
-/** The services a bay's sheet always lists, sold or not. */
+/** The services a bay's sheet always lists, sold or not; any other shows on the days it was sold. */
 const SERVICES = ["Weal algnment", "HEADLIGHT ADJUSTMENT", "MONTAGE PNEUS", "TIRE REPARATION", "CAR Repair"];
 
 /** `2026 December 1st`, as the sheet dates itself. */
@@ -16,13 +16,12 @@ export function sheetDay(date: Date) {
 /** Everything on one bay's Feuille de Tour. */
 export async function baySheetData(db: PrismaClient, query: { date: Date; siteId?: string }, actor: AuthUser) {
   const site = await sheetSite(db, actor, query.siteId);
-  const [sales, month, expenses, cash, catalogue, services] = await Promise.all([
+  const [sales, month, expenses, cash, catalogue] = await Promise.all([
     baySales(db, { siteId: site.id, saleDate: query.date }),
     baySales(db, { siteId: site.id, saleDate: { gte: monthStart(query.date), lt: query.date } }),
     dayExpenses(db, site.id, query.date),
     dayCash(db, site.id, query.date),
     productGroups(db),
-    db.item.findMany({ where: { isService: true, items: { none: {} } }, select: { name: true }, orderBy: { createdAt: "asc" } }),
   ]);
   const stock = await dayStock(db, actor, site.id, query.date, sales);
   const lines = sales.flatMap((s) => s.lines);
@@ -31,7 +30,7 @@ export async function baySheetData(db: PrismaClient, query: { date: Date; siteId
   const sold = new Map<string, number>([["LUBRIFIANTS", 0]]);
   for (const family of ["spares", "gas"]) for (const c of catalogue) if (c.family === family) for (const g of c.groups) sold.set(g, 0);
   const served = new Map<string, number>();
-  for (const name of [...SERVICES, ...services.map((s) => s.name)]) if (![...served.keys()].some((k) => k.toLowerCase() === name.toLowerCase())) served.set(name, 0);
+  for (const name of SERVICES) served.set(name, 0);
   for (const line of lines) {
     if (line.isService) {
       const key = [...served.keys()].find((k) => k.toLowerCase() === line.name.toLowerCase()) ?? line.name;
@@ -44,7 +43,7 @@ export async function baySheetData(db: PrismaClient, query: { date: Date; siteId
   const litres = (rows: typeof sales) => round(rows.flatMap((s) => s.lines).filter((l) => !l.isService && familyOf(l.path[0]) === "lubes").reduce((s, l) => s + l.quantity, 0));
 
   const electronic = new Map<string, number>();
-  for (const p of sales.flatMap((s) => s.payments)) if (p.account.type !== "cash") electronic.set(p.account.name, (electronic.get(p.account.name) ?? 0) + p.amount);
+  for (const p of sales.flatMap((s) => s.payments)) if (p.account.type !== "cash") electronic.set(accountLabel(p.account), (electronic.get(accountLabel(p.account)) ?? 0) + p.amount);
   const credits = new Map<string, number>();
   for (const s of sales) if (s.credit > 0) credits.set(s.buyer, (credits.get(s.buyer) ?? 0) + s.credit);
   const spent = new Map<string, number>();
