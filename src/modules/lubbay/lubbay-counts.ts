@@ -5,6 +5,7 @@ import { paginatedData, paginationArgs } from "../../shared/pagination/index.js"
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { assertApprover, assignedTo, D, day, itemRef, presentItem, unitRef, userName, type Db } from "./lubbay-shared.js";
+import { tradedUnder } from "../items/items-catalogue.js";
 import { heldAt, levelOf, putOn, takeUnit, type Place } from "./lubbay-place-stock.js";
 import { orderPricesOf } from "./lubbay-order-prices.js";
 import type { CountBody, CountListQuery, CountSheetQuery } from "./lubbay.schema.js";
@@ -115,8 +116,9 @@ export class LubBayCounts {
     const held = await heldAt(this.db, place, {}, { includeEmpty: true });
     const totals = new Map<string, Prisma.Decimal>();
     for (const row of held) totals.set(row.itemUnitId, (totals.get(row.itemUnitId) ?? D(0)).add(row.quantity));
+    const narrowed = query.classId || query.itemId;
     const units = await this.db.itemUnit.findMany({
-      where: { id: { in: [...totals.keys()] } },
+      where: { id: { in: [...totals.keys()] }, ...(narrowed ? { item: tradedUnder(query) } : {}) },
       select: { ...unitRef.select, item: itemRef },
     });
     const site = place.siteId ? await this.db.tblSite.findUnique({ where: { id: place.siteId }, select: { id: true, name: true } }) : null;

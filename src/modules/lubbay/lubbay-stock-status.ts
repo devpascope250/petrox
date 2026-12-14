@@ -4,6 +4,7 @@ import { NotFoundError } from "../../utils/errors.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { tradedUnder } from "../items/items-catalogue.js";
 import { day, itemRef, presentItem, unitRef } from "./lubbay-shared.js";
+import { sellingPricesOf } from "./lubbay-site-prices.js";
 import type { StockStatusQuery } from "./lubbay.schema.js";
 
 type Kind = "receipt" | "transferOut" | "transferIn" | "transferShort" | "transferReturn" | "sale" | "saleReturn"
@@ -99,7 +100,7 @@ export class LubBayStockStatus {
     });
 
     const items = new Map<string, {
-      item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string }; size: number; opening: number; in: number; out: number; sold: number; adjust: number; returned: number; closing: number;
+      item: ReturnType<typeof presentItem>; unit: { id: string; code: string; name: string; itemUnitId: string }; size: number; opening: number; in: number; out: number; sold: number; adjust: number; returned: number; closing: number;
       valuation: number; hasCost: boolean;
       batches: Array<{ id: string; receiptNo: string; lotNumber: string | null; expirationDate: string | null; unitCost: number | null; closing: number }>;
     }>();
@@ -110,7 +111,7 @@ export class LubBayStockStatus {
       // Held in the base measure already (12 L on a 12X1L carton); `size` lets a page show packs too.
       const key = batch.itemUnit.id;
       const entry = items.get(key) ?? {
-        item: presentItem(batch.item), unit: batch.itemUnit.unit, size: Number(batch.itemUnit.factorialValue), opening: 0, in: 0, out: 0, sold: 0, adjust: 0, returned: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
+        item: presentItem(batch.item), unit: { ...batch.itemUnit.unit, itemUnitId: batch.itemUnit.id }, size: Number(batch.itemUnit.factorialValue), opening: 0, in: 0, out: 0, sold: 0, adjust: 0, returned: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
       };
       entry.opening += c.opening; entry.in += c.in; entry.out += c.out; entry.sold += c.sold;
       entry.adjust += c.adjust; entry.returned += c.returned; entry.closing += closing;
@@ -141,18 +142,52 @@ export class LubBayStockStatus {
       .sort((a, b) => a.item.path.slice(0, -1).join(" › ").localeCompare(b.item.path.slice(0, -1).join(" › "))
         || a.item.name.localeCompare(b.item.name) || a.item.id.localeCompare(b.item.id) || a.unit.code.localeCompare(b.unit.code));
 
+    // What each pack is bought and sold for now: Order Pricing, and the site's own price over the company's.
+    const unitIds = rows.map((row) => row.unit.itemUnitId);
+    const [bought, sold] = await Promise.all([
+      this.db.lubBayOrderPrice.findMany({
+        where: { itemUnitId: { in: unitIds }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true },
+      }),
+      siteId
+        ? sellingPricesOf(this.db, siteId, unitIds)
+        : this.db.itemPrice.findMany({
+          where: { itemUnitId: { in: unitIds }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true },
+        }).then((list) => new Map(list.map((row) => [row.itemUnitId, { price: row.price }]))),
+    ]);
+    // The newest in force wins: rows come oldest first.
+    const purchase = new Map(bought.map((row) => [row.itemUnitId, Number(row.price)]));
+    // Central has no shelf price of its own: with no company price, say what the sites sell it for.
+    const atSites = new Map<string, { min: number; max: number; sites: number }>();
+    if (!siteId) {
+      const sitePrices = await this.db.siteItemPrice.findMany({
+        where: { itemUnitId: { in: unitIds }, status: "active" }, select: { itemUnitId: true, price: true },
+      });
+      for (const row of sitePrices) {
+        const price = Number(row.price);
+        const range = atSites.get(row.itemUnitId);
+        if (!range) atSites.set(row.itemUnitId, { min: price, max: price, sites: 1 });
+        else Object.assign(range, { min: Math.min(range.min, price), max: Math.max(range.max, price), sites: range.sites + 1 });
+      }
+    }
+    const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...row }) => ({
+      ...row, unit,
+      purchasePrice: purchase.get(itemUnitId) ?? null,
+      sellingPrice: sold.has(itemUnitId) ? Number(sold.get(itemUnitId)!.price) : null,
+      sitePrices: sold.has(itemUnitId) ? null : (atSites.get(itemUnitId) ?? null),
+    }));
+
     // A column sort asked for replaces the category sections (stable, so ties keep them).
-    sortRowsBy(rows, query);
-    const valuation = rows.reduce((sum, row) => sum + row.valuation, 0);
+    sortRowsBy(priced, query);
+    const valuation = priced.reduce((sum, row) => sum + row.valuation, 0);
     // Items in the order their rows are sorted; a page is pageSize items, with all their units.
-    const itemIds = [...new Set(rows.map((row) => row.item.id))];
+    const itemIds = [...new Set(priced.map((row) => row.item.id))];
     const page = query.page, pageSize = query.pageSize;
     const onPage = new Set(itemIds.slice((page - 1) * pageSize, page * pageSize));
     return {
       level: siteId ? ("site" as const) : ("central" as const),
       site,
-      totals: { valuation: round(valuation), items: itemIds.length, units: rows.length },
-      items: rows.filter((row) => onPage.has(row.item.id)),
+      totals: { valuation: round(valuation), items: itemIds.length, units: priced.length },
+      items: priced.filter((row) => onPage.has(row.item.id)),
       pagination: { page, pageSize, total: itemIds.length, totalPages: Math.ceil(itemIds.length / pageSize) },
     };
   }

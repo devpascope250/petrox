@@ -1,5 +1,19 @@
 import { z } from "zod";
-import { pagedDatesQuerySchema, paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
+import {
+  pagedDatesQuerySchema as sharedPagedDates,
+  paginationQuerySchema as sharedPagination,
+  uuidSchema,
+} from "../../shared/validation/index.js";
+
+/**
+ * LubBay Main Stock lists show every row, never pages: the page asks for all
+ * of them at once (LUBBAY_ALL_ROWS in the app), within the date window it
+ * opens on. So the cap here is far above the app-wide 100.
+ */
+export const LUBBAY_MAX_ROWS = 5000;
+const allRows = { pageSize: z.coerce.number().int().min(1).max(LUBBAY_MAX_ROWS).default(20) };
+const paginationQuerySchema = sharedPagination.extend(allRows);
+const pagedDatesQuerySchema = sharedPagedDates.extend(allRows);
 
 /** A calendar day, `2027-06-30`, stored at UTC midnight. */
 const daySchema = z.iso.date("Use a date like 2027-06-30").transform((day) => new Date(`${day}T00:00:00.000Z`));
@@ -130,7 +144,12 @@ export const countListQuerySchema = pagedDatesQuerySchema.extend({
   search,
 });
 
-export const countSheetQuerySchema = z.object({ siteId: uuidSchema.optional() });
+/** The sheet a count is typed on: at a place, narrowed to a Class (and an Item under it) like Stock status. */
+export const countSheetQuerySchema = z.object({
+  siteId: uuidSchema.optional(),
+  classId: uuidSchema.optional(),
+  itemId: uuidSchema.optional(),
+});
 
 /** A bay sale: products and services, paid by accounts, the rest on the client's credit. */
 export const saleBodySchema = z.object({
