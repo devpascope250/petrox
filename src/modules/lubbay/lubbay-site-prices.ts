@@ -7,24 +7,47 @@ import { itemRef, presentItem, userName, type Db } from "./lubbay-shared.js";
 import type { SitePriceListQuery } from "./lubbay.schema.js";
 
 /**
- * The price a site sells each of these units at: its own Site Pricing price
- * when one is set, otherwise the company's Item Price; absent when neither is.
- * What a bay sale will be priced at.
+ * The price a site sells each of these units at. Every site shares the U/S.Price
+ * set on Order Pricing (`default`); a site differs only where it has its own
+ * Site Pricing price (`site`). The company Item Price is the last resort
+ * (`company`); absent when none is set. What a bay sale will be priced at.
  */
 export async function sellingPricesOf(db: Db, siteId: string, itemUnitIds: string[]) {
   const ids = [...new Set(itemUnitIds)];
-  const [own, company] = await Promise.all([
+  const [own, shared, company] = await Promise.all([
     db.siteItemPrice.findMany({ where: { siteId, itemUnitId: { in: ids }, status: "active" }, select: { itemUnitId: true, price: true } }),
+    db.lubBayOrderPrice.findMany({ where: { itemUnitId: { in: ids }, status: "active", sellingPrice: { not: null } }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, sellingPrice: true } }),
     db.itemPrice.findMany({ where: { itemUnitId: { in: ids }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true } }),
   ]);
-  const prices = new Map<string, { price: Prisma.Decimal; from: "site" | "company" }>();
+  const prices = new Map<string, { price: Prisma.Decimal; from: "site" | "default" | "company" }>();
   for (const row of company) prices.set(row.itemUnitId, { price: row.price, from: "company" });
+  for (const row of shared) prices.set(row.itemUnitId, { price: row.sellingPrice!, from: "default" });
   for (const row of own) prices.set(row.itemUnitId, { price: row.price, from: "site" });
   return prices;
 }
 
-const priceRow = { select: { id: true, price: true, status: true, createdAt: true, creator: userName } } as const;
-const present = (row: Prisma.SiteItemPriceGetPayload<typeof priceRow>) => ({ ...row, price: Number(row.price) });
+/**
+ * The price each of these units is bought at (P.Price): the shared Order Pricing
+ * price, unless the site has its own. Central (no site) always has the shared one.
+ */
+export async function purchasePricesOf(db: Db, siteId: string | null, itemUnitIds: string[]) {
+  const ids = [...new Set(itemUnitIds)];
+  const [shared, own] = await Promise.all([
+    db.lubBayOrderPrice.findMany({ where: { itemUnitId: { in: ids }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true } }),
+    siteId
+      ? db.siteItemPrice.findMany({ where: { siteId, itemUnitId: { in: ids }, status: "active", purchasePrice: { not: null } }, select: { itemUnitId: true, purchasePrice: true } })
+      : Promise.resolve([]),
+  ]);
+  const prices = new Map<string, number>();
+  for (const row of shared) prices.set(row.itemUnitId, Number(row.price));
+  for (const row of own) prices.set(row.itemUnitId, Number(row.purchasePrice));
+  return prices;
+}
+
+const priceRow = { select: { id: true, price: true, purchasePrice: true, status: true, createdAt: true, creator: userName } } as const;
+const present = (row: Prisma.SiteItemPriceGetPayload<typeof priceRow>) => ({
+  ...row, price: Number(row.price), purchasePrice: row.purchasePrice === null ? null : Number(row.purchasePrice),
+});
 
 /** Bay products: sold by the unit, never from a tank — fuel keeps one company price. */
 const bayItem: Prisma.ItemWhereInput = { status: "active", parentId: { not: null }, items: { none: {} }, cuves: { none: {} } };
@@ -67,16 +90,23 @@ export class LubBaySitePrices {
         select: {
           id: true, factorialValue: true, unit: { select: { id: true, code: true, name: true } }, item: itemRef,
           itemPrices: { where: { status: "active" }, orderBy: { createdAt: "desc" }, take: 1, select: { price: true } },
+          lubBayOrderPrices: { where: { status: "active" }, orderBy: { createdAt: "desc" }, take: 1, select: { price: true, sellingPrice: true } },
           siteItemPrices: { where: own, take: 1, ...priceRow },
         },
       }),
       this.db.itemUnit.count({ where }),
     ]);
     return paginatedData(
-      rows.map(({ item, itemPrices, siteItemPrices, ...unit }) => {
-        const companyPrice = itemPrices[0] ? Number(itemPrices[0].price) : null;
+      rows.map(({ item, itemPrices, lubBayOrderPrices, siteItemPrices, ...unit }) => {
+        // The shared prices every site has until it is given its own: Order Pricing, else the Item Price.
+        const order = lubBayOrderPrices[0];
+        const companyPrice = order?.sellingPrice != null ? Number(order.sellingPrice) : itemPrices[0] ? Number(itemPrices[0].price) : null;
+        const sharedPurchase = order ? Number(order.price) : null;
         const current = siteItemPrices[0] ? present(siteItemPrices[0]) : null;
-        return { ...unit, item: presentItem(item), companyPrice, current, sellsAt: current?.price ?? companyPrice };
+        return {
+          ...unit, item: presentItem(item), companyPrice, sharedPurchase, current,
+          sellsAt: current?.price ?? companyPrice, buysAt: current?.purchasePrice ?? sharedPurchase,
+        };
       }),
       total,
       query,
@@ -84,7 +114,7 @@ export class LubBaySitePrices {
   }
 
   /** Sets this site's price for one unit; the old one stays, switched off. */
-  async set(siteId: string, itemUnitId: string, price: number, userId: string) {
+  async set(siteId: string, itemUnitId: string, price: number, userId: string, purchasePrice: number | null = null) {
     await this.site(siteId);
     const unit = await this.db.itemUnit.findUnique({
       where: { id: itemUnitId },
@@ -105,7 +135,7 @@ export class LubBaySitePrices {
     }
     return this.db.$transaction(async (tx) => {
       await tx.siteItemPrice.updateMany({ where: { siteId, itemUnitId, status: "active" }, data: { status: "inactive" } });
-      return present(await tx.siteItemPrice.create({ data: { siteId, itemUnitId, price, createdBy: userId }, ...priceRow }));
+      return present(await tx.siteItemPrice.create({ data: { siteId, itemUnitId, price, purchasePrice, createdBy: userId }, ...priceRow }));
     });
   }
 

@@ -4,7 +4,8 @@ import { NotFoundError } from "../../utils/errors.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { tradedUnder } from "../items/items-catalogue.js";
 import { day, itemRef, presentItem, unitRef } from "./lubbay-shared.js";
-import { sellingPricesOf } from "./lubbay-site-prices.js";
+import { purchasePricesOf, sellingPricesOf } from "./lubbay-site-prices.js";
+import { orderSellingPricesOf } from "./lubbay-order-prices.js";
 import type { StockStatusQuery } from "./lubbay.schema.js";
 
 type Kind = "receipt" | "transferOut" | "transferIn" | "transferShort" | "transferReturn" | "sale" | "saleReturn"
@@ -142,22 +143,18 @@ export class LubBayStockStatus {
       .sort((a, b) => a.item.path.slice(0, -1).join(" › ").localeCompare(b.item.path.slice(0, -1).join(" › "))
         || a.item.name.localeCompare(b.item.name) || a.item.id.localeCompare(b.item.id) || a.unit.code.localeCompare(b.unit.code));
 
-    // P.Price: the Order Pricing purchase price. U/S.Price: one unit's selling price, the site's own at a
-    // site, else the one set on Order Pricing beside its purchase price (central's, as in the old system).
+    // Every site shares the Order Pricing P.Price and U/S.Price; a site differs only where it has its own.
     const unitIds = rows.map((row) => row.unit.itemUnitId);
-    const [bought, sold] = await Promise.all([
-      this.db.lubBayOrderPrice.findMany({
-        where: { itemUnitId: { in: unitIds }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true, sellingPrice: true },
-      }),
-      siteId ? sellingPricesOf(this.db, siteId, unitIds) : Promise.resolve(new Map<string, { price: unknown }>()),
+    const [purchase, selling] = await Promise.all([
+      purchasePricesOf(this.db, siteId ?? null, unitIds),
+      siteId
+        ? sellingPricesOf(this.db, siteId, unitIds).then((map) => new Map([...map].map(([id, row]) => [id, Number(row.price)])))
+        : orderSellingPricesOf(this.db, unitIds),
     ]);
-    // The newest in force wins: rows come oldest first.
-    const purchase = new Map(bought.map((row) => [row.itemUnitId, Number(row.price)]));
-    const orderSelling = new Map(bought.filter((row) => row.sellingPrice !== null).map((row) => [row.itemUnitId, Number(row.sellingPrice)]));
     const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...row }) => ({
       ...row, unit,
       purchasePrice: purchase.get(itemUnitId) ?? null,
-      sellingPrice: sold.has(itemUnitId) ? Number(sold.get(itemUnitId)!.price) : (orderSelling.get(itemUnitId) ?? null),
+      sellingPrice: selling.get(itemUnitId) ?? null,
       // Every movement in two columns, so a row reads Opening + In − Out = Balance: returns go
       // into central and off a site; a count's net difference is an in when up, an out when down.
       totalIn: round(row.in + (siteId ? 0 : row.returned) + Math.max(row.adjust, 0)),

@@ -83,7 +83,7 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   });
   app.post("/site-prices", { preHandler: [app.authenticate, sitePricingWrite] }, async (request, reply) => {
     const body = parseInput(sitePriceBodySchema, request.body);
-    return created(reply, await sitePrices.set(body.siteId, body.itemUnitId, body.price, user(request)));
+    return created(reply, await sitePrices.set(body.siteId, body.itemUnitId, body.price, user(request), body.purchasePrice ?? null));
   });
   app.post("/site-prices/clear", { preHandler: [app.authenticate, sitePricingWrite] }, async (request) => {
     const ref = parseInput(sitePriceRefSchema, request.body);

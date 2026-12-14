@@ -75,6 +75,8 @@ export const sitePriceBodySchema = z.object({
   siteId: uuidSchema,
   itemUnitId: uuidSchema,
   price: z.coerce.number("Enter a price").positive("Must be more than zero").max(1e12),
+  /** This site's own P.Price; empty, the site buys at the shared Order Pricing price. */
+  purchasePrice: z.coerce.number("Enter a price").positive("Must be more than zero").max(1e12).nullish(),
 });
 
 export const sitePriceRefSchema = z.object({ siteId: uuidSchema, itemUnitId: uuidSchema });

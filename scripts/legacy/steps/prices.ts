@@ -3,8 +3,14 @@
  * oil, a piece, a cylinder), so the new unit's price is old ÷ factor — the
  * 1 L order price of RUBIA XT × 15 for a 3X5L carton.
  *
- *   tbl_item_price (p_status 1, the order price)       → LubBayOrderPrice
- *   tbl_iSte_price (p_sts 1, retail, per site; latest) → SiteItemPrice
+ *   tbl_item_price (p_status 1): order_price → LubBayOrderPrice.price (P.Price, shared by every site)
+ *                                price       → LubBayOrderPrice.sellingPrice (U/S.Price, shared by every site)
+ *   tbl_iSte_price (p_sts 1, retail, per site; latest) → SiteItemPrice, a site's own price, only where it
+ *       differs from the shared one: s_price → price (U/S.Price), p_price → purchasePrice (P.Price)
+ *
+ * Every site buys and sells at the shared prices; a site differs only where it
+ * was given its own. An old site price equal to the shared one is not carried:
+ * the site stays on the shared price and follows it when it changes.
  *
  * Where the new database has no active price for that unit (and site), the
  * converted old price is set. A price already there is kept and listed when it
@@ -88,15 +94,35 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
   }
 
   // ── Selling prices per site ──
-  const siteRows = await readOld<{ sprice_id: number; asgn_id: number; iSite_id: number; s_price: number }>(tx, `
-    SELECT sprice_id, asgn_id, iSite_id, s_price FROM {old}.tbl_iSte_price
+  // The shared prices each pack has now (just carried above), to tell a site's own price from the shared one.
+  const shared = new Map((await tx.lubBayOrderPrice.findMany({ where: { status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true, sellingPrice: true } }))
+    .map((row) => [row.itemUnitId, { purchase: Number(row.price), selling: row.sellingPrice === null ? null : Number(row.sellingPrice) }]));
+  const siteRows = await readOld<{ sprice_id: number; asgn_id: number; iSite_id: number; s_price: number; p_price: number | null }>(tx, `
+    SELECT sprice_id, asgn_id, iSite_id, s_price, p_price FROM {old}.tbl_iSte_price
     WHERE p_sts = 1 AND type_id = 2 AND s_price > 0 ORDER BY recorded_date DESC, sprice_id DESC`);
   const siteSeen = new Set<string>();
   for (const row of siteRows) {
     const table = "tbl_iSte_price";
     const pack = packs.get(String(row.asgn_id));
     const siteId = await ids.get("tbl_sites", row.iSite_id);
-    if (await ids.has(table, row.sprice_id)) { if (pack && siteId) siteSeen.add(`${siteId}|${pack.newId}`); report.existing(); continue; }
+    // Its own purchase price, when one was typed and it is not the shared one.
+    const ownPurchase = (unitId: string) => {
+      if (!pack || !(Number(row.p_price) > 0)) return null;
+      const value = money(Number(row.p_price) * perPack(pack.factor));
+      const base = shared.get(unitId)?.purchase;
+      return base !== undefined && Math.abs(base - value) < 0.01 ? null : value;
+    };
+    if (await ids.has(table, row.sprice_id)) {
+      if (pack && siteId) {
+        siteSeen.add(`${siteId}|${pack.newId}`);
+        // Carried over before a site could have its own purchase price: fill it in, never over one set since.
+        const newId = await ids.get(table, row.sprice_id);
+        const purchase = ownPurchase(pack.newId);
+        if (newId && purchase !== null) await tx.siteItemPrice.updateMany({ where: { id: newId, purchasePrice: null }, data: { purchasePrice: new Prisma.Decimal(purchase) } });
+      }
+      report.existing();
+      continue;
+    }
     if (!pack) { report.skip(table, row.sprice_id, "its product was not carried over"); continue; }
     if (!siteId) { report.skip(table, row.sprice_id, `site ${row.iSite_id} was not carried over`); continue; }
     if (siteId === CENTRAL) { report.skip(table, row.sprice_id, "central stock does not sell"); continue; }
@@ -104,18 +130,29 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
     if (siteSeen.has(key)) { report.skip(table, row.sprice_id, "an older price for the same site and unit"); continue; }
     siteSeen.add(key);
     const price = money(Number(row.s_price) * perPack(pack.factor));
+    const purchase = ownPurchase(pack.newId);
     const current = await tx.siteItemPrice.findFirst({ where: { siteId, itemUnitId: pack.newId, status: "active" }, orderBy: { createdAt: "desc" }, select: { id: true, price: true } });
+    const sharedSelling = shared.get(pack.newId)?.selling;
+    // The same as the shared prices: nothing of its own to carry; the site keeps following the shared ones.
+    if (!current && purchase === null && sharedSelling != null && Math.abs(sharedSelling - price) < 0.01) {
+      report.skip(table, row.sprice_id, "the same as the shared U/S.Price on Order Pricing: the site sells at the shared price");
+      continue;
+    }
     const label = `site price ${labels.get(pack.newId)} (old site ${row.iSite_id})`;
     if (current && perOldUnit(Number(current.price), price, Number(row.s_price))) {
       await tx.siteItemPrice.updateMany({ where: { siteId, itemUnitId: pack.newId, status: "active" }, data: { status: "inactive" } });
       corrected(report, table, String(row.sprice_id), label, Number(current.price), price);
     } else if (current) {
       keep(report, table, String(row.sprice_id), label, Number(current.price), price);
+      if (purchase !== null) await tx.siteItemPrice.updateMany({ where: { id: current.id, purchasePrice: null }, data: { purchasePrice: new Prisma.Decimal(purchase) } });
       await ids.set(table, row.sprice_id, "SiteItemPrice", current.id, "matched");
       report.matched();
       continue;
     }
-    const made = await tx.siteItemPrice.create({ data: { siteId, itemUnitId: pack.newId, price: new Prisma.Decimal(price), createdBy: actor.id }, select: { id: true } });
+    const made = await tx.siteItemPrice.create({
+      data: { siteId, itemUnitId: pack.newId, price: new Prisma.Decimal(price), purchasePrice: purchase === null ? null : new Prisma.Decimal(purchase), createdBy: actor.id },
+      select: { id: true },
+    });
     await ids.set(table, row.sprice_id, "SiteItemPrice", made.id, "created");
     report.created();
   }

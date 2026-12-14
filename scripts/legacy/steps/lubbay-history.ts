@@ -112,6 +112,14 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
   const lastPrice = new Map((await readOld<{ a: number; price: number }>(tx, `
     SELECT p.assign_id a, p.order_price price FROM {old}.tbl_item_price p
     JOIN (SELECT assign_id, MAX(price_id) id FROM {old}.tbl_item_price WHERE order_price > 0 GROUP BY assign_id) l ON l.id = p.price_id`)).map((r) => [Number(r.a), Number(r.price)]));
+  // Site and pack pairs that sold at their own price: a retail site price that differs from the shared
+  // one on Order Pricing (old tbl_item_price.price). Every other sale was at the shared price.
+  const ownPrice = new Set((await readOld<{ s: number; a: number }>(tx, `
+    SELECT s.iSite_id s, s.asgn_id a FROM {old}.tbl_iSte_price s
+    JOIN (SELECT iSite_id, asgn_id, MAX(sprice_id) id FROM {old}.tbl_iSte_price WHERE p_sts = 1 AND type_id = 2 AND s_price > 0 GROUP BY iSite_id, asgn_id) l ON l.id = s.sprice_id
+    LEFT JOIN (SELECT p.assign_id, p.price FROM {old}.tbl_item_price p
+      JOIN (SELECT assign_id, MAX(price_id) id FROM {old}.tbl_item_price WHERE p_status = 1 GROUP BY assign_id) m ON m.id = p.price_id) ip ON ip.assign_id = s.asgn_id
+    WHERE ip.price IS NULL OR ABS(s.s_price - ip.price) >= 0.01`)).map((r) => `${r.s}|${r.a}`));
   const balances = (await readOld<{ a: number; s: number; q: number }>(tx,
     "SELECT iassign_id a, isite_id s, SUM(iquantity) q FROM {old}.tbl_item_stock GROUP BY iassign_id, isite_id")).filter((r) => shop.has(Number(r.a)));
 
@@ -517,7 +525,7 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
         const lineId = randomUUID();
         out.saleLines.push({
           id: lineId, saleId, itemId: unit.itemId, itemUnitId: unit.id, quantity: qty.toFixed(2), factor: unit.fac,
-          unitPrice: (Number(r.amount) / qty).toFixed(2), priceFrom: "site", total: Number(r.amount).toFixed(2), isService: p.isService,
+          unitPrice: (Number(r.amount) / qty).toFixed(2), priceFrom: ownPrice.has(`${r.s}|${r.a}`) ? "site" : "default", total: Number(r.amount).toFixed(2), isService: p.isService,
         });
         if (p.isService) continue;
         for (const pick of take(place, p.unit.id, c, by, when)) {

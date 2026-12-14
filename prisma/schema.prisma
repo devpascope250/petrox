@@ -3972,7 +3972,10 @@ model SiteItemPrice {
   site       TblSite    @relation(fields: [siteId], references: [id])
   itemUnitId String
   itemUnit   ItemUnit   @relation("SiteItemPriceUnit", fields: [itemUnitId], references: [id])
+  /// This site's own selling price (U/S.Price), over the shared one on Order Pricing.
   price      Decimal    @db.Decimal(18, 2)
+  /// This site's own purchase price (P.Price), when it differs from the shared Order Pricing one; none = shared.
+  purchasePrice Decimal? @db.Decimal(18, 2)
   status     StatusType @default(active)
   createdBy  String
   creator    User       @relation("SiteItemPriceCreator", fields: [createdBy], references: [id])

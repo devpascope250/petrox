@@ -148,7 +148,7 @@ export class LubBaySales {
       if (unit.item._count.cuves > 0) throw new BusinessError("LUBBAY_SALE_FUEL", `Line ${index + 1}: ${unit.item.name} is fuel — sold at the pump, not the bay`);
       if (unit.status !== "active" || unit.item.status !== "active") throw new BusinessError("LUBBAY_INACTIVE", `Line ${index + 1}: ${unit.item.name} per ${unit.unit.code} is switched off`);
       const price = prices.get(unit.id);
-      if (!price) throw new BusinessError("LUBBAY_NO_SELLING_PRICE", `Line ${index + 1}: ${unit.item.name} per ${unit.unit.code} has no price here — set it on Site Pricing or Item Prices`);
+      if (!price) throw new BusinessError("LUBBAY_NO_SELLING_PRICE", `Line ${index + 1}: ${unit.item.name} per ${unit.unit.code} has no selling price — set its U/S.Price on Order Pricing (shared by every site) or on Site Pricing for this site`);
       const quantity = D(line.quantity);
       return {
         itemId: unit.itemId, itemUnitId: unit.id, quantity, factor: unit.factorialValue,
