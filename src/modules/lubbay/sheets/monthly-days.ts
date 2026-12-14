@@ -1,0 +1,50 @@
+import type { PrismaClient } from "../../../../prisma/generated/prisma/client.js";
+import { isSiteBound, type AuthUser } from "../../../shared/auth/context-user.js";
+import { DAY, baySales, round } from "./sheet-data.js";
+import { packOf } from "./sheet-pdf.js";
+
+/**
+ * Monthly Sales Report by Day: litres (pieces) sold of each pack, one column
+ * per day of the period — the old system's monthly_sales_report.
+ */
+export async function salesByDay(db: PrismaClient, query: { startDate: Date; endDate: Date; siteId?: string; classId?: string }, actor: AuthUser) {
+  const siteId = isSiteBound(actor) ? (actor.siteId ?? "none") : query.siteId;
+  const [sales, classes] = await Promise.all([
+    baySales(db, { ...(siteId ? { siteId } : {}), saleDate: { gte: query.startDate, lte: query.endDate } }),
+    db.item.findMany({ where: { parentId: null, NOT: { name: { contains: "FUEL" } } }, select: { id: true, name: true }, orderBy: { createdAt: "asc" } }),
+  ]);
+  const only = query.classId ? classes.find((c) => c.id === query.classId) : undefined;
+  const days: string[] = [];
+  for (let d = query.startDate; d <= query.endDate; d = new Date(d.getTime() + DAY)) days.push(d.toISOString().slice(0, 10));
+  const rows = new Map<string, { product: string; unit: string; quantities: number[] }>();
+  for (const sale of sales) {
+    const at = days.indexOf(sale.saleDate.toISOString().slice(0, 10));
+    for (const line of sale.lines) {
+      if (line.isService || (only && line.path[0] !== only.name)) continue;
+      const pack = packOf(line.unit);
+      const row = rows.get(line.unitId) ?? { product: `${line.name} - ${pack.count}`, unit: pack.bottle, quantities: days.map(() => 0) };
+      row.quantities[at] = round(row.quantities[at]! + line.quantity); rows.set(line.unitId, row);
+    }
+  }
+  const sum = (list: number[]) => round(list.reduce((a, b) => a + b, 0));
+  const items = [...rows].map(([key, row]) => ({ key, ...row, total: sum(row.quantities) }))
+    .sort((a, b) => a.product.localeCompare(b.product, "en") || a.unit.localeCompare(b.unit));
+  const totals = days.map((_, i) => sum(items.map((r) => r.quantities[i]!)));
+  return { days, class: only ?? null, classes, items, totals, total: sum(totals) };
+}
+
+/** Client Loans Report: what clients took on credit at the bays, a row per pack — the old client_loans_report. */
+export async function clientLoans(db: PrismaClient, query: { startDate: Date; endDate: Date; siteId?: string }, actor: AuthUser) {
+  const siteId = isSiteBound(actor) ? (actor.siteId ?? "none") : query.siteId;
+  const sales = await baySales(db, { ...(siteId ? { siteId } : {}), saleDate: { gte: query.startDate, lte: query.endDate } });
+  const rows = sales.filter((s) => s.credit > 0).flatMap((s) => s.lines.map((line) => {
+    const pack = packOf(line.unit);
+    return {
+      code: s.code, date: s.saleDate.toISOString().slice(0, 10), site: s.site.name, client: s.buyer,
+      product: line.isService ? line.name : `${line.name} - ${pack.count}`, unit: pack.bottle, quantity: line.quantity,
+      // Part paid at the counter: each line carries its share of what is left.
+      amount: round(line.amount * (s.credit / s.total)),
+    };
+  }));
+  return { rows, totals: { quantity: round(rows.reduce((a, r) => a + r.quantity, 0)), amount: round(rows.reduce((a, r) => a + r.amount, 0)) } };
+}

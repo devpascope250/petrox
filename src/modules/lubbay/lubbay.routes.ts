@@ -12,6 +12,9 @@ import { LubBayPoPayments } from "./lubbay-po-payments.js";
 import { LubBayCounts } from "./lubbay-counts.js";
 import { LubBaySales } from "./lubbay-sales.js";
 import { LubBayReports } from "./lubbay-reports.js";
+import { baySheetData, renderBaySheet } from "./sheets/bay-sheet.js";
+import { pisteSheetData, renderPisteSheet } from "./sheets/piste-sheet.js";
+import { clientLoans, salesByDay } from "./sheets/monthly-days.js";
 import { LubBayTransferReturns } from "./lubbay-transfer-returns.js";
 import { LubBayRequisitions } from "./lubbay-requisitions.js";
 import { LubBayB2BClients, LubBayB2BOrders, LubBayB2BQuotations } from "./lubbay-b2b.js";
@@ -24,7 +27,7 @@ import {
   paymentBodySchema, paymentListQuerySchema, payableQuerySchema,
   countBodySchema, countListQuerySchema, countSheetQuerySchema,
   saleBodySchema, saleListQuerySchema,
-  transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema, itemSalesReportQuerySchema,
+  transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema, itemSalesReportQuerySchema, dailySalesReportQuerySchema, loansReportQuerySchema,
   returnBodySchema, returnReceiveBodySchema, requisitionBodySchema, requisitionApproveSchema,
   b2bClientBodySchema, b2bClientListQuerySchema, b2bListQuerySchema, b2bQuotationBodySchema, b2bQuotationStatusSchema,
   b2bPaymentBodySchema, b2bOrderBodySchema, b2bReportQuerySchema,
@@ -182,6 +185,19 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await reports.daySheetPiste(parseInput(dayReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/item-sales", { preHandler: [app.authenticate, reportRead] }, async (request) =>
     success(await reports.itemSales(parseInput(itemSalesReportQuerySchema, request.query), request.contextUser!)));
+  // The day sheets as the old system printed them, and its two spreadsheets.
+  app.get("/reports/day-sheet/pdf", { preHandler: [app.authenticate, reportRead] }, async (request, reply) => {
+    const pdf = await renderBaySheet(await baySheetData(app.prisma, parseInput(dayReportQuerySchema, request.query), request.contextUser!));
+    return reply.header("Content-Type", "application/pdf").header("Content-Disposition", 'attachment; filename="Feuille de Tour - Bay.pdf"').send(pdf);
+  });
+  app.get("/reports/day-sheet-piste/pdf", { preHandler: [app.authenticate, reportRead] }, async (request, reply) => {
+    const pdf = await renderPisteSheet(await pisteSheetData(app.prisma, parseInput(dayReportQuerySchema, request.query), request.contextUser!));
+    return reply.header("Content-Type", "application/pdf").header("Content-Disposition", 'attachment; filename="feuille_de_tour_piste.pdf"').send(pdf);
+  });
+  app.get("/reports/sales-by-day", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await salesByDay(app.prisma, parseInput(dailySalesReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/reports/client-loans", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await clientLoans(app.prisma, parseInput(loansReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/sites", { preHandler: [app.authenticate, reportRead] }, async () => success(await sitePrices.sites()));
 
   const transferRead = app.authorize("lubbay.transfers.read", "lubbay.transfers.receive", "lubbay.transfers.manage");

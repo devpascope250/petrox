@@ -212,6 +212,13 @@ export const yearReportQuerySchema = z.object({
 
 export const dayReportQuerySchema = z.object({ date: daySchema, siteId: uuidSchema.optional() });
 
+/** Monthly Sales Report by Day: whole days, one column each. */
+export const dailySalesReportQuerySchema = z.object({
+  startDate: daySchema, endDate: daySchema, siteId: uuidSchema.optional(), classId: uuidSchema.optional(),
+}).refine((q) => q.endDate >= q.startDate, { path: ["endDate"], message: "The last day comes after the first" })
+  .refine((q) => (q.endDate.getTime() - q.startDate.getTime()) / 86_400_000 < 62, { path: ["endDate"], message: "Choose at most 62 days: each day is a column" });
+export const loansReportQuerySchema = z.object({ startDate: daySchema, endDate: daySchema, siteId: uuidSchema.optional() });
+
 /** Stock status for a period: central, or one site; filtered like the Items page. */
 export const stockStatusQuerySchema = pagedDatesQuerySchema.extend({
   siteId: uuidSchema.optional(),

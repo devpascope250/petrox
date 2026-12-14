@@ -149,8 +149,8 @@ export class LubBayReports {
       monthTotals[row.month] = round(monthTotals[row.month] + row.amount);
       byUnit.set(row.itemUnit.id, entry);
     }
-    const units = [...byUnit.values()]
-      .map((entry) => ({ ...entry, key: entry.unit.id, totalQuantity: round(entry.quantity.reduce((a, b) => a + b, 0)), totalAmount: round(entry.amount.reduce((a, b) => a + b, 0)) }))
+    const units = [...byUnit]
+      .map(([key, entry]) => ({ ...entry, key, totalQuantity: round(entry.quantity.reduce((a, b) => a + b, 0)), totalAmount: round(entry.amount.reduce((a, b) => a + b, 0)) }))
       .sort((a, b) => a.item.path.join(" › ").localeCompare(b.item.path.join(" › ")) || a.unit.code.localeCompare(b.unit.code));
     return { year, units, monthTotals, total: round(monthTotals.reduce((a, b) => a + b, 0)) };
   }
