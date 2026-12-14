@@ -15,7 +15,8 @@ import { WalletDeposits, depositBodySchema, depositCancelSchema, depositListSche
 export const walletDepositRoutes: FastifyPluginAsync = async (app) => {
   const deposits = new WalletDeposits(app.prisma);
   registerApprovalHandler("WALLET_DEPOSIT", deposits.handler());
-  const read = app.authorize("wallet.deposits.read", "wallet.deposits.create", "wallet.deposits.manage");
+  // Its approvers (Approvals page) may read what they sign, as may anyone with a read permission.
+  const read = app.authorizeOrApprover("WALLET_DEPOSIT", "wallet.deposits.read", "wallet.deposits.create", "wallet.deposits.manage");
   const write = app.authorize("wallet.deposits.create", "wallet.deposits.manage", "client.wallets.edit");
   const id = (request: { params: unknown }) => parseInput(idParamsSchema, request.params).id;
   const user = (request: { contextUser?: { userId: string } | null }) => request.contextUser!.userId;

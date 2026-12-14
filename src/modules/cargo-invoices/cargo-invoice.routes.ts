@@ -15,16 +15,17 @@ const routes: FastifyPluginAsync = async (app) => {
    * parsed a uuid first, which refused every database-made shipment, then a
    * cuid, which refused every seeded one.
    */
-  app.get("/:id", { preHandler: [app.authenticate, app.authorize("cargo.read", "cargo.manage")] },
+  // The Cargo page gates its invoice buttons on cargo.invoice.*; those permissions open these routes too.
+  app.get("/:id", { preHandler: [app.authenticate, app.authorize("cargo.read", "cargo.manage", "cargo.invoice.read", "cargo.invoice.manage")] },
     async (request) => success(await service.list(parseInput(recordIdParamsSchema, request.params).id)));
 
-  app.post("/", { preHandler: [app.authenticate, app.authorize("cargo.create", "cargo.manage")] },
+  app.post("/", { preHandler: [app.authenticate, app.authorize("cargo.create", "cargo.manage", "cargo.invoice.create", "cargo.invoice.manage")] },
     async (request, reply) => {
       const body = request.isMultipart() ? await parseCargoInvoiceMultipart(request) : request.body;
       return created(reply, await service.create(parseInput(createCargoInvoiceSchema, body)));
     });
 
-  app.put("/:id", { preHandler: [app.authenticate, app.authorize("cargo.edit", "cargo.manage")] },
+  app.put("/:id", { preHandler: [app.authenticate, app.authorize("cargo.edit", "cargo.manage", "cargo.invoice.edit", "cargo.invoice.manage")] },
     async (request) => {
       const body = request.isMultipart() ? await parseCargoInvoiceMultipart(request) : request.body;
       return success(await service.update(
@@ -33,7 +34,7 @@ const routes: FastifyPluginAsync = async (app) => {
       ));
     });
 
-  app.delete("/:id", { preHandler: [app.authenticate, app.authorize("cargo.edit", "cargo.manage")] },
+  app.delete("/:id", { preHandler: [app.authenticate, app.authorize("cargo.edit", "cargo.manage", "cargo.invoice.delete", "cargo.invoice.manage")] },
     async (request) => success(await service.delete(parseInput(idParamsSchema, request.params).id)));
 };
 

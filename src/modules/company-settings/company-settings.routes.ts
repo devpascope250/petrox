@@ -11,7 +11,8 @@ import { CompanySettingsService } from "./company-settings.service.js";
 const routes: FastifyPluginAsync = async (app) => {
   const service = new CompanySettingsService(new CompanySettingsRepository(app.prisma), app.config.STATIC_URL ?? app.config.APP_URL);
 
-  app.get("/", { preHandler: [app.authenticate, app.authorize("company.settings.read", "company.settings.manage")] },
+  // The letterhead every printed report and the profile page show: readable by all staff.
+  app.get("/", { preHandler: [app.authenticate, app.staff] },
     async () => success(await service.get()));
   app.put("/", { preHandler: [app.authenticate, app.authorize("company.settings.edit", "company.settings.create", "company.settings.manage")] },
     async (request) => success(await service.save(request)));

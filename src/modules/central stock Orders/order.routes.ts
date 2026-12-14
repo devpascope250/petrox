@@ -19,10 +19,11 @@ const routes: FastifyPluginAsync = async (app) => {
    * `endDate`, `search` and `stage`. The per-stage counts come back beside the
    * page, over the whole window rather than the page.
    */
-  app.get("/loading-orders", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage")] }, async (request) =>
+  // The Loading orders page has its own loading.orders.* permissions; they open these routes too.
+  app.get("/loading-orders", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] }, async (request) =>
     success(await service.listLoadingOrders(
       parseInput(loadingOrderListQuerySchema, request.query), request.contextUser!)));
-  app.post("/loading-orders", { preHandler: [app.authenticate, app.authorize("stockout.orders.create", "stockout.orders.manage")] }, async (request, reply) =>
+  app.post("/loading-orders", { preHandler: [app.authenticate, app.authorize("stockout.orders.create", "stockout.orders.manage", "loading.orders.create", "loading.orders.manage")] }, async (request, reply) =>
     created(reply, await service.createLoadingOrders(
       parseInput(createLoadingOrderSchema, request.body), request.contextUser!.userId)));
   /**
@@ -30,7 +31,7 @@ const routes: FastifyPluginAsync = async (app) => {
    * has approved — a half-signed order is a working paper, not an instruction
    * to load.
    */
-  app.get("/loading-orders/:id/document", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage")] },
+  app.get("/loading-orders/:id/document", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] },
     async (request, reply) => {
       const { pdf, fileName } = await service.loadingOrderDocument(
         parseInput(idParamsSchema, request.params).id,
@@ -44,7 +45,7 @@ const routes: FastifyPluginAsync = async (app) => {
     });
 
   /** Emails the authorised document to whoever is named. */
-  app.post("/loading-orders/:id/share", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage")] },
+  app.post("/loading-orders/:id/share", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] },
     async (request, reply) =>
       created(reply, await service.shareLoadingOrder(
         parseInput(idParamsSchema, request.params).id,
@@ -53,11 +54,11 @@ const routes: FastifyPluginAsync = async (app) => {
       )));
 
   /** Who it has already been sent to, and whether it arrived. */
-  app.get("/loading-orders/:id/shares", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage")] },
+  app.get("/loading-orders/:id/shares", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] },
     async (request) =>
       success(await service.loadingOrderShares(parseInput(idParamsSchema, request.params).id)));
 
-  app.patch("/loading-orders/:id/status", { preHandler: [app.authenticate, app.authorize("stockout.orders.edit", "stockout.orders.manage")] }, async (request) =>
+  app.patch("/loading-orders/:id/status", { preHandler: [app.authenticate, app.authorize("stockout.orders.edit", "stockout.orders.manage", "loading.orders.edit", "loading.orders.manage")] }, async (request) =>
     success(await service.updateLoadingOrderStatus(
       parseInput(idParamsSchema, request.params).id,
       parseInput(loadingOrderStatusSchema, request.body),

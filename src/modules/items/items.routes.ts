@@ -10,16 +10,17 @@ import { sheetImportSchema } from "../../shared/import/sheet-import.js";
 
 const routes: FastifyPluginAsync = async (app) => {
   const service = new ItemsService(new ItemsRepository(app.prisma), app.config);
-  app.get("/", { preHandler: [app.authenticate, app.authorize("items.read","stockout.orders.create", "items.manage")] }, async (request) =>
+  // The catalogue, its groups, names and units are shared lookups: any staff page may need them.
+  app.get("/", { preHandler: [app.authenticate, app.staff] }, async (request) =>
     success(await service.list()));
   // Static paths, registered before `/:id` reads them as an id.
   const catalogue = new ItemsCatalogue(app.prisma);
   const importer = new ItemsImporter(app.prisma);
   // Also the filters of the Item units, Item prices, Order Pricing pages and the P.O and transfer forms.
-  app.get("/groups", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage", "item.units.read", "item.price.read", "lubbay.order.pricing.read", "lubbay.order.pricing.manage", "lubbay.stock.read", "lubbay.stock.manage", "lubbay.receipts.create", "lubbay.receipts.edit", "lubbay.receipts.manage", "lubbay.transfers.create", "lubbay.transfers.edit", "lubbay.transfers.manage")] }, async () =>
+  app.get("/groups", { preHandler: [app.authenticate, app.staff] }, async () =>
     success(await catalogue.groups()));
   // Every Class › Item › Category name, for the import template's drop-downs.
-  app.get("/names", { preHandler: [app.authenticate, app.authorize("items.read", "items.create", "items.manage")] }, async () =>
+  app.get("/names", { preHandler: [app.authenticate, app.staff] }, async () =>
     success(await catalogue.names()));
   app.get("/catalogue", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage")] }, async (request) =>
     success(await catalogue.list(parseInput(itemCatalogueQuerySchema, request.query))));
@@ -36,7 +37,7 @@ const routes: FastifyPluginAsync = async (app) => {
      app.put("/status/:id", { preHandler: [app.authenticate, app.authorize("items.edit", "items.manage")] }, async (request, reply) =>
     created(reply, await service.updateItemStatus(parseInput(idParamsSchema, request.params).id)));
 
-    app.get("/units", { preHandler: [app.authenticate, app.authorize("units.read", "units.manage")] }, async (request, reply) =>
+    app.get("/units", { preHandler: [app.authenticate, app.staff] }, async (request, reply) =>
       success(await service.listUnits()));
 
     app.get("/units/:id", { preHandler: [app.authenticate, app.authorize("items.read", "items.manage")] }, async (request, reply) =>

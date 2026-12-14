@@ -19,6 +19,9 @@ import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { Prisma } from "../../../prisma/generated/prisma/client.js";
 
 const routes: FastifyPluginAsync = async (app) => {
+  // Role names for pickers (a client's users, authorizers, an office's roles): staff only, no permissions.
+  app.get("/options", { preHandler: [app.authenticate, app.staff] }, async () =>
+    success(await app.prisma.role.findMany({ select: { id: true, name: true, isActive: true }, orderBy: { name: "asc" } })));
   app.get(
     "/",
     { preHandler: [app.authenticate, app.authorize("roles.read")] },

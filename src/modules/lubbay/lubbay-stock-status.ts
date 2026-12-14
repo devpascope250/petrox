@@ -174,6 +174,10 @@ export class LubBayStockStatus {
       purchasePrice: purchase.get(itemUnitId) ?? null,
       sellingPrice: sold.has(itemUnitId) ? Number(sold.get(itemUnitId)!.price) : null,
       sitePrices: sold.has(itemUnitId) ? null : (atSites.get(itemUnitId) ?? null),
+      // Every movement in two columns, so a row reads Opening + In − Out = Balance: returns go
+      // into central and off a site; a count's net difference is an in when up, an out when down.
+      totalIn: round(row.in + (siteId ? 0 : row.returned) + Math.max(row.adjust, 0)),
+      totalOut: round(row.out + row.sold + (siteId ? row.returned : 0) + Math.max(-row.adjust, 0)),
     }));
 
     // A column sort asked for replaces the category sections (stable, so ties keep them).

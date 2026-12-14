@@ -20,7 +20,8 @@ import {
 export const clientInvoiceRoutes: FastifyPluginAsync = async (app) => {
   const invoices = new ClientInvoices(app.prisma);
   registerApprovalHandler("CLIENT_INVOICE", invoices.handler());
-  const read = app.authorize("client.invoices.read", "client.invoices.create", "client.invoices.pay", "client.invoices.manage");
+  // Its approvers (Approvals page) may read what they sign, as may anyone with a read permission.
+  const read = app.authorizeOrApprover("CLIENT_INVOICE", "client.invoices.read", "client.invoices.create", "client.invoices.pay", "client.invoices.manage");
   const make = app.authorize("client.invoices.create", "client.invoices.manage");
   const pay = app.authorize("client.invoices.pay", "client.invoices.manage");
   const terms = app.authorize("client.invoices.edit", "client.invoices.manage", "clients.edit");

@@ -1,6 +1,7 @@
 import fp from "fastify-plugin";
 import { forbidden, unauthorized } from "../utils/errors.js";
 import { AuthRepository } from "../modules/auth/auth.repository.js";
+import type { ApprovalType } from "../../prisma/generated/prisma/client.js";
 
 export default fp(async (app) => {
   app.decorateRequest("contextUser", null);
@@ -71,6 +72,20 @@ export default fp(async (app) => {
 
   return userPermissions.includes(managePermission);
 }
+
+const CLIENT_POSITIONS: readonly string[] = ["clientAdmin", "clientUser"];
+app.decorate("staff", async function (request) {
+  if (!request.contextUser) throw unauthorized();
+  if (request.contextUser.clientId || CLIENT_POSITIONS.includes(request.contextUser.position ?? "")) throw forbidden();
+});
+
+app.decorate("authorizeOrApprover", (type: ApprovalType, ...required: string[]) =>
+  async function (request) {
+    if (!request.contextUser) throw unauthorized();
+    if (required.some((permission) => hasPermission(request.contextUser!.permissions ?? [], permission))) return;
+    const approver = await app.prisma.moduleApprover.count({ where: { userId: request.contextUser.userId, type, status: "active" } });
+    if (!approver) throw forbidden();
+  });
 
 app.decorate(
   "authorize",

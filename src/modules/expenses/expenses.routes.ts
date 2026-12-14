@@ -19,7 +19,8 @@ import {
 export const expenseRoutes: FastifyPluginAsync = async (app) => {
   const expenses = new Expenses(app.prisma);
   registerApprovalHandler("EXPENSE", expenses.handler());
-  const read = app.authorize("expenses.read", "expenses.create", "expenses.edit", "expenses.pay", "expenses.manage");
+  // Its approvers (Approvals page) may read what they sign, as may anyone with a read permission.
+  const read = app.authorizeOrApprover("EXPENSE", "expenses.read", "expenses.create", "expenses.edit", "expenses.pay", "expenses.manage");
   const make = app.authorize("expenses.create", "expenses.manage");
   const settings = app.authorize("expenses.edit", "expenses.manage");
   const pay = app.authorize("expenses.pay", "expenses.manage");
