@@ -21,19 +21,12 @@
  * Several old packs on one new unit: the most recent price wins.
  */
 import { Prisma } from "../../../prisma/generated/prisma/client.js";
-import { migrationActor, readOld, type IdMap, type Report, type Tx } from "../context.js";
+import { migrationActor, oldPerPack, readOld, type IdMap, type Report, type Tx } from "../context.js";
 import { CENTRAL } from "./sites.js";
 
 const money = (n: number) => Math.round(n * 100) / 100;
-/**
- * Old units per new pack (12 litres in a 12X1L carton): 1 ÷ factor. The map
- * keeps the factor to 6 decimals (1/12 = 0.083333), so it is put back to the
- * whole number it was — or 7,500 a litre would make a carton 90,000.36.
- */
-const perPack = (factor: number) => {
-  const n = 1 / factor;
-  return Math.abs(n - Math.round(n)) < 0.001 ? Math.round(n) : n;
-};
+/** Old units per new pack, put back to the whole number it was (see oldPerPack): 7,500 a litre makes a carton 90,000, not 90,000.36. */
+const perPack = oldPerPack;
 
 /** The price in force is the old price per litre (or per piece) on a pack: it must be per pack. */
 const perOldUnit = (existing: number, converted: number, oldPrice: number) =>

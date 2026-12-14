@@ -10279,6 +10279,96 @@
       "table": "tbl_coupon_balance",
       "oldId": "2057",
       "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2058",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2059",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2060",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2061",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2062",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2063",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2064",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2065",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2066",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2067",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2068",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2069",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2070",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2071",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2072",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2073",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2074",
+      "reason": "nothing left on it (the old system wrote one per validation)"
+    },
+    {
+      "table": "tbl_coupon_balance",
+      "oldId": "2075",
+      "reason": "nothing left on it (the old system wrote one per validation)"
     }
   ],
   "rejected": []

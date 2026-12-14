@@ -52,6 +52,11 @@
     },
     {
       "table": "tbl_users",
+      "oldId": "69",
+      "reason": "CREATED with a placeholder email: neither login \"nitheo20@gmail.com\" nor email \"nitheo20@gmail.com\" is usable or free"
+    },
+    {
+      "table": "tbl_users",
       "oldId": "70",
       "reason": "client login that never had a password: invite them from the client's page"
     },
@@ -6838,7 +6843,7 @@
     {
       "table": "client_cars",
       "oldId": "*",
-      "reason": "3555 cars had no fuel set, and neither their plate nor their card ever bought fuel: set to AGO — check them (a car's fuel is enforced at the pump)"
+      "reason": "3557 cars had no fuel set, and neither their plate nor their card ever bought fuel: set to AGO — check them (a car's fuel is enforced at the pump)"
     }
   ],
   "rejected": [

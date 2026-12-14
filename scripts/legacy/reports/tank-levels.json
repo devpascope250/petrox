@@ -2,33 +2,48 @@
   "skipped": [
     {
       "table": "tbl_tank_gauge",
-      "oldId": "6886",
-      "reason": "NOTE: -1155.36 L moved after the last dip (2026-12-10); balance 10344.64 L"
+      "oldId": "6925",
+      "reason": "NOTE: -874.33 L moved after the last dip (2026-12-13); balance 3063.67 L"
     },
     {
       "table": "tbl_tank_gauge",
-      "oldId": "6887",
-      "reason": "NOTE: -1528.59 L moved after the last dip (2026-12-10); balance 6255.41 L"
+      "oldId": "6926",
+      "reason": "NOTE: -1187.55 L moved after the last dip (2026-12-13); balance 1942.45 L"
     },
     {
       "table": "tbl_tank_gauge",
-      "oldId": "6900",
-      "reason": "NOTE: -829.58 L moved after the last dip (2026-12-10); balance 5197.42 L"
+      "oldId": "6931",
+      "reason": "NOTE: -40.13 L moved after the last dip (2026-12-13); balance 5948.87 L"
     },
     {
       "table": "tbl_tank_gauge",
-      "oldId": "6896",
-      "reason": "NOTE: -518.96 L moved after the last dip (2026-12-10); balance 15102.04 L"
+      "oldId": "6932",
+      "reason": "NOTE: -617.4 L moved after the last dip (2026-12-13); balance 17640.6 L"
     },
     {
       "table": "tbl_tank_gauge",
-      "oldId": "6893",
-      "reason": "NOTE: -212.75 L moved after the last dip (2026-12-10); balance 6196.25 L"
+      "oldId": "6933",
+      "reason": "NOTE: -869.75 L moved after the last dip (2026-12-13); balance 9278.25 L"
     },
     {
       "table": "tbl_tank_gauge",
-      "oldId": "6894",
-      "reason": "NOTE: -1019.18 L moved after the last dip (2026-12-10); balance 8119.82 L"
+      "oldId": "6937",
+      "reason": "NOTE: -3229.57 L moved after the last dip (2026-12-12); balance 7770.43 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6928",
+      "reason": "NOTE: -440.19 L moved after the last dip (2026-12-13); balance 5332.81 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6934",
+      "reason": "NOTE: -96.45 L moved after the last dip (2026-12-13); balance 6427.55 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6935",
+      "reason": "NOTE: -825.47 L moved after the last dip (2026-12-13); balance 9516.53 L"
     },
     {
       "table": "tbl_cuve",
@@ -42,8 +57,13 @@
     },
     {
       "table": "tbl_tank_gauge",
-      "oldId": "6889",
-      "reason": "NOTE: -3606.87 L moved after the last dip (2026-12-10); balance 9313.13 L"
+      "oldId": "6929",
+      "reason": "NOTE: -36.89 L moved after the last dip (2026-12-13); balance 8013.11 L"
+    },
+    {
+      "table": "tbl_tank_gauge",
+      "oldId": "6930",
+      "reason": "NOTE: -2658.1 L moved after the last dip (2026-12-13); balance 3760.9 L"
     },
     {
       "table": "tbl_cuve",

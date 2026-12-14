@@ -13409,6 +13409,66 @@
       "table": "tbl_cash_report",
       "oldId": "2690",
       "reason": "NOTE document cashdeposit_20261211_162405.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2691",
+      "reason": "NOTE document cashdeposit_20261211_170300.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2692",
+      "reason": "NOTE document cashdeposit_20261211_170344.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2693",
+      "reason": "NOTE document cashdeposit_20261211_193946.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2694",
+      "reason": "NOTE document cashdeposit_20261211_224913.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2695",
+      "reason": "NOTE document cashdeposit_20261211_225007.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2696",
+      "reason": "NOTE document cashdeposit_20261212_135827.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2697",
+      "reason": "NOTE document cashdeposit_20261212_135914.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2698",
+      "reason": "NOTE document cashdeposit_20261212_141359.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2699",
+      "reason": "NOTE document cashdeposit_20261212_165715.pdf: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2700",
+      "reason": "NOTE document cashdeposit_20261212_171913.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2701",
+      "reason": "NOTE document cashdeposit_20261212_213815.jpg: not linked yet (no address set)"
+    },
+    {
+      "table": "tbl_cash_report",
+      "oldId": "2702",
+      "reason": "NOTE document cashdeposit_20261214_103837.pdf: not linked yet (no address set)"
     }
   ],
   "rejected": []

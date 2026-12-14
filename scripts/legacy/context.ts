@@ -27,6 +27,18 @@ export const HISTORY_FROM = process.env.LEGACY_HISTORY_FROM ?? "2025-01-01";
  * (staticUrl leaves an https URL as it is). Links written before this changed
  * are moved over by `pnpm legacy:picture-links`.
  */
+/**
+ * Old units in one new pack (12 litres in a 12X1L carton, 208 in a drum): 1 ÷ the
+ * map's factor. The map keeps the factor to 6 decimals, so 1/208 comes back as
+ * 0.004808 → 207.987; the error grows with the pack (about n² × 0.0000005), so
+ * a count that close to a whole number is that whole number.
+ */
+export function oldPerPack(factor: number): number {
+  const n = 1 / factor;
+  const whole = Math.round(n);
+  return Math.abs(n - whole) <= Math.max(0.001, whole * whole * 0.000001) ? whole : n;
+}
+
 export const LEGACY_IMAGES_URL = (process.env.LEGACY_IMAGES_URL ?? "https://upload.ikwim.com/images").replace(/\/+$/, "");
 /** The old app wrote `404.png` when no picture was taken; that file does not exist. */
 export const NO_OLD_PICTURE = "404.png";

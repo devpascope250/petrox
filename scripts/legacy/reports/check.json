@@ -1,0 +1,62 @@
+{
+ "stock": {
+  "checked": 723,
+  "differ": 0,
+  "unmappedOld": 0,
+  "diffs": []
+ },
+ "conversion": [],
+ "cards": {
+  "checked": 2869,
+  "differ": 0,
+  "notCarried": 0,
+  "oldTotal": 594677475.07,
+  "newTotal": 594677475.07,
+  "diffs": []
+ },
+ "rejected": {
+  "attendant-losses": {
+   "rejected": 1,
+   "reasons": {
+    "loss amount is #": 1
+   }
+  },
+  "card-applications": {
+   "rejected": 6,
+   "reasons": {
+    "client # not carried over": 6
+   }
+  },
+  "clients": {
+   "rejected": 4,
+   "reasons": {
+    "card # was not carried over": 4
+   }
+  },
+  "expenses": {
+   "rejected": 29,
+   "reasons": {
+    "set for CENTRAL STOCK# which is not a station in the new system": 26,
+    "paid # on expense # which no longer exists in the old system": 3
+   }
+  },
+  "fleet-orders": {
+   "rejected": 1,
+   "reasons": {
+    "ORD#-#-#: no trucks on it": 1
+   }
+  },
+  "tank-receptions": {
+   "rejected": 1,
+   "reasons": {
+    "quantity # is not a delivery": 1
+   }
+  },
+  "wallet-deposits": {
+   "rejected": 3,
+   "reasons": {
+    "#: client # was deleted in the old system and no card holder to show it under": 3
+   }
+  }
+ }
+}

@@ -1,2 +1,11 @@
-item_unit_id,item,unit,wrong,right,reason
-da9acd93-e1a6-4bbe-8c5d-3627c7fb1c13,RUBIA TIR 7400 15W40 (5L),3X5L,5,15,"a carton of 3 x 5 L holds 15 LT; the item's other units (12X1L = 12, 208X1L = 208) count in litres"
+item_unit_id,item,unit,wrong,right,reason,right_unit
+da9acd93-e1a6-4bbe-8c5d-3627c7fb1c13,RUBIA TIR 7400 15W40 (5L),3X5L,5,15,"a carton of 3 x 5 L holds 15 LT; the item's other units (12X1L = 12, 208X1L = 208) count in litres",
+342a734b-ee47-4586-a544-92076dfea21d,FLUIDMATIC D2,ML,500,1,a single bottle of 500 mL: the item is counted in litres like every other lubricant (sold 0.5 LT),LT
+3770ab5d-ef92-484b-8be9-e284638de883,FLUIDMATIC D2,16X500ML,8000,8,"a carton holds 8 L; the item was set up in millilitres (8000), so every quantity read ×1000",
+99818849-6930-49a1-bcc4-bc204d970a70,FLUIDMATIC D2,3X5L,15000,15,"a carton holds 15 L; the item was set up in millilitres (15000), so every quantity read ×1000",
+61afdfdd-816f-4689-abea-c184d8fe82fe,HBF 4 (BRAKE FLUID),ML,250,1,a single bottle of 250 mL: the item is counted in litres like every other lubricant (sold 0.25 LT),LT
+c01ea326-169d-4866-8039-5d80591409f7,HBF 4 (BRAKE FLUID),24X250ML,6000,6,"a carton holds 6 L; the item was set up in millilitres (6000), so every quantity read ×1000",
+077ef9ba-6f46-4b28-b2d8-94e3f9ae2b80,HBF 4 (BRAKE FLUID),16X500ML,8000,8,"a carton holds 8 L; the item was set up in millilitres (8000), so every quantity read ×1000",
+91c2f2c2-1a9d-4a21-a3c4-3a422ef817e6,HI-PERF 4T 500 20W50,ML,500,1,a single bottle of 500 mL: the item is counted in litres like every other lubricant (sold 0.5 LT),LT
+e867796c-3d2c-47a8-95e8-2dfcc57f7d19,HI-PERF 4T 500 20W50,16X500ML,8000,8,"a carton holds 8 L; the item was set up in millilitres (8000), so every quantity read ×1000",
+3c98a791-7be0-4c10-bfbe-716191c89cb1,HI-PERF 4T 500 20W50,12X1L,12000,12,"a carton holds 12 L; the item was set up in millilitres (12000), so every quantity read ×1000",

@@ -34,7 +34,7 @@
  * One-shot: the marker `lubbay_history/done` says it ran.
  */
 import { randomUUID } from "node:crypto";
-import { HISTORY_FROM, migrationActor, readOld, type IdMap, type Report, type Tx } from "../context.js";
+import { HISTORY_FROM, migrationActor, oldPerPack, readOld, type IdMap, type Report, type Tx } from "../context.js";
 import { CREDIT } from "./accounts.js";
 import { CENTRAL } from "./sites.js";
 
@@ -48,7 +48,7 @@ const cq = (n: number) => Math.round(n * 100);
 const dq = (c: number) => (c / 100).toFixed(2);
 const day = (d: string | Date) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10));
 const at = (d: string, hour: number, seq: number) => new Date(Date.parse(`${day(d)}T00:00:00Z`) + hour * 3600_000 + seq * 1000);
-const perPack = (factor: number) => { const n = 1 / factor; return Math.abs(n - Math.round(n)) < 0.001 ? Math.round(n) : n; };
+const perPack = oldPerPack;
 
 type Unit = { id: string; itemId: string; fac: number };
 type Pack = { unit: Unit; small: Unit; oldPerPack: number; isService: boolean };

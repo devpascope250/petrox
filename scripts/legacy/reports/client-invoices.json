@@ -3,7 +3,7 @@
     {
       "table": "tbl_invoice",
       "oldId": "summary",
-      "reason": "1996 invoices, 89931 lines (137 services kept by old id, 600 sales not carried over kept as the old figures, 77 sales already on another invoice); 1440 payments, 947447.29 of them beyond what the invoices needed (history: no wallet moved)"
+      "reason": "2026 invoices, 90434 lines (137 services kept by old id, 602 sales not carried over kept as the old figures, 77 sales already on another invoice); 1455 payments, 947447.29 of them beyond what the invoices needed (history: no wallet moved)"
     },
     {
       "table": "client_terms",
@@ -582,17 +582,7 @@
     },
     {
       "table": "tbl_invoice",
-      "oldId": "INV-20261211140846-5095",
-      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (8 lines)"
-    },
-    {
-      "table": "tbl_invoice",
-      "oldId": "INV-20261211153052-3771",
-      "reason": "NOTE waiting: carries on in the new app at \"Verify\" (32 lines)"
-    },
-    {
-      "table": "tbl_invoice",
-      "oldId": "INV-20261211161709-9040",
+      "oldId": "INV-20261214133622-8549",
       "reason": "NOTE waiting: carries on in the new app at \"Verify\" (25 lines)"
     },
     {

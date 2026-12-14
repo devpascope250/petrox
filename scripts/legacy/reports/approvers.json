@@ -2,63 +2,138 @@
   "skipped": [
     {
       "table": "approvers",
+      "oldId": "CLIENT_INVOICE:1:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, client invoices step 1: signed 1952 (1639 since 2026-06-14), last 2026-12-14 · email on (used the old email links)"
+    },
+    {
+      "table": "approvers",
       "oldId": "CLIENT_INVOICE:1:2506",
-      "reason": "Gasaka1 Gasaka11, client invoices step 1: signed 9 (0 since 2026-06-11), last 2026-04-11: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Gasaka1 Gasaka11, client invoices step 1: signed 9 (0 since 2026-06-14), last 2026-04-11: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "CLIENT_INVOICE:2:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, client invoices step 2: signed 1947 (1634 since 2026-06-14), last 2026-12-14 · email on (used the old email links)"
     },
     {
       "table": "approvers",
       "oldId": "CLIENT_INVOICE:2:2506",
-      "reason": "Gasaka1 Gasaka11, client invoices step 2: signed 8 (0 since 2026-06-11), last 2026-04-11: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Gasaka1 Gasaka11, client invoices step 2: signed 8 (0 since 2026-06-14), last 2026-04-11: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "FUEL_REQUISITION:1:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, fuel requisitions step 1: signed 297 (210 since 2026-06-14), last 2026-12-13 · email on (used the old email links)"
     },
     {
       "table": "approvers",
       "oldId": "FUEL_REQUISITION:1:2506",
-      "reason": "Gasaka1 Gasaka11, fuel requisitions step 1: signed 1 (0 since 2026-06-11), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Gasaka1 Gasaka11, fuel requisitions step 1: signed 1 (0 since 2026-06-14), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "FUEL_REQUISITION:2:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, fuel requisitions step 2: signed 297 (210 since 2026-06-14), last 2026-12-13 · email on (used the old email links)"
     },
     {
       "table": "approvers",
       "oldId": "FUEL_REQUISITION:2:2506",
-      "reason": "Gasaka1 Gasaka11, fuel requisitions step 2: signed 1 (0 since 2026-06-11), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Gasaka1 Gasaka11, fuel requisitions step 2: signed 1 (0 since 2026-06-14), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "FUEL_REQUISITION:3:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, fuel requisitions step 3: signed 297 (210 since 2026-06-14), last 2026-12-13 · email on (used the old email links)"
     },
     {
       "table": "approvers",
       "oldId": "FUEL_REQUISITION:3:2506",
-      "reason": "Gasaka1 Gasaka11, fuel requisitions step 3: signed 1 (0 since 2026-06-11), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Gasaka1 Gasaka11, fuel requisitions step 3: signed 1 (0 since 2026-06-14), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "FUEL_REQUISITION:4:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, fuel requisitions step 4: signed 297 (210 since 2026-06-14), last 2026-12-13 · email on (used the old email links)"
     },
     {
       "table": "approvers",
       "oldId": "FUEL_REQUISITION:4:2506",
-      "reason": "Gasaka1 Gasaka11, fuel requisitions step 4: signed 1 (0 since 2026-06-11), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Gasaka1 Gasaka11, fuel requisitions step 4: signed 1 (0 since 2026-06-14), last 2026-04-10: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:1:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, wallet deposits step 1: signed 1787 (1473 since 2026-06-14), last 2026-12-14 · email on (used the old email links)"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:1:2513",
+      "reason": "NOTE named: Lambert SANO RUGEMA, wallet deposits step 1: signed 225 (162 since 2026-06-14), last 2026-12-09"
     },
     {
       "table": "approvers",
       "oldId": "WALLET_DEPOSIT:1:2654",
-      "reason": "NAHIMANA MARIE THERESE, wallet deposits step 1: signed 1 (0 since 2026-06-11), last 2026-06-10: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "NAHIMANA MARIE THERESE, wallet deposits step 1: signed 1 (0 since 2026-06-14), last 2026-06-10: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:2:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, wallet deposits step 2: signed 1275 (991 since 2026-06-14), last 2026-12-14 · email on (used the old email links)"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:2:2552",
+      "reason": "NOTE named: JANE MUKAIRANGA, wallet deposits step 2: signed 383 (359 since 2026-06-14), last 2026-12-02 · email on (used the old email links)"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:2:2488",
+      "reason": "NOTE named: NIZEYIMANA THEODORA, wallet deposits step 2: signed 179 (179 since 2026-06-14), last 2026-12-09 · email on (used the old email links)"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:2:2663",
+      "reason": "NOTE named: Ladislas BASESAYOSE, wallet deposits step 2: signed 125 (67 since 2026-06-14), last 2026-07-23 · email on (used the old email links)"
     },
     {
       "table": "approvers",
       "oldId": "WALLET_DEPOSIT:2:2433",
-      "reason": "Gasaka2 Gasaka2, wallet deposits step 2: signed 1 (1 since 2026-06-11), last 2026-10-12: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Gasaka2 Gasaka2, wallet deposits step 2: signed 1 (1 since 2026-06-14), last 2026-10-12: not named — fewer than 5 signatures in the last 6 months"
     },
     {
       "table": "approvers",
       "oldId": "WALLET_DEPOSIT:2:2654",
-      "reason": "NAHIMANA MARIE THERESE, wallet deposits step 2: signed 1 (0 since 2026-06-11), last 2026-06-10: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "NAHIMANA MARIE THERESE, wallet deposits step 2: signed 1 (0 since 2026-06-14), last 2026-06-10: not named — fewer than 5 signatures in the last 6 months"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:3:2421",
+      "reason": "NOTE named: TWAHIRWA N CLAUDE, wallet deposits step 3: signed 1169 (885 since 2026-06-14), last 2026-12-14 · email on (used the old email links)"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:3:2487",
+      "reason": "NOTE named: KAMATARI CHANTAL, wallet deposits step 3: signed 666 (618 since 2026-06-14), last 2026-12-09 · email on (used the old email links)"
+    },
+    {
+      "table": "approvers",
+      "oldId": "WALLET_DEPOSIT:3:2663",
+      "reason": "NOTE named: Ladislas BASESAYOSE, wallet deposits step 3: signed 70 (60 since 2026-06-14), last 2026-07-23 · email on (used the old email links)"
     },
     {
       "table": "approvers",
       "oldId": "WALLET_DEPOSIT:3:2508",
-      "reason": "Christophe Cyubahiro Ngarambe, wallet deposits step 3: signed 7 (0 since 2026-06-11), last 2026-04-14: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "Christophe Cyubahiro Ngarambe, wallet deposits step 3: signed 7 (0 since 2026-06-14), last 2026-04-14: not named — fewer than 5 signatures in the last 6 months"
     },
     {
       "table": "approvers",
       "oldId": "WALLET_DEPOSIT:3:2552",
-      "reason": "JANE MUKAIRANGA, wallet deposits step 3: signed 2 (1 since 2026-06-11), last 2026-08-12: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "JANE MUKAIRANGA, wallet deposits step 3: signed 2 (1 since 2026-06-14), last 2026-08-12: not named — fewer than 5 signatures in the last 6 months"
     },
     {
       "table": "approvers",
       "oldId": "WALLET_DEPOSIT:3:2654",
-      "reason": "NAHIMANA MARIE THERESE, wallet deposits step 3: signed 1 (0 since 2026-06-11), last 2026-06-10: not named — fewer than 5 signatures in the last 6 months"
+      "reason": "NAHIMANA MARIE THERESE, wallet deposits step 3: signed 1 (0 since 2026-06-14), last 2026-06-10: not named — fewer than 5 signatures in the last 6 months"
     }
   ],
   "rejected": []

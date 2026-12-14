@@ -3,7 +3,7 @@
     {
       "table": "fuel_history",
       "oldId": "summary",
-      "reason": "from 2025-01-01: 124315 old fuel sales, 0 already carried over → 124315 new sales, 11498437 L, 26263299164 RWF; 124315 payments (122405 on cards, 1860 vouchers), 124315 tank movements; discount 383889720, subsidy 735587616; with no pump on the old sale, placed from: its nozzle_trans row 0, the seller's rota 8, the site shift's rota 1795, the site's tank 61; 0 could not be placed (rejected, listed); 50 card sales whose card copy was not carried over; 7 by a user not carried over (recorded by the migration); 1845 given their shift by the time of the sale, 0 still with no shift; 0 where the sale's site is not its tank's (the tank's is used); 1068 where amount ≠ quantity × price by more than 50 (kept as charged); 116880 with pictures linked on the old server; 0 with no account. Card and tank balances are not moved."
+      "reason": "from 2025-01-01: 125305 old fuel sales, 0 already carried over → 125305 new sales, 11559085 L, 26440914313 RWF; 125305 payments (123377 on cards, 1878 vouchers), 125305 tank movements; discount 386028699, subsidy 749447442; with no pump on the old sale, placed from: its nozzle_trans row 0, the seller's rota 8, the site shift's rota 1819, the site's tank 55; 0 could not be placed (rejected, listed); 50 card sales whose card copy was not carried over; 7 by a user not carried over (recorded by the migration); 1863 given their shift by the time of the sale, 0 still with no shift; 0 where the sale's site is not its tank's (the tank's is used); 1069 where amount ≠ quantity × price by more than 50 (kept as charged); 117802 with pictures linked on the old server; 0 with no account. Card and tank balances are not moved."
     }
   ],
   "rejected": []
