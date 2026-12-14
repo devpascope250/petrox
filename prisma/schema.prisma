@@ -3948,7 +3948,10 @@ model LubBayOrderPrice {
   id         String     @id @default(uuid())
   itemUnitId String
   itemUnit   ItemUnit   @relation("LubBayOrderPriceUnit", fields: [itemUnitId], references: [id])
+  /// The purchase price (P.Price): what central pays per unit; a P.O line copies it.
   price      Decimal    @db.Decimal(18, 2)
+  /// The unit selling price (U/S.Price) set beside it, as the old tbl_item_price.price; none until set.
+  sellingPrice Decimal? @db.Decimal(18, 2)
   status     StatusType @default(active)
   createdBy  String
   creator    User       @relation("LubBayOrderPriceCreator", fields: [createdBy], references: [id])

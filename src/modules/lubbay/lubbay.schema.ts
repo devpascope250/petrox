@@ -60,6 +60,8 @@ export const deliverBodySchema = z.object({
 export const orderPriceBodySchema = z.object({
   itemUnitId: uuidSchema,
   price: z.coerce.number("Enter a price").positive("Must be more than zero").max(1e12),
+  /** U/S.Price: the unit selling price. Left out, the one in force is kept. */
+  sellingPrice: z.coerce.number("Enter a price").positive("Must be more than zero").max(1e12).nullish(),
 });
 
 export const orderPriceListQuerySchema = paginationQuerySchema.extend({

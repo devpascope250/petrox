@@ -68,7 +68,7 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await orderPrices.history(id(request))));
   app.post("/order-prices", { preHandler: [app.authenticate, pricingWrite] }, async (request, reply) => {
     const body = parseInput(orderPriceBodySchema, request.body);
-    return created(reply, await orderPrices.set(body.itemUnitId, body.price, user(request)));
+    return created(reply, await orderPrices.set(body.itemUnitId, body.price, user(request), body.sellingPrice));
   });
 
   // Site Pricing: a site's own selling price for a bay product, over the company Item Price.

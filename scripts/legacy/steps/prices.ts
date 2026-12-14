@@ -47,14 +47,25 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
     select: { id: true, item: { select: { name: true } }, unit: { select: { code: true } } } })).map((u) => [u.id, `${u.item.name} ${u.unit.code}`]));
 
   // ── Order prices ──
-  const orderRows = await readOld<{ price_id: number; assign_id: number; order_price: number; done_at: Date | null }>(tx,
-    "SELECT price_id, assign_id, order_price, done_at FROM {old}.tbl_item_price WHERE p_status = 1 AND order_price > 0 ORDER BY done_at DESC, price_id DESC");
+  // order_price is the purchase price (P.Price); price is the unit selling price (U/S.Price).
+  const orderRows = await readOld<{ price_id: number; assign_id: number; order_price: number; price: number | null; done_at: Date | null }>(tx,
+    "SELECT price_id, assign_id, order_price, price, done_at FROM {old}.tbl_item_price WHERE p_status = 1 AND order_price > 0 ORDER BY done_at DESC, price_id DESC");
   const orderSeen = new Set<string>();
   for (const row of orderRows) {
     const table = "tbl_item_price";
     const pack = packs.get(String(row.assign_id));
     // Done on an earlier run: still the newest price for its unit, so older ones stay skipped.
-    if (await ids.has(table, row.price_id)) { if (pack) orderSeen.add(pack.newId); report.existing(); continue; }
+    const selling = pack && Number(row.price) > 0 ? new Prisma.Decimal(money(Number(row.price) * perPack(pack.factor))) : null;
+    if (await ids.has(table, row.price_id)) {
+      if (pack) orderSeen.add(pack.newId);
+      // Carried over before the selling price was: fill it in, but only beside the purchase price it
+      // came with: once P.Price was changed here, the old selling price no longer goes with it.
+      const newId = await ids.get(table, row.price_id);
+      const bought = pack ? new Prisma.Decimal(money(Number(row.order_price) * perPack(pack.factor))) : null;
+      if (newId && selling && bought) await tx.lubBayOrderPrice.updateMany({ where: { id: newId, sellingPrice: null, price: bought }, data: { sellingPrice: selling } });
+      report.existing();
+      continue;
+    }
     if (!pack) { report.skip(table, row.price_id, "its product was not carried over"); continue; }
     if (orderSeen.has(pack.newId)) { report.skip(table, row.price_id, "an older price for the same new unit"); continue; }
     orderSeen.add(pack.newId);
@@ -66,11 +77,12 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
       corrected(report, table, String(row.price_id), label, Number(current.price), price);
     } else if (current) {
       keep(report, table, String(row.price_id), label, Number(current.price), price);
+      if (selling) await tx.lubBayOrderPrice.updateMany({ where: { id: current.id, sellingPrice: null, price: new Prisma.Decimal(price) }, data: { sellingPrice: selling } });
       await ids.set(table, row.price_id, "LubBayOrderPrice", current.id, "matched");
       report.matched();
       continue;
     }
-    const made = await tx.lubBayOrderPrice.create({ data: { itemUnitId: pack.newId, price: new Prisma.Decimal(price), createdBy: actor.id }, select: { id: true } });
+    const made = await tx.lubBayOrderPrice.create({ data: { itemUnitId: pack.newId, price: new Prisma.Decimal(price), sellingPrice: selling, createdBy: actor.id }, select: { id: true } });
     await ids.set(table, row.price_id, "LubBayOrderPrice", made.id, "created");
     report.created();
   }

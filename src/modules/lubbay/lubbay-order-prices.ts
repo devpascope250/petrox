@@ -15,8 +15,19 @@ export async function orderPricesOf(db: Db, itemUnitIds: string[]) {
   return new Map(rows.map((row) => [row.itemUnitId, row.price]));
 }
 
-const priceRow = { select: { id: true, price: true, status: true, createdAt: true, creator: userName } } as const;
-const present = (row: Prisma.LubBayOrderPriceGetPayload<typeof priceRow>) => ({ ...row, price: Number(row.price) });
+const priceRow = { select: { id: true, price: true, sellingPrice: true, status: true, createdAt: true, creator: userName } } as const;
+const present = (row: Prisma.LubBayOrderPriceGetPayload<typeof priceRow>) => ({
+  ...row, price: Number(row.price), sellingPrice: row.sellingPrice === null ? null : Number(row.sellingPrice),
+});
+
+/** The unit selling price (U/S.Price) set on Order Pricing for each of these units. */
+export async function orderSellingPricesOf(db: Db, itemUnitIds: string[]) {
+  const rows = await db.lubBayOrderPrice.findMany({
+    where: { itemUnitId: { in: [...new Set(itemUnitIds)] }, status: "active", sellingPrice: { not: null } },
+    select: { itemUnitId: true, sellingPrice: true },
+  });
+  return new Map(rows.map((row) => [row.itemUnitId, Number(row.sellingPrice)]));
+}
 
 /**
  * Order Pricing: what central pays per item unit when it orders — the U.P a
@@ -65,7 +76,7 @@ export class LubBayOrderPrices {
   }
 
   /** Sets the price in force for one unit; the old one stays, switched off. */
-  async set(itemUnitId: string, price: number, userId: string) {
+  async set(itemUnitId: string, price: number, userId: string, sellingPrice?: number | null) {
     const unit = await this.db.itemUnit.findUnique({
       where: { id: itemUnitId },
       select: { status: true, unit: { select: { code: true } }, item: { select: { name: true, parentId: true, _count: { select: { items: true } } } } },
@@ -76,8 +87,12 @@ export class LubBayOrderPrices {
     }
     if (unit.status !== "active") throw new BusinessError("LUBBAY_INACTIVE", `${unit.item.name} per ${unit.unit.code} is switched off`);
     return this.db.$transaction(async (tx) => {
+      // Not given, the selling price in force carries over with the new purchase price.
+      const kept = sellingPrice === undefined
+        ? (await tx.lubBayOrderPrice.findFirst({ where: { itemUnitId, status: "active" }, orderBy: { createdAt: "desc" }, select: { sellingPrice: true } }))?.sellingPrice ?? null
+        : sellingPrice;
       await tx.lubBayOrderPrice.updateMany({ where: { itemUnitId, status: "active" }, data: { status: "inactive" } });
-      return present(await tx.lubBayOrderPrice.create({ data: { itemUnitId, price, createdBy: userId }, ...priceRow }));
+      return present(await tx.lubBayOrderPrice.create({ data: { itemUnitId, price, sellingPrice: kept, createdBy: userId }, ...priceRow }));
     });
   }
 

@@ -142,38 +142,22 @@ export class LubBayStockStatus {
       .sort((a, b) => a.item.path.slice(0, -1).join(" › ").localeCompare(b.item.path.slice(0, -1).join(" › "))
         || a.item.name.localeCompare(b.item.name) || a.item.id.localeCompare(b.item.id) || a.unit.code.localeCompare(b.unit.code));
 
-    // What each pack is bought and sold for now: Order Pricing, and the site's own price over the company's.
+    // P.Price: the Order Pricing purchase price. U/S.Price: one unit's selling price, the site's own at a
+    // site, else the one set on Order Pricing beside its purchase price (central's, as in the old system).
     const unitIds = rows.map((row) => row.unit.itemUnitId);
     const [bought, sold] = await Promise.all([
       this.db.lubBayOrderPrice.findMany({
-        where: { itemUnitId: { in: unitIds }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true },
+        where: { itemUnitId: { in: unitIds }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true, sellingPrice: true },
       }),
-      siteId
-        ? sellingPricesOf(this.db, siteId, unitIds)
-        : this.db.itemPrice.findMany({
-          where: { itemUnitId: { in: unitIds }, status: "active" }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, price: true },
-        }).then((list) => new Map(list.map((row) => [row.itemUnitId, { price: row.price }]))),
+      siteId ? sellingPricesOf(this.db, siteId, unitIds) : Promise.resolve(new Map<string, { price: unknown }>()),
     ]);
     // The newest in force wins: rows come oldest first.
     const purchase = new Map(bought.map((row) => [row.itemUnitId, Number(row.price)]));
-    // Central has no shelf price of its own: with no company price, say what the sites sell it for.
-    const atSites = new Map<string, { min: number; max: number; sites: number }>();
-    if (!siteId) {
-      const sitePrices = await this.db.siteItemPrice.findMany({
-        where: { itemUnitId: { in: unitIds }, status: "active" }, select: { itemUnitId: true, price: true },
-      });
-      for (const row of sitePrices) {
-        const price = Number(row.price);
-        const range = atSites.get(row.itemUnitId);
-        if (!range) atSites.set(row.itemUnitId, { min: price, max: price, sites: 1 });
-        else Object.assign(range, { min: Math.min(range.min, price), max: Math.max(range.max, price), sites: range.sites + 1 });
-      }
-    }
+    const orderSelling = new Map(bought.filter((row) => row.sellingPrice !== null).map((row) => [row.itemUnitId, Number(row.sellingPrice)]));
     const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...row }) => ({
       ...row, unit,
       purchasePrice: purchase.get(itemUnitId) ?? null,
-      sellingPrice: sold.has(itemUnitId) ? Number(sold.get(itemUnitId)!.price) : null,
-      sitePrices: sold.has(itemUnitId) ? null : (atSites.get(itemUnitId) ?? null),
+      sellingPrice: sold.has(itemUnitId) ? Number(sold.get(itemUnitId)!.price) : (orderSelling.get(itemUnitId) ?? null),
       // Every movement in two columns, so a row reads Opening + In − Out = Balance: returns go
       // into central and off a site; a count's net difference is an in when up, an out when down.
       totalIn: round(row.in + (siteId ? 0 : row.returned) + Math.max(row.adjust, 0)),
