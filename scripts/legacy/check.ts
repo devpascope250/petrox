@@ -9,6 +9,9 @@
  *    migration converts (old quantity × the unit's factor ÷ old units per pack).
  * 1b. No conversion: every old pack's new unit holds the old litres (pieces) per pack, so
  *    old quantities come over as they are — a pack in millilitres or a rounded size is listed.
+ * 1c. Site prices: each site's price in force in the old system (tbl_iSte_price, per litre or
+ *    piece) × the pack, against what the new system sells at there. A price staff set in the
+ *    new system after the migration is listed, not a failure. Fuel is left out: it sells at the company price.
  * 2. Card balances, card by card: tbl_cards.balance against Card.balance.
  * 3. What was not carried: every step report's rejected rows, by reason.
  *
@@ -92,6 +95,39 @@ let failed = false;
   for (const x of converted.slice(0, 15)) console.log(`   ${x.pack}: new pack holds ${x.newSize}, old ${x.oldPerPack}`);
   report.conversion = converted;
   if (converted.length) failed = true;
+}
+
+// ── 1c. Site prices ──
+{
+  const packs = await map("tbl_item_assign"), sites = await map("tbl_sites"), prices = await map("tbl_iSte_price");
+  const carried = new Set([...prices.values()].map((p) => p.newId));
+  const rows = await db.siteItemPrice.findMany({ select: { id: true, siteId: true, itemUnitId: true, price: true, status: true } });
+  const own = new Map(rows.filter((r) => r.status === "active").map((r) => [`${r.siteId}|${r.itemUnitId}`, r]));
+  const carriedAt = new Set(rows.filter((r) => carried.has(r.id)).map((r) => `${r.siteId}|${r.itemUnitId}`));
+  const shared = new Map((await db.lubBayOrderPrice.findMany({ where: { status: "active", sellingPrice: { not: null } }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, sellingPrice: true } }))
+    .map((r) => [r.itemUnitId, Number(r.sellingPrice)]));
+  const units = new Map((await db.itemUnit.findMany({ select: { id: true, item: { select: { name: true } }, unit: { select: { code: true } } } })).map((u) => [u.id, `${u.item.name} (${u.unit.code})`]));
+  const siteNames = new Map((await db.tblSite.findMany({ select: { id: true, name: true } })).map((s) => [s.id, s.name]));
+  const fuel = new Set((await db.itemUnit.findMany({ where: { item: { cuves: { some: {} } } }, select: { id: true } })).map((u) => u.id));
+  const seen = new Set<string>();
+  const diffs: Array<{ product?: string; site?: string; old: number; now: number | null }> = [], changedSince: typeof diffs = [];
+  for (const r of await old<{ a: number; s: number; p: number }>(
+    "SELECT asgn_id a, iSite_id s, s_price p FROM {old}.tbl_iSte_price WHERE p_sts = 1 AND type_id = 2 AND s_price > 0 ORDER BY recorded_date DESC, sprice_id DESC")) {
+    const pack = packs.get(String(r.a)), site = sites.get(String(r.s))?.newId;
+    if (!pack || !site || site === CENTRAL || fuel.has(pack.newId)) continue;
+    const k = `${site}|${pack.newId}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const want = c(Number(r.p) * perPack(pack.factor)), mine = own.get(k);
+    const now = mine ? Number(mine.price) : (shared.get(pack.newId) ?? null);
+    if (now !== null && Math.abs(c(now) - want) <= 1) continue;
+    const row = { product: units.get(pack.newId), site: siteNames.get(site), old: want / 100, now };
+    (carriedAt.has(k) && (!mine || !carried.has(mine.id)) ? changedSince : diffs).push(row);
+  }
+  console.log(`Site prices: ${seen.size} checked, ${diffs.length} differ; ${changedSince.length} changed here since the migration`);
+  for (const d of diffs.slice(0, 15)) console.log(`   ${d.product} @ ${d.site}: old ${d.old}, new ${d.now}`);
+  report.sitePrices = { checked: seen.size, differ: diffs.length, diffs, changedSince };
+  if (diffs.length) failed = true;
 }
 
 // ── 2. Card balances ──

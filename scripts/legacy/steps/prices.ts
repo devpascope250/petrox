@@ -13,11 +13,24 @@
  * the site stays on the shared price and follows it when it changes.
  *
  * Where the new database has no active price for that unit (and site), the
- * converted old price is set. A price already there is kept and listed when it
- * differs — unless it equals the old price unconverted: that is a per-litre
- * price sitting on a carton, a mistake, and it is corrected. As the app does
- * with any new price, the wrong one is switched off (kept as history) and the
- * converted one becomes the price in force.
+ * converted old price is set.
+ *
+ * Order prices: one already there is kept and listed when it differs — unless
+ * it equals the old price unconverted: that is a per-litre price sitting on a
+ * carton, a mistake, and it is corrected.
+ *
+ * Site prices: the old system is right. One typed in the new system before the
+ * migration is replaced when it differs, whatever it is: on 2026-12-07 the old
+ * system's January prices were typed per litre on whole packs, a day before it
+ * raised them, and 59 wrong prices went to production because they no longer
+ * equalled the old price in force. Only a price set or removed here after the
+ * migration carried that site and unit stands: it is kept and listed. Fuel is
+ * the exception — sold from a tank at the company price, and the old table
+ * still holds years-old fuel prices: one already here is kept and listed.
+ * `pnpm legacy:check` compares every site price and fails on a wrong one.
+ *
+ * As the app does with any new price, a wrong one is switched off (kept as
+ * history) and the converted one becomes the price in force.
  * Several old packs on one new unit: the most recent price wins.
  */
 import { Prisma } from "../../../prisma/generated/prisma/client.js";
@@ -37,7 +50,7 @@ function keep(report: Report, table: string, oldId: string, label: string, exist
   report.skips.push({ table, oldId, reason: `${label}: KEPT ${existing}; the old system says ${converted}` });
 }
 const corrected = (report: Report, table: string, oldId: string, label: string, existing: number, converted: number) =>
-  report.skips.push({ table, oldId, reason: `${label}: CORRECTED ${existing} (the old price per old unit) → ${converted} per pack` });
+  report.skips.push({ table, oldId, reason: `${label}: CORRECTED ${existing} → ${converted} per pack, the old system's price` });
 
 export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
   const actor = await migrationActor(tx);
@@ -94,6 +107,11 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
     SELECT sprice_id, asgn_id, iSite_id, s_price, p_price FROM {old}.tbl_iSte_price
     WHERE p_sts = 1 AND type_id = 2 AND s_price > 0 ORDER BY recorded_date DESC, sprice_id DESC`);
   const siteSeen = new Set<string>();
+  const fuel = new Set((await tx.itemUnit.findMany({ where: { item: { cuves: { some: {} } } }, select: { id: true } })).map((u) => u.id));
+  // What earlier runs carried: an active price that is none of these, where one was carried, was set by staff since.
+  const carried = new Set([...(await ids.all("tbl_iSte_price")).values()].map((row) => row.newId));
+  const carriedAt = new Set((await tx.siteItemPrice.findMany({ where: { id: { in: [...carried] } }, select: { siteId: true, itemUnitId: true } }))
+    .map((row) => `${row.siteId}|${row.itemUnitId}`));
   for (const row of siteRows) {
     const table = "tbl_iSte_price";
     const pack = packs.get(String(row.asgn_id));
@@ -105,26 +123,19 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
       const base = shared.get(unitId)?.purchase;
       return base !== undefined && Math.abs(base - value) < 0.01 ? null : value;
     };
-    if (await ids.has(table, row.sprice_id)) {
-      if (pack && siteId) {
-        siteSeen.add(`${siteId}|${pack.newId}`);
-        // Carried over before a site could have its own purchase price: fill it in, never over one set since.
-        const newId = await ids.get(table, row.sprice_id);
-        const purchase = ownPurchase(pack.newId);
-        if (newId && purchase !== null) await tx.siteItemPrice.updateMany({ where: { id: newId, purchasePrice: null }, data: { purchasePrice: new Prisma.Decimal(purchase) } });
-      }
-      report.existing();
-      continue;
-    }
     if (!pack) { report.skip(table, row.sprice_id, "its product was not carried over"); continue; }
     if (!siteId) { report.skip(table, row.sprice_id, `site ${row.iSite_id} was not carried over`); continue; }
     if (siteId === CENTRAL) { report.skip(table, row.sprice_id, "central stock does not sell"); continue; }
     const key = `${siteId}|${pack.newId}`;
-    if (siteSeen.has(key)) { report.skip(table, row.sprice_id, "an older price for the same site and unit"); continue; }
+    const known = await ids.get(table, row.sprice_id);
+    if (siteSeen.has(key)) {
+      if (known) report.existing(); else report.skip(table, row.sprice_id, "an older price for the same site and unit");
+      continue;
+    }
     siteSeen.add(key);
     const price = money(Number(row.s_price) * perPack(pack.factor));
     const purchase = ownPurchase(pack.newId);
-    const current = await tx.siteItemPrice.findFirst({ where: { siteId, itemUnitId: pack.newId, status: "active" }, orderBy: { createdAt: "desc" }, select: { id: true, price: true } });
+    const current = await tx.siteItemPrice.findFirst({ where: { siteId, itemUnitId: pack.newId, status: "active" }, orderBy: { createdAt: "desc" }, select: { id: true, price: true, purchasePrice: true } });
     const sharedSelling = shared.get(pack.newId)?.selling;
     // The same as the shared prices: nothing of its own to carry; the site keeps following the shared ones.
     if (!current && purchase === null && sharedSelling != null && Math.abs(sharedSelling - price) < 0.01) {
@@ -132,21 +143,38 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
       continue;
     }
     const label = `site price ${labels.get(pack.newId)} (old site ${row.iSite_id})`;
-    if (current && perOldUnit(Number(current.price), price, Number(row.s_price))) {
-      await tx.siteItemPrice.updateMany({ where: { siteId, itemUnitId: pack.newId, status: "active" }, data: { status: "inactive" } });
-      corrected(report, table, String(row.sprice_id), label, Number(current.price), price);
-    } else if (current) {
-      keep(report, table, String(row.sprice_id), label, Number(current.price), price);
+    if (carriedAt.has(key) && (!current || !carried.has(current.id))) {
+      if (known) report.existing();
+      else report.skip(table, row.sprice_id, current
+        ? `${label}: KEPT ${Number(current.price)}, set here since the migration; the old system says ${price}`
+        : `${label}: removed here since the migration; the old system says ${price}`);
+      continue;
+    }
+    if (current && Math.abs(Number(current.price) - price) < 0.01) {
+      // Its own purchase price, carried over before a site could have one: fill it in, never over one set since.
       if (purchase !== null) await tx.siteItemPrice.updateMany({ where: { id: current.id, purchasePrice: null }, data: { purchasePrice: new Prisma.Decimal(purchase) } });
+      if (known) { report.existing(); continue; }
       await ids.set(table, row.sprice_id, "SiteItemPrice", current.id, "matched");
       report.matched();
       continue;
     }
+    if (current && fuel.has(pack.newId)) {
+      if (known) { report.existing(); continue; }
+      keep(report, table, String(row.sprice_id), label, Number(current.price), price);
+      await ids.set(table, row.sprice_id, "SiteItemPrice", current.id, "matched");
+      report.matched();
+      continue;
+    }
+    if (current) {
+      await tx.siteItemPrice.updateMany({ where: { siteId, itemUnitId: pack.newId, status: "active" }, data: { status: "inactive" } });
+      corrected(report, table, String(row.sprice_id), label, Number(current.price), price);
+    }
     const made = await tx.siteItemPrice.create({
-      data: { siteId, itemUnitId: pack.newId, price: new Prisma.Decimal(price), purchasePrice: purchase === null ? null : new Prisma.Decimal(purchase), createdBy: actor.id },
+      data: { siteId, itemUnitId: pack.newId, price: new Prisma.Decimal(price), purchasePrice: purchase === null ? (current?.purchasePrice ?? null) : new Prisma.Decimal(purchase), createdBy: actor.id },
       select: { id: true },
     });
-    await ids.set(table, row.sprice_id, "SiteItemPrice", made.id, "created");
+    if (known) await ids.remap(table, row.sprice_id, made.id, "created");
+    else await ids.set(table, row.sprice_id, "SiteItemPrice", made.id, "created");
     report.created();
   }
 }
