@@ -5,7 +5,7 @@ import { readMobileForm } from "./transaction-form.js";
 import { MobileTransactionsRepository } from "./transactions.repository.js";
 import {
   cancelTransactionSchema, confirmTransactionSchema, initiateTransactionSchema, listTransactionsQuerySchema,
-  printStatusSchema, quoteTransactionSchema,
+  printStatusSchema, ebmNumberSchema, quoteTransactionSchema,
 } from "./transactions.schema.js";
 
 const REFERENCE_DOC = /^referenceDoc\.(\d+)$/;
@@ -87,5 +87,12 @@ export class MobileTransactionsService {
     const siteId = deviceSite(request);
     const fields = request.isMultipart() ? (await readMobileForm(request, [], 0)).fields : request.body ?? {};
     return this.withCompany(this.repo.setPrintStatus(code, siteId, parseInput(printStatusSchema, fields).printStatus));
+  }
+
+  /** Accepts `ebmSlipNo` as form data or JSON. */
+  async ebm(request: FastifyRequest, code: string) {
+    const siteId = deviceSite(request);
+    const fields = request.isMultipart() ? (await readMobileForm(request, [], 0)).fields : request.body ?? {};
+    return this.withCompany(this.repo.setEbm(code, siteId, parseInput(ebmNumberSchema, fields).ebmSlipNo));
   }
 }

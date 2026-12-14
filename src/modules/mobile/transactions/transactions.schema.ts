@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ebmSlipSchema } from "../../../shared/ebm/ebm-slip.js";
 import { phoneSchema, pinSchema, uuidSchema } from "../../../shared/validation/index.js";
 
 /** At most two decimals: what the columns hold, so nothing is rounded away silently. */
@@ -65,6 +66,8 @@ export const confirmTransactionSchema = z.object({
   payments: paymentsField.optional(),
   shiftId: uuidSchema.optional(),
   comments: text(500).optional(),
+  /** The EBM (tax) receipt number, when it is printed before confirming. */
+  ebmSlipNo: ebmSlipSchema.optional(),
   appVersion: text(50).optional(),
   printStatus: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
 }).strict();
@@ -82,6 +85,9 @@ export const cancelTransactionSchema = z.object({
 export const printStatusSchema = z.object({
   printStatus: z.union([z.boolean(), z.enum(["true", "false"]).transform((value) => value === "true")]).default(true),
 }).strict();
+
+/** The EBM receipt number of a sale already confirmed: the slip is printed after it. */
+export const ebmNumberSchema = z.object({ ebmSlipNo: ebmSlipSchema }).strict();
 
 /** Which sales to list; `initiated` (still open) when not given. */
 export const listTransactionsQuerySchema = z.object({

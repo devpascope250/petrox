@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { success } from "../../shared/http/index.js";
 import { idParamsSchema, parseInput } from "../../shared/validation/index.js";
+import { ebmBodySchema } from "../../shared/ebm/ebm-slip.js";
 import { PosTransactionRepository } from "./pos-transaction.repository.js";
 import { posTransactionListQuerySchema, posTransactionReportQuerySchema } from "./pos-transaction.schema.js";
 import { PosTransactionService } from "./pos-transaction.service.js";
@@ -25,6 +26,14 @@ const routes: FastifyPluginAsync = async (app) => {
     success(await service.report(parseInput(posTransactionReportQuerySchema, request.query), request.contextUser!)));
   app.get("/:id", { preHandler: [app.authenticate, read] }, async (request) =>
     success(await service.find(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
+  // The EBM (tax) receipt number, written once the receipt is printed. The only thing of a sale the web may change.
+  const ebm = app.authorize("pos.transactions.edit", "pos.transactions.manage", "subsidy.transactions.edit", "subsidy.transactions.manage");
+  app.patch("/:id/ebm", { preHandler: [app.authenticate, ebm] }, async (request) => {
+    const { id } = parseInput(idParamsSchema, request.params), { ebmSlipNo } = parseInput(ebmBodySchema, request.body);
+    const sale = await service.setEbm(id, ebmSlipNo, request.contextUser!);
+    request.log.info({ userId: request.contextUser!.userId, transactionId: id, ebmSlipNo }, "EBM number written on a POS sale");
+    return success(sale);
+  });
 };
 
 export default routes;

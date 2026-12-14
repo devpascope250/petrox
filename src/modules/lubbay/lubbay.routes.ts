@@ -10,6 +10,7 @@ import { LubBayOrderPrices } from "./lubbay-order-prices.js";
 import { LubBaySitePrices } from "./lubbay-site-prices.js";
 import { LubBayPoPayments } from "./lubbay-po-payments.js";
 import { LubBayCounts } from "./lubbay-counts.js";
+import { ebmBodySchema } from "../../shared/ebm/ebm-slip.js";
 import { LubBaySales } from "./lubbay-sales.js";
 import { LubBayReports } from "./lubbay-reports.js";
 import { baySheetData, renderBaySheet } from "./sheets/bay-sheet.js";
@@ -162,6 +163,12 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     created(reply, await sales.create(parseInput(saleBodySchema, request.body), request.contextUser!)));
   app.put("/sales/:id", { preHandler: [app.authenticate, saleEdit] }, async (request) =>
     success(await sales.update(id(request), parseInput(saleBodySchema, request.body), request.contextUser!)));
+  app.patch("/sales/:id/ebm", { preHandler: [app.authenticate, app.authorize("lubbay.sales.create", "lubbay.sales.edit", "lubbay.sales.manage")] }, async (request) => {
+    const { ebmSlipNo } = parseInput(ebmBodySchema, request.body);
+    const sale = await sales.setEbm(id(request), ebmSlipNo, request.contextUser!);
+    request.log.info({ userId: user(request), saleId: sale.id, ebmSlipNo }, "EBM number written on a bay sale");
+    return success(sale);
+  });
   app.post("/sales/:id/approve", { preHandler: [app.authenticate, saleRead] }, async (request) =>
     success(await sales.approve(id(request), user(request))));
   app.post("/sales/:id/cancel", { preHandler: [app.authenticate, saleEdit] }, async (request) =>

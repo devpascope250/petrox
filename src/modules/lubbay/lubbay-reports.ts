@@ -15,7 +15,7 @@ const groupOf = (path: string[]) => (path.length > 2 ? path[1] : path[0]) ?? "â€
 
 const saleReportSelect = {
   id: true, saleNo: true, saleDate: true, customerName: true, plate: true, discount: true, discountNote: true,
-  total: true, note: true, status: true, approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
+  total: true, ebmSlipNo: true, note: true, status: true, approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
   site: { select: { id: true, name: true } },
   client: { select: { id: true, clientCode: true, name: true } },
   creator: { select: { id: true, firstName: true, lastName: true } },

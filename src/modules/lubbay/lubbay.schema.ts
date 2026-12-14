@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ebmSlipSchema } from "../../shared/ebm/ebm-slip.js";
 import {
   pagedDatesQuerySchema as sharedPagedDates,
   paginationQuerySchema as sharedPagination,
@@ -165,6 +166,8 @@ export const saleBodySchema = z.object({
   discount: z.coerce.number().min(0).max(1e13).default(0),
   discountNote: text(200),
   note: text(2000),
+  /** The EBM (tax) receipt number; may also be written later (PATCH /sales/:id/ebm). */
+  ebmSlipNo: z.preprocess((v) => (typeof v === "string" && !v.trim() ? null : v), ebmSlipSchema.nullable().optional()),
   lines: z.array(z.object({
     itemId: uuidSchema,
     itemUnitId: uuidSchema,

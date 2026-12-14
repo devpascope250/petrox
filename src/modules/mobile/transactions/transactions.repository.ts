@@ -1,5 +1,6 @@
 import { Prisma, type GeneralTransactionStatus, type PrismaClient } from "../../../../prisma/generated/prisma/client.js";
 import { AppError, BusinessError, NotFoundError } from "../../../utils/errors.js";
+import { assertEbmFree } from "../../../shared/ebm/ebm-slip.js";
 import { staticUrl } from "../../../utils/static-url.js";
 import { discountColumns, presentDiscount, priceWithDiscount } from "../../discounts/discount-rules.js";
 import { presentSaleSubsidy, subsidyColumns, subsidyForSale } from "../../subsidies/subsidy-rules.js";
@@ -102,7 +103,7 @@ const transactionSelect = {
   platNumber: true, platePictureUrl: true, displayPictureUrl: true,
   quantity: true, unitPrice: true, amount: true, discountId: true, discountRate: true, discountUnit: true, discountAmount: true,
   subsidyRate: true, subsidyAmount: true,
-  reason: true, comments: true, printStatus: true, appVersion: true, deviceId: true,
+  reason: true, comments: true, printStatus: true, appVersion: true, deviceId: true, ebmSlipNo: true,
   createdAt: true, confirmedAt: true, updatedAt: true, expiresAt: true,
   item: { select: { id: true, name: true } },
   // cuve: { select: { id: true, name: true } },
@@ -469,6 +470,8 @@ export class MobileTransactionsRepository {
           `This sale is already ${status}`);
       }
 
+      await assertEbmFree(tx, input.ebmSlipNo, { pos: sale.id });
+
       const { siteShiftId: rotaShiftId, workingDay } = await this.pumpAssignment(tx, doneBy, siteId, sale.nozzle);
 
       const setting = sale.cardCopy?.card.cardType?.setting;
@@ -583,7 +586,7 @@ export class MobileTransactionsRepository {
           // The shift the attendant is working, from the time table and rota.
           quantity, amount: due, ...discountColumns(priced), ...subsidyColumns(subsidised),
           shiftId: rotaShiftId, displayPictureUrl: input.displayPictureUrl ?? null,
-          comments: input.comments ?? null, ...(input.appVersion ? { appVersion: input.appVersion } : {}),
+          comments: input.comments ?? null, ...(input.ebmSlipNo ? { ebmSlipNo: input.ebmSlipNo } : {}), ...(input.appVersion ? { appVersion: input.appVersion } : {}),
           ...(input.printStatus !== undefined ? { printStatus: input.printStatus } : {}),
         },
         select: transactionSelect,
@@ -604,6 +607,25 @@ export class MobileTransactionsRepository {
       throw new AppError(409, "TRANSACTION_NOT_CONFIRMED", `Only a confirmed sale has a receipt; this one is ${sale.status}`);
     }
     await this.db.generalTransaction.update({ where: { id: sale.id }, data: { printStatus } });
+    return this.find(code, siteId);
+  }
+
+  /**
+   * Records the EBM receipt number of a confirmed sale. A POS fills an empty
+   * one, and may repeat itself after a lost answer; changing a number already
+   * there is done on the web, by whoever may edit transactions.
+   */
+  async setEbm(code: string, siteId: string, ebmSlipNo: string) {
+    const sale = await this.db.generalTransaction.findFirst({ where: { transactionCode: code, siteId }, select: { id: true, status: true, ebmSlipNo: true } });
+    if (!sale) throw new NotFoundError("Transaction");
+    if (sale.status !== "confirmed") {
+      throw new AppError(409, "TRANSACTION_NOT_CONFIRMED", `Only a confirmed sale has an EBM receipt; this one is ${sale.status}`);
+    }
+    if (sale.ebmSlipNo !== ebmSlipNo) {
+      if (sale.ebmSlipNo) throw new AppError(409, "EBM_ALREADY_SET", `This sale already has EBM ${sale.ebmSlipNo}; it is corrected on the web`);
+      await assertEbmFree(this.db, ebmSlipNo, { pos: sale.id });
+      await this.db.generalTransaction.update({ where: { id: sale.id }, data: { ebmSlipNo } });
+    }
     return this.find(code, siteId);
   }
 

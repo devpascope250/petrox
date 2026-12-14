@@ -1746,6 +1746,8 @@ model FuelSale {
   /// `quantity × subsidyRate`. Recorded, never taken off what was collected.
   subsidyAmount   Decimal           @default(0.00) @db.Decimal(18, 2)
   note            String?
+  /// Its EBM (tax) receipt number, when it has no POS sale; a POS sale carries its own.
+  ebmSlipNo       String?           @db.VarChar(64)
   createdBy       String
   user            User              @relation(fields: [createdBy], references: [id])
   /// The working day the sale counts towards — the same day the time table
@@ -1762,6 +1764,7 @@ model FuelSale {
   @@index([createdAt])
   @@index([discountId])
   @@index([subsidyId])
+  @@index([ebmSlipNo])
 }
 
 /// Where a sale's money went. A sale can be split across several accounts.
@@ -2560,6 +2563,7 @@ model GeneralTransaction {
   @@index([status])
   @@index([discountId])
   @@index([subsidyId])
+  @@index([ebmSlipNo])
 }
 
 /// What the state pays towards a litre of a product, for a period.
@@ -4112,6 +4116,8 @@ model LubBaySale {
   /// Sum of the lines, before the discount.
   total        Decimal             @db.Decimal(18, 2)
   note         String?             @db.Text
+  /// The EBM (tax) receipt number given for it.
+  ebmSlipNo    String?             @db.VarChar(64)
   status       LubBayDocStatus     @default(draft)
   createdBy    String
   creator      User                @relation("LubBaySaleCreator", fields: [createdBy], references: [id])
@@ -4130,6 +4136,7 @@ model LubBaySale {
 
   @@index([siteId, saleDate, status])
   @@index([clientId])
+  @@index([ebmSlipNo])
   @@index([status, createdAt])
 }
 

@@ -1,6 +1,8 @@
+import { invoicePdf } from "./invoice-pdf.js";
 import { unblockCredit } from "./credit-standing.js";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
+import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { registerApprovalHandler } from "../approvals/approvals.js";
 import { parseWalletMovementMultipart } from "../client-wallets/client-wallet-upload.js";
 import { created, success } from "../../shared/http/index.js";
@@ -59,6 +61,12 @@ export const clientInvoiceRoutes: FastifyPluginAsync = async (app) => {
   });
 
   app.get("/:id", { preHandler: [app.authenticate, read] }, async (request) => success(await invoices.find(id(request))));
+  // The payment request the client is sent, as the old system printed it.
+  app.get("/:id/pdf", { preHandler: [app.authenticate, read] }, async (request, reply) => {
+    const invoice = await invoices.find(id(request));
+    return reply.header("Content-Type", "application/pdf").header("Content-Disposition", `attachment; filename="${invoice.invoiceNo.replace(/[^\w.-]+/g, "_")}.pdf"`)
+      .send(await invoicePdf(app.prisma as unknown as PrismaClient, invoice));
+  });
   app.post("/", { preHandler: [app.authenticate, make] }, async (request, reply) =>
     created(reply, await invoices.create(parseInput(invoiceBodySchema, request.body), user(request))));
   app.post("/:id/sign", { preHandler: [app.authenticate] }, async (request) => {

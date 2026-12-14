@@ -23,6 +23,10 @@ export class FuelSaleService {
     return this.repo.find(id, this.scope(actor));
   }
 
+  setEbm(id: string, ebmSlipNo: string | null, actor: AuthUser) {
+    return this.repo.setEbm(id, this.scope(actor), ebmSlipNo);
+  }
+
   /** Site staff sell from their own site's nozzles only; a super administrator from any. */
   record(input: CreateFuelSale, actor: AuthUser) {
     return this.repo.record(input, actor.userId, this.scope(actor));

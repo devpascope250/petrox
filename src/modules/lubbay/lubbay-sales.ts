@@ -1,6 +1,7 @@
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
+import { assertEbmFree } from "../../shared/ebm/ebm-slip.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
@@ -14,7 +15,7 @@ const accountRef = { select: { id: true, code: true, name: true, type: true } } 
 
 const saleSelect = {
   id: true, saleNo: true, saleDate: true, customerName: true, plate: true, discount: true, discountNote: true,
-  total: true, note: true, status: true, approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
+  total: true, note: true, ebmSlipNo: true, status: true, approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
   site: { select: { id: true, name: true } },
   client: { select: { id: true, clientCode: true, name: true } },
   creator: userName, approver: userName, canceller: userName,
@@ -211,7 +212,7 @@ export class LubBaySales {
       ...(query.clientId ? { clientId: query.clientId } : {}),
       ...(query.search ? {
         OR: [
-          { saleNo: { contains: query.search } }, { customerName: { contains: query.search } }, { plate: { contains: query.search } },
+          { saleNo: { contains: query.search } }, { customerName: { contains: query.search } }, { plate: { contains: query.search } }, { ebmSlipNo: { contains: query.search } },
           { client: { name: { contains: query.search } } }, { lines: { some: { item: { name: { contains: query.search } } } } },
         ],
       } : {}),
@@ -233,6 +234,8 @@ export class LubBaySales {
     return {
       saleDate: body.saleDate, clientId: body.clientId ?? null, customerName: body.customerName ?? null, plate: body.plate ?? null,
       discount: checked.discount, discountNote: body.discountNote ?? null, total: checked.total, note: body.note ?? null,
+      // Left out by an older page: what is there stays.
+      ...(body.ebmSlipNo === undefined ? {} : { ebmSlipNo: body.ebmSlipNo }),
     };
   }
 
@@ -244,6 +247,7 @@ export class LubBaySales {
     const site = await this.siteFor(body.siteId, actor);
     if (site.status !== "active") throw new BusinessError("LUBBAY_SITE_INACTIVE", `${site.name} is switched off`);
     const checked = await this.checked(body, body.siteId);
+    await assertEbmFree(this.db, body.ebmSlipNo);
     const id = await this.db.$transaction(async (tx) => {
       const saleNo = await nextDocumentNumber(tx, { name: "lubbay-sale", period: currentPeriod(), prefix: "BS" });
       const row = await tx.lubBaySale.create({
@@ -265,6 +269,7 @@ export class LubBaySales {
     if (body.siteId !== current.site.id) throw new BusinessError("LUBBAY_SALE_SITE_FIXED", "A sale stays at its site");
     await this.siteFor(body.siteId, actor);
     const checked = await this.checked(body, body.siteId);
+    await assertEbmFree(this.db, body.ebmSlipNo, { bay: id });
     await this.db.$transaction(async (tx) => {
       const claimed = await tx.lubBaySale.updateMany({ where: { id, status: "draft" }, data: this.data(body, checked) });
       if (!claimed.count) throw new BusinessError("LUBBAY_SALE_LOCKED", `${current.saleNo} can no longer change`);
@@ -273,6 +278,15 @@ export class LubBaySales {
       for (const line of this.lineData(checked)) await tx.lubBaySaleLine.create({ data: { ...line, saleId: id } });
       await tx.lubBaySalePayment.createMany({ data: checked.payments.map((p) => ({ saleId: id, accountId: p.accountId, amount: p.amount, reference: p.reference ?? null })) });
     });
+    return this.find(id);
+  }
+
+  /** The EBM number comes off a slip printed after the sale: it may be written, or corrected, once approved too. */
+  async setEbm(id: string, ebmSlipNo: string | null, actor: AuthUser) {
+    const sale = await this.find(id, actor);
+    if (sale.status === "cancelled") throw new BusinessError("LUBBAY_SALE_DONE", `${sale.saleNo} is cancelled`);
+    await assertEbmFree(this.db, ebmSlipNo, { bay: id });
+    await this.db.lubBaySale.update({ where: { id }, data: { ebmSlipNo } });
     return this.find(id);
   }
 

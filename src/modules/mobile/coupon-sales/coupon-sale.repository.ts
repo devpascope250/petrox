@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "../../../../prisma/generated/prisma/client.js";
+import { assertEbmFree } from "../../../shared/ebm/ebm-slip.js";
 import { AppError, BusinessError, NotFoundError } from "../../../utils/errors.js";
 import { verifyClientPin } from "../../clients/client-pin.js";
 import { expireCoupons, redeemCoupons } from "../../client-coupons/coupon-rules.js";
@@ -237,6 +238,7 @@ export class CouponSaleRepository {
           `The coupons and the payments add up to ${total.toString()}, but the sale is ${sale.amount.toString()}`,
           422, data);
       }
+      await assertEbmFree(tx, input.ebmSlipNo, { pos: sale.id });
       const account = await accountOfType(tx, siteId, "coupon");
       // The coupon part first, then what was collected for the rest.
       const paymentRows = [
@@ -275,6 +277,7 @@ export class CouponSaleRepository {
         where: { id: sale.id },
         data: {
           shiftId: rota.siteShiftId, comments: input.comments ?? null,
+          ...(input.ebmSlipNo ? { ebmSlipNo: input.ebmSlipNo } : {}),
           ...(input.appVersion ? { appVersion: input.appVersion } : {}),
           ...(input.printStatus !== undefined ? { printStatus: input.printStatus } : {}),
         },

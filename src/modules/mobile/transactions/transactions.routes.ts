@@ -74,6 +74,9 @@ const routes: FastifyPluginAsync = async (app) => {
   // After printing (or failing to print) the receipt of a confirmed sale.
   app.patch("/:code/print-status", { preHandler: [authenticateDevice] }, async (request) =>
     success(await service.printStatus(request, code(request.params))));
+  // The EBM (tax) receipt number, once its slip is printed.
+  app.patch("/:code/ebm", { preHandler: [authenticateDevice] }, async (request) =>
+    success(await service.ebm(request, code(request.params))));
 };
 
 export default routes;

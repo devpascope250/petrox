@@ -657,6 +657,13 @@ was printed: `printStatus` (`true`/`false`, as form data or JSON), `true` when l
 the sale; sending the same value again is harmless. A sale that is not confirmed gets
 `409 TRANSACTION_NOT_CONFIRMED`.
 
+**EBM number.** `PATCH /mobile/transactions/:code/ebm` with `ebmSlipNo` (form data or JSON, e.g.
+`SDC010193766/16113`) records the tax receipt number of a confirmed sale, coupon sales included, and
+returns the sale. Both confirms also take an optional `ebmSlipNo`, when the slip is printed first.
+Sending the same number again is harmless. `409 EBM_NUMBER_USED`: it is already on another sale — when
+one receipt covers two sales, send `Combined SDC010193766/16113` on the second. `409 EBM_ALREADY_SET`:
+the sale has another number; it is corrected on the web. Sales come back with `ebmSlipNo` (or `null`).
+
 | Status | Code | Meaning |
 |---|---|---|
 | 415 | `MULTIPART_REQUIRED` | The request was not sent as form data. |

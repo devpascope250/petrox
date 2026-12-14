@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
 import { idParamsSchema, parseInput } from "../../shared/validation/index.js";
+import { ebmBodySchema } from "../../shared/ebm/ebm-slip.js";
 import { FuelSaleService } from "./fuel-sale.service.js";
 import { FuelSaleRepository } from "./fuel-sale.repository.js";
 import { parseFuelSaleMultipart } from "./fuel-sale-upload.js";
@@ -42,6 +43,12 @@ const routes: FastifyPluginAsync = async (app) => {
     success(await service.list(parseInput(fuelSaleListQuerySchema, request.query), request.contextUser!)));
   app.get("/:id", { preHandler: [app.authenticate, read] }, async (request) =>
     success(await service.find(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
+  app.patch("/:id/ebm", { preHandler: [app.authenticate, app.authorize("fuel.sales.edit", "fuel.sales.manage")] }, async (request) => {
+    const { id } = parseInput(idParamsSchema, request.params), { ebmSlipNo } = parseInput(ebmBodySchema, request.body);
+    const sale = await service.setEbm(id, ebmSlipNo, request.contextUser!);
+    request.log.info({ userId: request.contextUser!.userId, fuelSaleId: id, ebmSlipNo }, "EBM number written on a fuel sale");
+    return success(sale);
+  });
   // JSON, or multipart when a payment carries its reference document.
   app.post("/", { preHandler: [app.authenticate, app.authorize("fuel.sales.create")] }, async (request, reply) => {
     const body = request.isMultipart()

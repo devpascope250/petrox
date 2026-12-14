@@ -1,7 +1,8 @@
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
-import { NotFoundError } from "../../utils/errors.js";
+import { assertEbmFree } from "../../shared/ebm/ebm-slip.js";
+import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { staticUrl } from "../../utils/static-url.js";
 import { CompanySettingsRepository } from "../company-settings/company-settings.repository.js";
 import { WALK_IN, type PosTransactionListQuery, type PosTransactionReportQuery } from "./pos-transaction.schema.js";
@@ -11,7 +12,7 @@ const physicalCard = { select: { id: true, cardNumber: true, serialNumber: true 
 
 /** A sale as a row of the report. */
 const rowSelect = {
-  id: true, transactionCode: true, status: true, platNumber: true,
+  id: true, transactionCode: true, status: true, platNumber: true, ebmSlipNo: true,
   quantity: true, unitPrice: true, amount: true, discountAmount: true, subsidyAmount: true,
   createdAt: true, confirmedAt: true,
   item: { select: { id: true, name: true } },
@@ -210,6 +211,7 @@ export class PosTransactionRepository {
       ...(search ? { OR: [
         { transactionCode: { contains: search } },
         { platNumber: { contains: search } },
+        { ebmSlipNo: { contains: search } },
         { client: { name: { contains: search } } },
         { cardCopy: { card: { cardNumber: { contains: search } } } },
         { cardCopy: { copyCard: { cardNumber: { contains: search } } } },
@@ -268,6 +270,16 @@ export class PosTransactionRepository {
     });
     if (!sale) throw new NotFoundError("Transaction");
     return this.presentDetail(sale);
+  }
+
+  /** Writes (or, with null, takes off) the EBM receipt number of a sale that was served. */
+  async setEbm(id: string, siteId: string | undefined, ebmSlipNo: string | null) {
+    const sale = await this.db.generalTransaction.findFirst({ where: { id, ...(siteId ? { siteId } : {}) }, select: { id: true, status: true } });
+    if (!sale) throw new NotFoundError("Transaction");
+    if (sale.status !== "confirmed") throw new BusinessError("TRANSACTION_NOT_CONFIRMED", `Only a confirmed sale has an EBM receipt; this one is ${sale.status}`);
+    await assertEbmFree(this.db, ebmSlipNo, { pos: id });
+    await this.db.generalTransaction.update({ where: { id }, data: { ebmSlipNo } });
+    return this.find(id, siteId);
   }
 
   private presentDetail(sale: Detail) {

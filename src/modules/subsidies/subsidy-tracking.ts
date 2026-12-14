@@ -84,7 +84,7 @@ export type TrackingFilter = {
 
 const candidateSelect = {
   id: true, clientId: true, itemId: true, siteId: true, cardCopyId: true, platNumber: true,
-  quantity: true, amount: true, subsidyId: true, subsidyRate: true, subsidyAmount: true, createdAt: true, confirmedAt: true,
+  quantity: true, amount: true, subsidyId: true, subsidyRate: true, subsidyAmount: true, createdAt: true, confirmedAt: true, ebmSlipNo: true,
 } satisfies Prisma.GeneralTransactionSelect;
 type Candidate = Prisma.GeneralTransactionGetPayload<{ select: typeof candidateSelect }>;
 
@@ -111,7 +111,7 @@ export async function classifySales(db: Db, filter: TrackingFilter): Promise<Cla
       ...(filter.siteId ? { siteId: filter.siteId } : {}),
       ...(filter.clientId ? { clientId: filter.clientId } : {}),
       ...(filter.itemId ? { itemId: filter.itemId } : {}),
-      ...(search ? { OR: [{ platNumber: { contains: search } }, { transactionCode: { contains: search } }] } : {}),
+      ...(search ? { OR: [{ platNumber: { contains: search } }, { transactionCode: { contains: search } }, { ebmSlipNo: { contains: search } }] } : {}),
       AND: [{ OR: [{ subsidyId: { not: null } }, { subsidyAmount: { gt: 0 } }, { clientId: { in: allowedClients } }] }],
     },
     select: candidateSelect,

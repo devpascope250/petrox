@@ -1,5 +1,6 @@
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import { assertEbmFree } from "../../shared/ebm/ebm-slip.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/pagination.js";
 import { discountColumns, presentDiscount, priceWithDiscount } from "../discounts/discount-rules.js";
@@ -12,7 +13,7 @@ const itemSelect = { select: { id: true, name: true, baseUnit: true } } as const
 
 /** A sale as the screens read it: where it was sold, for how much, and who was paid. */
 export const saleSelect = {
-  id: true, siteId: true, dateOn: true, quantity: true, unitPrice: true, amount: true, note: true, createdAt: true,
+  id: true, siteId: true, dateOn: true, quantity: true, unitPrice: true, amount: true, note: true, createdAt: true, ebmSlipNo: true,
   discountId: true, discountRate: true, discountUnit: true, discountAmount: true,
   subsidyId: true, subsidyRate: true, subsidyAmount: true,
   nozzle: { select: { id: true, name: true, nozzleCode: true } },
@@ -20,7 +21,8 @@ export const saleSelect = {
   shift: { select: { id: true, shift: { select: { id: true, name: true, startAt: true, endAt: true } } } },
   user: person,
   // The ledger row says which tank the litres came out of, and so which product.
-  cuveTransaction: { select: { cuve: { select: { id: true, name: true, item: itemSelect } } } },
+  // A sale from a POS carries its EBM number there.
+  cuveTransaction: { select: { cuve: { select: { id: true, name: true, item: itemSelect } }, generalTransaction: { select: { id: true, ebmSlipNo: true } } } },
   payments: {
     select: { id: true, amount: true, reference: true, referenceDocUrl: true,
       account: { select: { id: true, code: true, name: true, type: true } } },
@@ -31,6 +33,7 @@ export const saleSelect = {
 export function presentSale({ cuveTransaction, ...sale }: Prisma.FuelSaleGetPayload<{ select: typeof saleSelect }>) {
   return {
     ...sale,
+    ebmSlipNo: cuveTransaction?.generalTransaction?.ebmSlipNo ?? sale.ebmSlipNo,
     dateOn: fromDate(sale.dateOn),
     quantity: Number(sale.quantity),
     unitPrice: Number(sale.unitPrice),
@@ -198,6 +201,17 @@ export class FuelSaleRepository {
     return presentSale(sale);
   }
 
+  /** Writes the EBM receipt number where the sale keeps it: on its POS sale when it has one. */
+  async setEbm(id: string, siteId: string | undefined, ebmSlipNo: string | null) {
+    const sale = await this.db.fuelSale.findFirst({ where: { id, siteId }, select: { cuveTransaction: { select: { generalTransactionId: true } } } });
+    if (!sale) throw new NotFoundError("Fuel sale");
+    const pos = sale.cuveTransaction?.generalTransactionId;
+    await assertEbmFree(this.db, ebmSlipNo, { fuel: id, ...(pos ? { pos } : {}) });
+    if (pos) await this.db.generalTransaction.update({ where: { id: pos }, data: { ebmSlipNo } });
+    else await this.db.fuelSale.update({ where: { id }, data: { ebmSlipNo } });
+    return this.find(id, siteId);
+  }
+
   /**
    * Records fuel sold through a pump: the sale itself, one payment row per
    * account the money went to, and the ledger row that takes the litres out of
@@ -312,11 +326,12 @@ export class FuelSaleRepository {
           `${cuve.name} only holds ${current.balance.toString()}; cannot sell ${quantity.toString()}`);
       }
 
+      await assertEbmFree(tx, input.ebmSlipNo);
       const sale = await tx.fuelSale.create({
         data: {
           siteId: cuve.siteId, nozzleId, pumpId: pump.id, shiftId: input.shiftId ?? null,
           dateOn, quantity, unitPrice, amount, ...discountColumns(priced),
-          note: input.note || null, createdBy: userId,
+          note: input.note || null, ebmSlipNo: input.ebmSlipNo ?? null, createdBy: userId,
           payments: { create: input.payments.map((payment) => ({
             accountId: payment.accountId, amount: money(payment.amount), reference: payment.reference || null,
             referenceDocUrl: payment.referenceDocUrl ?? null,

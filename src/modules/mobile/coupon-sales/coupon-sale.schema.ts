@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { phoneSchema, pinSchema, uuidSchema } from "../../../shared/validation/index.js";
+import { ebmSlipSchema } from "../../../shared/ebm/ebm-slip.js";
 import { text, twoDecimals } from "../transactions/transactions.schema.js";
 
 /** Clients with coupons they can spend, searched by name, code or phone. */
@@ -74,6 +75,8 @@ export const confirmCouponSaleSchema = z.object({
   phone: phoneSchema.transform((value) => value.replace(/\s+/g, "")),
   pin: pinSchema,
   comments: text(500).optional().nullable(),
+  /** The EBM (tax) receipt number, when it is printed before confirming. */
+  ebmSlipNo: ebmSlipSchema.optional().nullable(),
   appVersion: text(50).optional().nullable(),
   printStatus: z.union([z.boolean(), z.enum(["true", "false"]).transform((value) => value === "true")]).optional(),
 }).strict();

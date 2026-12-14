@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ebmSlipSchema } from "../../shared/ebm/ebm-slip.js";
 import { exportablePaginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 
 /** A working day, "YYYY-MM-DD" — the same day the time table uses. */
@@ -46,6 +47,8 @@ export const createFuelSaleSchema = z.object({
    */
   amount: z.coerce.number("Amount must be a number").positive("Amount must be more than zero"),
   note: z.string().trim().max(190).optional(),
+  /** The EBM (tax) receipt number, when it is already printed. */
+  ebmSlipNo: z.preprocess((v) => (typeof v === "string" && !v.trim() ? undefined : v), ebmSlipSchema.optional()),
   payments: z.array(z.object({
     accountId: z.string().trim().min(1, "Choose an account"),
     amount: z.coerce.number("Amount must be a number").positive("Amount must be more than zero"),
