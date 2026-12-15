@@ -179,7 +179,8 @@ export class LubBaySales {
     if (paid.lessThan(net) && !body.clientId) {
       throw new BusinessError("LUBBAY_CREDIT_NEEDS_CLIENT", `${net.sub(paid).toString()} is unpaid — choose the client it is on credit to`);
     }
-    if (body.clientId && !(await this.db.client.findUnique({ where: { id: body.clientId }, select: { id: true } }))) throw new NotFoundError("Client");
+    // Any active registered client may buy at a site, as in the old system (its "allow bay selling" switch was never enforced).
+    if (body.clientId && !(await this.db.client.findFirst({ where: { id: body.clientId, status: true }, select: { id: true } }))) throw new NotFoundError("Active client");
     return { lines, total, discount, payments: body.payments };
   }
 

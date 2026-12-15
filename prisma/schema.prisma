@@ -157,79 +157,73 @@ model User {
   itemPrices                 ItemPrice[]
   generalTransactions        GeneralTransaction[]
 
-  backupsRequested             Backup[]                   @relation("BackupCreator")
-  backupsDownloaded            Backup[]                   @relation("BackupDownloader")
-  couponRedemptions            CouponRedemption[]         @relation("CouponRedeemer")
-  vehicleLocations             VehicleLocation[]
-  subsidies                    Subsidy[]
-  createdBypumpIndexes         PumpIndex[]                @relation("pumpIndexCreatedBy")
-  confirmedByPumpIndexes       PumpIndex[]                @relation("pumpIndexConfirmed")
-  attendedPumpIndexes          PumpIndex[]                @relation("pumpIndexAttendant")
-  pumpPlans                    PumpAttendantPlan[]        @relation("pumpPlanAttendant")
-  toleranceShares              ToleranceReportShare[]
-  clearancesRaised             ClearanceRequest[]         @relation("clearanceRaisedBy")
-  clearancesPaid               ClearanceRequest[]         @relation("clearancePaidBy")
-  clearanceTaxes               TaxClearance[]
-  clearanceAuthorizer          ClearanceAuthorizerMember?
-  pumpPlansCreated             PumpAttendantPlan[]        @relation("pumpPlanCreatedBy")
-  requisitionsRaised           Requisition[]              @relation("RequisitionRequestedBy")
-  requisitionsDecided          Requisition[]              @relation("RequisitionDecidedBy")
-  requisitionMoves             RequisitionTimeline[]      @relation("RequisitionTimelineActor")
-  b2bOrderApprovals            B2BOrderAuthorizer[]
-  quotationsCreated            Quotation[]                @relation("QuotationCreatedBy")
-  quotationsPaymentConfirmed   Quotation[]                @relation("QuotationPaymentConfirmedBy")
-  quotationPaymentsRecorded    QuotationPayment[]         @relation("QuotationPaymentRecordedBy")
-  quotationPaymentsDecided     QuotationPayment[]         @relation("QuotationPaymentDecidedBy")
-  paymentModesCreated          PaymentMode[]
-  b2bOrdersCreated             B2BOrder[]                 @relation("B2BOrderCreatedBy")
-  b2bOrdersDecided             B2BOrder[]                 @relation("B2BOrderDecidedBy")
-  lubBayPoPayments             LubBayPoPayment[]          @relation("LubBayPoPaymentCreator")
-  lubBayPoPaymentsCancelled    LubBayPoPayment[]          @relation("LubBayPoPaymentCanceller")
-  lubBayCountsCreated          LubBayCount[]              @relation("LubBayCountCreator")
-  lubBayCountsApproved         LubBayCount[]              @relation("LubBayCountApprover")
-  lubBayCountsCancelled        LubBayCount[]              @relation("LubBayCountCanceller")
-  lubBaySalesCreated           LubBaySale[]               @relation("LubBaySaleCreator")
-  lubBaySalesApproved          LubBaySale[]               @relation("LubBaySaleApprover")
-  lubBaySalesCancelled         LubBaySale[]               @relation("LubBaySaleCanceller")
-  lubBayReturnsCreated         LubBayTransferReturn[]     @relation("LubBayReturnCreator")
-  lubBayReturnsSent            LubBayTransferReturn[]     @relation("LubBayReturnSender")
-  lubBayReturnsReceived        LubBayTransferReturn[]     @relation("LubBayReturnReceiver")
-  lubBayReturnsCancelled       LubBayTransferReturn[]     @relation("LubBayReturnCanceller")
-  lubBayB2BQuotationsCreated   LubBayB2BQuotation[]       @relation("LubBayB2BQuotationCreator")
-  lubBayB2BQuotationsConfirmed LubBayB2BQuotation[]       @relation("LubBayB2BQuotationConfirmer")
-  lubBayB2BPaymentsCreated     LubBayB2BPayment[]         @relation("LubBayB2BPaymentCreator")
-  lubBayB2BPaymentsCancelled   LubBayB2BPayment[]         @relation("LubBayB2BPaymentCanceller")
-  lubBayB2BOrdersCreated       LubBayB2BOrder[]           @relation("LubBayB2BOrderCreator")
-  lubBayB2BOrdersDecided       LubBayB2BOrder[]           @relation("LubBayB2BOrderDecider")
-  lubBayRequisitionsCreated    LubBayRequisition[]        @relation("LubBayRequisitionCreator")
-  lubBayRequisitionsDecided    LubBayRequisition[]        @relation("LubBayRequisitionDecider")
-  lubBayRequisitionsCancelled  LubBayRequisition[]        @relation("LubBayRequisitionCanceller")
-  noticesSent                  Notice[]                   @relation("NoticeCreator")
-  notices                      NoticeRecipient[]
-  tankDipsCreated              TankDip[]                  @relation("TankDipCreator")
-  tankDipsUpdated              TankDip[]                  @relation("TankDipUpdater")
-  approvalDecisions            ApprovalDecision[]         @relation("ApprovalDecisionUser")
-  approvalLinks                ApprovalLink[]             @relation("ApprovalLinkUser")
-  walletDeposits               WalletDeposit[]            @relation("WalletDepositCreator")
-  invoicesCreated              ClientInvoice[]            @relation("ClientInvoiceCreator")
-  invoiceLinesRejected         ClientInvoiceLine[]        @relation("ClientInvoiceLineRejecter")
-  invoicePaymentsCreated       ClientInvoicePayment[]     @relation("ClientInvoicePaymentCreator")
-  fleetOrdersCreated           FleetOrder[]               @relation("FleetOrderCreator")
-  fleetOrdersApproved          FleetOrder[]               @relation("FleetOrderApprover")
-  fleetOrdersCancelled         FleetOrder[]               @relation("FleetOrderCanceller")
-  fleetOrderFills              FleetOrderFill[]           @relation("FleetOrderFillServer")
-  expensesCreated              Expense[]                  @relation("ExpenseCreator")
-  expensePaymentsRecorded      ExpensePayment[]           @relation("ExpensePaymentRecorder")
-  cashReportsDecided           CashReport[]               @relation("CashReportDecider")
-  cashReportsReported          CashReport[]               @relation("CashReportReporter")
-  stationTakingsDecided        StationTaking[]            @relation("StationTakingDecider")
-  stationTakingsRecorded       StationTaking[]            @relation("StationTakingRecorder")
-  skipDatesCreated             SiteSkipDate[]             @relation("SkipDateCreator")
-  attendantLosses              AttendantLoss[]            @relation("AttendantLossAttendant")
-  attendantLossesDecided       AttendantLoss[]            @relation("AttendantLossDecider")
-  attendantLossesCreated       AttendantLoss[]            @relation("AttendantLossCreator")
-  cardApplicationsDecided      CardApplication[]          @relation("CardApplicationDecider")
-  cardApplicationsCreated      CardApplication[]          @relation("CardApplicationCreator")
+  backupsRequested            Backup[]                   @relation("BackupCreator")
+  backupsDownloaded           Backup[]                   @relation("BackupDownloader")
+  couponRedemptions           CouponRedemption[]         @relation("CouponRedeemer")
+  vehicleLocations            VehicleLocation[]
+  subsidies                   Subsidy[]
+  createdBypumpIndexes        PumpIndex[]                @relation("pumpIndexCreatedBy")
+  confirmedByPumpIndexes      PumpIndex[]                @relation("pumpIndexConfirmed")
+  attendedPumpIndexes         PumpIndex[]                @relation("pumpIndexAttendant")
+  pumpPlans                   PumpAttendantPlan[]        @relation("pumpPlanAttendant")
+  toleranceShares             ToleranceReportShare[]
+  clearancesRaised            ClearanceRequest[]         @relation("clearanceRaisedBy")
+  clearancesPaid              ClearanceRequest[]         @relation("clearancePaidBy")
+  clearanceTaxes              TaxClearance[]
+  clearanceAuthorizer         ClearanceAuthorizerMember?
+  pumpPlansCreated            PumpAttendantPlan[]        @relation("pumpPlanCreatedBy")
+  requisitionsRaised          Requisition[]              @relation("RequisitionRequestedBy")
+  requisitionsDecided         Requisition[]              @relation("RequisitionDecidedBy")
+  requisitionMoves            RequisitionTimeline[]      @relation("RequisitionTimelineActor")
+  b2bOrderApprovals           B2BOrderAuthorizer[]
+  quotationsCreated           Quotation[]                @relation("QuotationCreatedBy")
+  quotationsPaymentConfirmed  Quotation[]                @relation("QuotationPaymentConfirmedBy")
+  quotationPaymentsRecorded   QuotationPayment[]         @relation("QuotationPaymentRecordedBy")
+  quotationPaymentsDecided    QuotationPayment[]         @relation("QuotationPaymentDecidedBy")
+  paymentModesCreated         PaymentMode[]
+  b2bOrdersCreated            B2BOrder[]                 @relation("B2BOrderCreatedBy")
+  b2bOrdersDecided            B2BOrder[]                 @relation("B2BOrderDecidedBy")
+  lubBayPoPayments            LubBayPoPayment[]          @relation("LubBayPoPaymentCreator")
+  lubBayPoPaymentsCancelled   LubBayPoPayment[]          @relation("LubBayPoPaymentCanceller")
+  lubBayCountsCreated         LubBayCount[]              @relation("LubBayCountCreator")
+  lubBayCountsApproved        LubBayCount[]              @relation("LubBayCountApprover")
+  lubBayCountsCancelled       LubBayCount[]              @relation("LubBayCountCanceller")
+  lubBaySalesCreated          LubBaySale[]               @relation("LubBaySaleCreator")
+  lubBaySalesApproved         LubBaySale[]               @relation("LubBaySaleApprover")
+  lubBaySalesCancelled        LubBaySale[]               @relation("LubBaySaleCanceller")
+  lubBayReturnsCreated        LubBayTransferReturn[]     @relation("LubBayReturnCreator")
+  lubBayReturnsSent           LubBayTransferReturn[]     @relation("LubBayReturnSender")
+  lubBayReturnsReceived       LubBayTransferReturn[]     @relation("LubBayReturnReceiver")
+  lubBayReturnsCancelled      LubBayTransferReturn[]     @relation("LubBayReturnCanceller")
+  lubBayRequisitionsCreated   LubBayRequisition[]        @relation("LubBayRequisitionCreator")
+  lubBayRequisitionsDecided   LubBayRequisition[]        @relation("LubBayRequisitionDecider")
+  lubBayRequisitionsCancelled LubBayRequisition[]        @relation("LubBayRequisitionCanceller")
+  noticesSent                 Notice[]                   @relation("NoticeCreator")
+  notices                     NoticeRecipient[]
+  tankDipsCreated             TankDip[]                  @relation("TankDipCreator")
+  tankDipsUpdated             TankDip[]                  @relation("TankDipUpdater")
+  approvalDecisions           ApprovalDecision[]         @relation("ApprovalDecisionUser")
+  approvalLinks               ApprovalLink[]             @relation("ApprovalLinkUser")
+  walletDeposits              WalletDeposit[]            @relation("WalletDepositCreator")
+  invoicesCreated             ClientInvoice[]            @relation("ClientInvoiceCreator")
+  invoiceLinesRejected        ClientInvoiceLine[]        @relation("ClientInvoiceLineRejecter")
+  invoicePaymentsCreated      ClientInvoicePayment[]     @relation("ClientInvoicePaymentCreator")
+  fleetOrdersCreated          FleetOrder[]               @relation("FleetOrderCreator")
+  fleetOrdersApproved         FleetOrder[]               @relation("FleetOrderApprover")
+  fleetOrdersCancelled        FleetOrder[]               @relation("FleetOrderCanceller")
+  fleetOrderFills             FleetOrderFill[]           @relation("FleetOrderFillServer")
+  expensesCreated             Expense[]                  @relation("ExpenseCreator")
+  expensePaymentsRecorded     ExpensePayment[]           @relation("ExpensePaymentRecorder")
+  cashReportsDecided          CashReport[]               @relation("CashReportDecider")
+  cashReportsReported         CashReport[]               @relation("CashReportReporter")
+  stationTakingsDecided       StationTaking[]            @relation("StationTakingDecider")
+  stationTakingsRecorded      StationTaking[]            @relation("StationTakingRecorder")
+  skipDatesCreated            SiteSkipDate[]             @relation("SkipDateCreator")
+  attendantLosses             AttendantLoss[]            @relation("AttendantLossAttendant")
+  attendantLossesDecided      AttendantLoss[]            @relation("AttendantLossDecider")
+  attendantLossesCreated      AttendantLoss[]            @relation("AttendantLossCreator")
+  cardApplicationsDecided     CardApplication[]          @relation("CardApplicationDecider")
+  cardApplicationsCreated     CardApplication[]          @relation("CardApplicationCreator")
 
   @@index([roleId])
   @@index([siteId])
@@ -404,33 +398,31 @@ model Item {
   baseUnit  Unit?      @relation(fields: [baseUnitId], references: [id], onDelete: SetNull)
   itemUnits ItemUnit[]
 
-  itemClass               Item?                      @relation("ItemHierarchy", fields: [parentId], references: [id])
-  items                   Item[]                     @relation("ItemHierarchy")
-  orders                  Order[]
-  stock                   Stock[]
-  centralStocks           CentralStock[]
-  cuves                   TblCuve[]
-  toleranceRates          ItemToleranceRate[]
-  clientCars              ClientCar[]
-  generalTransactions     GeneralTransaction[]
-  subsidies               Subsidy[]
-  pumpIndexes             PumpIndex[]
-  clearanceRequests       ClearanceRequest[]
-  requisitionLines        RequisitionLine[]
-  quotationLines          QuotationLine[]
-  b2bOrderLines           B2BOrderLine[]
-  siteItems               SiteItem[]
-  lubBayReceiptLines      LubBayReceiptLine[]        @relation("LubBayReceiptLineItem")
-  lubBayBatches           LubBayBatch[]              @relation("LubBayBatchItem")
-  lubBaySiteStocks        LubBaySiteStock[]          @relation("LubBaySiteStockItem")
-  lubBayTransferLines     LubBayTransferLine[]       @relation("LubBayTransferLineItem")
-  lubBayStockMoves        LubBayStockMove[]          @relation("LubBayStockMoveItem")
-  lubBayCountLines        LubBayCountLine[]          @relation("LubBayCountLineItem")
-  lubBaySaleLines         LubBaySaleLine[]           @relation("LubBaySaleLineItem")
-  lubBayReturnLines       LubBayTransferReturnLine[] @relation("LubBayReturnLineItem")
-  lubBayB2BQuotationLines LubBayB2BQuotationLine[]   @relation("LubBayB2BQuotationLineItem")
-  lubBayB2BOrderLines     LubBayB2BOrderLine[]       @relation("LubBayB2BOrderLineItem")
-  lubBayRequisitionLines  LubBayRequisitionLine[]    @relation("LubBayRequisitionLineItem")
+  itemClass              Item?                      @relation("ItemHierarchy", fields: [parentId], references: [id])
+  items                  Item[]                     @relation("ItemHierarchy")
+  orders                 Order[]
+  stock                  Stock[]
+  centralStocks          CentralStock[]
+  cuves                  TblCuve[]
+  toleranceRates         ItemToleranceRate[]
+  clientCars             ClientCar[]
+  generalTransactions    GeneralTransaction[]
+  subsidies              Subsidy[]
+  pumpIndexes            PumpIndex[]
+  clearanceRequests      ClearanceRequest[]
+  requisitionLines       RequisitionLine[]
+  quotationLines         QuotationLine[]
+  b2bOrderLines          B2BOrderLine[]
+  siteItems              SiteItem[]
+  lubBayReceiptLines     LubBayReceiptLine[]        @relation("LubBayReceiptLineItem")
+  lubBayBatches          LubBayBatch[]              @relation("LubBayBatchItem")
+  lubBaySiteStocks       LubBaySiteStock[]          @relation("LubBaySiteStockItem")
+  lubBayTransferLines    LubBayTransferLine[]       @relation("LubBayTransferLineItem")
+  lubBayStockMoves       LubBayStockMove[]          @relation("LubBayStockMoveItem")
+  lubBayCountLines       LubBayCountLine[]          @relation("LubBayCountLineItem")
+  lubBaySaleLines        LubBaySaleLine[]           @relation("LubBaySaleLineItem")
+  lubBayReturnLines      LubBayTransferReturnLine[] @relation("LubBayReturnLineItem")
+  lubBayRequisitionLines LubBayRequisitionLine[]    @relation("LubBayRequisitionLineItem")
 
   @@index([id])
   @@index([parentId])
@@ -463,20 +455,18 @@ model ItemUnit {
   updatedAt      DateTime   @updatedAt
   status         StatusType @default(active)
 
-  item                    Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  unit                    Unit                       @relation(fields: [unitId], references: [id], onDelete: Cascade)
-  itemPrices              ItemPrice[]
-  lubBayReceiptLines      LubBayReceiptLine[]        @relation("LubBayReceiptLineUnit")
-  lubBayTransferLines     LubBayTransferLine[]       @relation("LubBayTransferLineUnit")
-  lubBayOrderPrices       LubBayOrderPrice[]         @relation("LubBayOrderPriceUnit")
-  siteItemPrices          SiteItemPrice[]            @relation("SiteItemPriceUnit")
-  lubBayBatches           LubBayBatch[]              @relation("LubBayBatchUnit")
-  lubBayCountLines        LubBayCountLine[]          @relation("LubBayCountLineUnit")
-  lubBaySaleLines         LubBaySaleLine[]           @relation("LubBaySaleLineUnit")
-  lubBayReturnLines       LubBayTransferReturnLine[] @relation("LubBayReturnLineUnit")
-  lubBayB2BQuotationLines LubBayB2BQuotationLine[]   @relation("LubBayB2BQuotationLineUnit")
-  lubBayB2BOrderLines     LubBayB2BOrderLine[]       @relation("LubBayB2BOrderLineUnit")
-  lubBayRequisitionLines  LubBayRequisitionLine[]    @relation("LubBayRequisitionLineUnit")
+  item                   Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  unit                   Unit                       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  itemPrices             ItemPrice[]
+  lubBayReceiptLines     LubBayReceiptLine[]        @relation("LubBayReceiptLineUnit")
+  lubBayTransferLines    LubBayTransferLine[]       @relation("LubBayTransferLineUnit")
+  lubBayOrderPrices      LubBayOrderPrice[]         @relation("LubBayOrderPriceUnit")
+  siteItemPrices         SiteItemPrice[]            @relation("SiteItemPriceUnit")
+  lubBayBatches          LubBayBatch[]              @relation("LubBayBatchUnit")
+  lubBayCountLines       LubBayCountLine[]          @relation("LubBayCountLineUnit")
+  lubBaySaleLines        LubBaySaleLine[]           @relation("LubBaySaleLineUnit")
+  lubBayReturnLines      LubBayTransferReturnLine[] @relation("LubBayReturnLineUnit")
+  lubBayRequisitionLines LubBayRequisitionLine[]    @relation("LubBayRequisitionLineUnit")
 
   @@unique([unitId, itemId])
   @@index([id])
@@ -3446,7 +3436,6 @@ model PaymentMode {
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   payments          QuotationPayment[]
-  lubBayB2BPayments LubBayB2BPayment[]
 }
 
 /// What a row on a quotation's payments is. Append only.
@@ -3525,8 +3514,6 @@ enum ApprovalType {
   LUBBAY_COUNT
   /// Bay sales: a sale takes stock only when approved.
   LUBBAY_SALE
-  /// LubBay B2B orders: approving one takes the goods off central.
-  LUBBAY_B2B
   /// LubBay requisitions: a site's request, approved (quantities may be changed) or rejected.
   LUBBAY_REQUISITION
   /// Wallet deposits (the old "top-ups"): Primary → Secondary → Final, as in the old system; credited at Final.
@@ -3771,7 +3758,6 @@ model LubBayBatch {
   moves          LubBayStockMove[]
   salePicks      LubBaySalePick[]
   returnPicks    LubBayTransferReturnPick[]
-  b2bPicks       LubBayB2BOrderPick[]
 
   @@index([itemId, expirationDate])
   @@index([parentBatchId])
@@ -3908,8 +3894,6 @@ enum LubBayMoveKind {
   returnIn
   /// Sent back but did not reach central: recorded, moves no balance.
   returnShort
-  /// A LubBay B2B order approved: out of central (negative).
-  b2bSale
 }
 
 /// The ledger: every change to a batch at central or at a site. Balances on
@@ -3941,9 +3925,6 @@ model LubBayStockMove {
   /// A transfer return: out at the site when sent, in at central when received.
   transferReturnId String?
   transferReturn   LubBayTransferReturn? @relation(fields: [transferReturnId], references: [id])
-  /// A LubBay B2B order approved: out of central.
-  b2bOrderId       String?
-  b2bOrder         LubBayB2BOrder?       @relation(fields: [b2bOrderId], references: [id])
 
   @@index([level, itemId, createdAt])
   @@index([siteId, itemId, createdAt])
@@ -4277,183 +4258,6 @@ model LubBayTransferReturnPick {
   quantity Decimal                  @db.Decimal(18, 2)
   /// What of it reached central. Empty until received.
   received Decimal?                 @db.Decimal(18, 2)
-
-  @@index([lineId])
-  @@index([batchId])
-}
-
-// ─── LubBay B2B ──────────────────────────────────────────────────────────────
-// Lubricants sold to other companies from central stock — the PSS B2B flow
-// with its own clients: a quotation, paid in full before anything goes (no
-// credit), then an order a LubBay B2B approver approves, which takes the goods
-// off central soonest expiry first.
-
-/// A company buying lubricants. Its own list, apart from the PSS B2B clients.
-model LubBayB2BClient {
-  id         String               @id @default(uuid())
-  name       String
-  /// Unique, so the same company cannot be entered twice under two spellings.
-  tinNumber  String               @unique
-  location   String
-  address    String?
-  phone      String?
-  email      String?
-  status     StatusType           @default(active)
-  createdAt  DateTime             @default(now())
-  updatedAt  DateTime             @updatedAt
-  quotations LubBayB2BQuotation[]
-  orders     LubBayB2BOrder[]
-
-  @@index([name])
-}
-
-/// What we offered a LubBay B2B client. `accepted` once its order is made.
-model LubBayB2BQuotation {
-  id                 String                   @id @default(uuid())
-  /// `LBQ-2026-0001`, gap-free within the year.
-  quotationNo        String                   @unique
-  clientId           String
-  client             LubBayB2BClient          @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  dateDone           DateTime                 @db.Date
-  /// Copied from the `Currency` catalogue by code, never referenced.
-  currencyCode       String?
-  status             QuotationStatus          @default(draft)
-  note               String?                  @db.Text
-  createdBy          String
-  creator            User                     @relation("LubBayB2BQuotationCreator", fields: [createdBy], references: [id])
-  /// Who confirmed payments cover the total, and when. Only then may the order be made.
-  paymentConfirmedBy String?
-  paymentConfirmer   User?                    @relation("LubBayB2BQuotationConfirmer", fields: [paymentConfirmedBy], references: [id])
-  paymentConfirmedAt DateTime?
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
-  lines              LubBayB2BQuotationLine[]
-  payments           LubBayB2BPayment[]
-  orders             LubBayB2BOrder[]
-
-  @@index([clientId])
-  @@index([status, createdAt])
-  @@index([createdAt])
-}
-
-/// One product on a quotation, in a pack, priced per pack. `totalPrice` is worked out, never typed.
-model LubBayB2BQuotationLine {
-  id           String             @id @default(uuid())
-  quotationId  String
-  quotation    LubBayB2BQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  itemId       String
-  item         Item               @relation("LubBayB2BQuotationLineItem", fields: [itemId], references: [id])
-  itemUnitId   String
-  itemUnit     ItemUnit           @relation("LubBayB2BQuotationLineUnit", fields: [itemUnitId], references: [id])
-  quantity     Decimal            @db.Decimal(18, 2)
-  factor       Int
-  baseQuantity Decimal            @db.Decimal(18, 2)
-  unitPrice    Decimal            @db.Decimal(18, 2)
-  totalPrice   Decimal            @db.Decimal(18, 2)
-
-  @@index([quotationId])
-  @@index([itemId])
-}
-
-enum LubBayB2BPaymentStatus {
-  recorded
-  /// Withdrawn as a mistake, with a reason. Kept, never deleted.
-  cancelled
-}
-
-/// Money received against a LubBay quotation, with its proof. Never edited:
-/// a mistake is cancelled with a reason and recorded again.
-model LubBayB2BPayment {
-  id           String                 @id @default(uuid())
-  quotationId  String
-  quotation    LubBayB2BQuotation     @relation(fields: [quotationId], references: [id])
-  status       LubBayB2BPaymentStatus @default(recorded)
-  modeId       String
-  mode         PaymentMode            @relation(fields: [modeId], references: [id])
-  /// Copied, so renaming a mode never rewrites how something was paid.
-  modeName     String
-  amount       Decimal                @db.Decimal(18, 2)
-  currencyCode String?
-  paidOn       DateTime               @db.Date
-  reference    String?
-  proofUrl     String                 @db.Text
-  note         String?                @db.Text
-  createdBy    String
-  recorder     User                   @relation("LubBayB2BPaymentCreator", fields: [createdBy], references: [id])
-  createdAt    DateTime               @default(now())
-  cancelledBy  String?
-  canceller    User?                  @relation("LubBayB2BPaymentCanceller", fields: [cancelledBy], references: [id])
-  cancelledAt  DateTime?
-  cancelReason String?                @db.Text
-
-  @@index([quotationId])
-  @@index([modeId])
-}
-
-/// Goods going out to a LubBay B2B client, made from a quotation whose payment
-/// was confirmed; its lines and prices are copied from it. Approving takes them
-/// off central. A refused or cancelled order gives the quotation back, so
-/// another order can be made from it.
-model LubBayB2BOrder {
-  id              String               @id @default(uuid())
-  /// `LBO-2026-0001`, gap-free within the year.
-  orderNo         String               @unique
-  quotationId     String
-  quotation       LubBayB2BQuotation   @relation(fields: [quotationId], references: [id], onDelete: Restrict)
-  clientId        String
-  client          LubBayB2BClient      @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  currencyCode    String?
-  status          B2BOrderStatus       @default(pending)
-  /// Who takes the goods: printed on the delivery note.
-  deliveredTo     String?
-  vehiclePlate    String?
-  note            String?              @db.Text
-  createdBy       String
-  creator         User                 @relation("LubBayB2BOrderCreator", fields: [createdBy], references: [id])
-  decidedBy       String?
-  decider         User?                @relation("LubBayB2BOrderDecider", fields: [decidedBy], references: [id])
-  decidedAt       DateTime?
-  /// Why it was refused or cancelled.
-  decisionComment String?              @db.Text
-  createdAt       DateTime             @default(now())
-  updatedAt       DateTime             @updatedAt
-  lines           LubBayB2BOrderLine[]
-  moves           LubBayStockMove[]
-
-  @@index([quotationId])
-  @@index([clientId])
-  @@index([status, createdAt])
-  @@index([createdAt])
-}
-
-model LubBayB2BOrderLine {
-  id           String               @id @default(uuid())
-  orderId      String
-  order        LubBayB2BOrder       @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  itemId       String
-  item         Item                 @relation("LubBayB2BOrderLineItem", fields: [itemId], references: [id])
-  itemUnitId   String
-  itemUnit     ItemUnit             @relation("LubBayB2BOrderLineUnit", fields: [itemUnitId], references: [id])
-  quantity     Decimal              @db.Decimal(18, 2)
-  factor       Int
-  /// What is taken off central, in the base measure, on `itemUnit`.
-  baseQuantity Decimal              @db.Decimal(18, 2)
-  unitPrice    Decimal              @db.Decimal(18, 2)
-  totalPrice   Decimal              @db.Decimal(18, 2)
-  picks        LubBayB2BOrderPick[]
-
-  @@index([orderId])
-  @@index([itemId])
-}
-
-/// The central batch an approved line was taken from, in the base measure.
-model LubBayB2BOrderPick {
-  id       String             @id @default(uuid())
-  lineId   String
-  line     LubBayB2BOrderLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
-  batchId  String
-  batch    LubBayBatch        @relation(fields: [batchId], references: [id])
-  quantity Decimal            @db.Decimal(18, 2)
 
   @@index([lineId])
   @@index([batchId])

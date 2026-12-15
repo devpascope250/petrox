@@ -9,19 +9,19 @@ import { orderSellingPricesOf } from "./lubbay-order-prices.js";
 import type { StockStatusQuery } from "./lubbay.schema.js";
 
 type Kind = "receipt" | "transferOut" | "transferIn" | "transferShort" | "transferReturn" | "sale" | "saleReturn"
-  | "countAdjust" | "packOpenOut" | "packOpenIn" | "returnOut" | "returnIn" | "returnShort" | "b2bSale";
+  | "countAdjust" | "packOpenOut" | "packOpenIn" | "returnOut" | "returnIn" | "returnShort";
 /**
  * Which column each ledger kind feeds. A shortfall is a record, not a
  * movement. In / Out / Sold are amounts; Adjust is signed — a count's
  * difference, and a pack opened at a site (the pack out, its contents in).
  * A cancelled sale gives back what it sold. Returned is a transfer sent back:
  * out of a site when sent (a cancelled one comes back off it), into central
- * when received. A B2B order is sold at central.
+ * when received.
  */
 const COLUMN: Record<Kind, "in" | "out" | "sold" | "adjust" | "returned" | null> = {
   receipt: "in", transferReturn: "in", transferIn: "in", transferOut: "out", sale: "sold", saleReturn: "sold",
   countAdjust: "adjust", packOpenOut: "adjust", packOpenIn: "adjust", transferShort: null,
-  returnOut: "returned", returnIn: "returned", returnShort: null, b2bSale: "sold",
+  returnOut: "returned", returnIn: "returned", returnShort: null,
 };
 const NOTES = ["transferShort", "returnShort"] as const;
 const round = (n: number) => Math.round(n * 100) / 100;

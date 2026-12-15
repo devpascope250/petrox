@@ -18,8 +18,6 @@ import { pisteSheetData, renderPisteSheet } from "./sheets/piste-sheet.js";
 import { clientLoans, salesByDay } from "./sheets/monthly-days.js";
 import { LubBayTransferReturns } from "./lubbay-transfer-returns.js";
 import { LubBayRequisitions } from "./lubbay-requisitions.js";
-import { LubBayB2BClients, LubBayB2BOrders, LubBayB2BQuotations } from "./lubbay-b2b.js";
-import { readPaymentForm } from "../b2b/quotation-payments.js";
 import { documentUrl } from "../../utils/static-url.js";
 import {
   cancelBodySchema, deliverBodySchema, listQuerySchema, orderPriceBodySchema,
@@ -30,8 +28,6 @@ import {
   saleBodySchema, saleListQuerySchema,
   transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema, itemSalesReportQuerySchema, dailySalesReportQuerySchema, loansReportQuerySchema,
   returnBodySchema, returnReceiveBodySchema, requisitionBodySchema, requisitionApproveSchema,
-  b2bClientBodySchema, b2bClientListQuerySchema, b2bListQuerySchema, b2bQuotationBodySchema, b2bQuotationStatusSchema,
-  b2bPaymentBodySchema, b2bOrderBodySchema, b2bReportQuerySchema,
 } from "./lubbay.schema.js";
 import { z } from "zod";
 
@@ -278,66 +274,4 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await returns.receive(id(request), parseInput(returnReceiveBodySchema, request.body), request.contextUser!)));
   app.post("/transfer-returns/:id/cancel", { preHandler: [app.authenticate, app.authorize("lubbay.transfer.returns.create", "lubbay.transfer.returns.edit", "lubbay.transfer.returns.manage")] }, async (request) =>
     success(await returns.cancel(id(request), parseInput(cancelBodySchema, request.body).reason, request.contextUser!)));
-
-  // LubBay B2B: its own clients; quotation → paid in full with proof → confirmed → order → approver takes it off central.
-  const b2bClients = new LubBayB2BClients(app.prisma);
-  const b2bQuotations = new LubBayB2BQuotations(app.prisma);
-  const b2bOrders = new LubBayB2BOrders(app.prisma);
-  const withProof = <T extends { payments: Array<{ proofUrl: string | null }> }>(row: T) =>
-    ({ ...row, payments: row.payments.map((p) => ({ ...p, proofUrl: documentUrl(app.config, p.proofUrl) })) });
-
-  const clientRead = app.authorize("lubbay.b2b.clients.read", "lubbay.b2b.clients.manage");
-  app.get("/b2b/clients", { preHandler: [app.authenticate, clientRead] }, async (request) =>
-    success(await b2bClients.list(parseInput(b2bClientListQuerySchema, request.query))));
-  app.post("/b2b/clients", { preHandler: [app.authenticate, app.authorize("lubbay.b2b.clients.create", "lubbay.b2b.clients.manage")] }, async (request, reply) =>
-    created(reply, await b2bClients.create(parseInput(b2bClientBodySchema, request.body))));
-  app.put("/b2b/clients/:id", { preHandler: [app.authenticate, app.authorize("lubbay.b2b.clients.edit", "lubbay.b2b.clients.manage")] }, async (request) =>
-    success(await b2bClients.update(id(request), parseInput(b2bClientBodySchema, request.body))));
-  app.put("/b2b/clients/:id/status", { preHandler: [app.authenticate, app.authorize("lubbay.b2b.clients.edit", "lubbay.b2b.clients.manage")] }, async (request) =>
-    success(await b2bClients.toggle(id(request))));
-
-  const quotationRead = app.authorize("lubbay.b2b.quotations.read", "lubbay.b2b.quotations.payment", "lubbay.b2b.quotations.manage",
-    "lubbay.b2b.orders.create", "lubbay.b2b.orders.manage");
-  const quotationWrite = app.authorize("lubbay.b2b.quotations.create", "lubbay.b2b.quotations.manage");
-  const quotationEdit = app.authorize("lubbay.b2b.quotations.edit", "lubbay.b2b.quotations.manage");
-  const quotationPay = app.authorize("lubbay.b2b.quotations.payment", "lubbay.b2b.quotations.manage");
-  app.get("/b2b/options", { preHandler: [app.authenticate, quotationRead] }, async () => success(await b2bQuotations.options()));
-  app.get("/b2b/quotations", { preHandler: [app.authenticate, quotationRead] }, async (request) => {
-    const page = await b2bQuotations.list(parseInput(b2bListQuerySchema, request.query));
-    return success({ ...page, items: page.items.map(withProof) });
-  });
-  app.get("/b2b/quotations/:id", { preHandler: [app.authenticate, quotationRead] }, async (request) =>
-    success(withProof(await b2bQuotations.find(id(request)))));
-  app.post("/b2b/quotations", { preHandler: [app.authenticate, quotationWrite] }, async (request, reply) =>
-    created(reply, withProof(await b2bQuotations.create(parseInput(b2bQuotationBodySchema, request.body), user(request)))));
-  app.put("/b2b/quotations/:id", { preHandler: [app.authenticate, quotationEdit] }, async (request) =>
-    success(withProof(await b2bQuotations.update(id(request), parseInput(b2bQuotationBodySchema, request.body)))));
-  app.post("/b2b/quotations/:id/status", { preHandler: [app.authenticate, quotationEdit] }, async (request) =>
-    success(withProof(await b2bQuotations.changeStatus(id(request), parseInput(b2bQuotationStatusSchema, request.body)))));
-  // Multipart, with the proof as `proof`.
-  app.post("/b2b/quotations/:id/payments", { preHandler: [app.authenticate, quotationPay] }, async (request, reply) => {
-    const { fields, proofUrl } = await readPaymentForm(request);
-    return created(reply, withProof(await b2bQuotations.pay(id(request), parseInput(b2bPaymentBodySchema, fields), proofUrl, user(request))));
-  });
-  app.post("/b2b/payments/:id/cancel", { preHandler: [app.authenticate, quotationPay] }, async (request) =>
-    success(withProof(await b2bQuotations.cancelPayment(id(request), parseInput(cancelBodySchema, request.body).reason, user(request)))));
-  app.post("/b2b/quotations/:id/confirm-payment", { preHandler: [app.authenticate, quotationPay] }, async (request) =>
-    success(withProof(await b2bQuotations.confirmPayment(id(request), user(request)))));
-
-  const orderRead = app.authorize("lubbay.b2b.orders.read", "lubbay.b2b.orders.create", "lubbay.b2b.orders.manage");
-  const orderEdit = app.authorize("lubbay.b2b.orders.edit", "lubbay.b2b.orders.manage");
-  app.get("/b2b/orders", { preHandler: [app.authenticate, orderRead] }, async (request) =>
-    success(await b2bOrders.list(parseInput(b2bListQuerySchema, request.query))));
-  app.get("/b2b/orders/:id", { preHandler: [app.authenticate, orderRead] }, async (request) => success(await b2bOrders.find(id(request))));
-  app.post("/b2b/orders", { preHandler: [app.authenticate, app.authorize("lubbay.b2b.orders.create", "lubbay.b2b.orders.manage")] }, async (request, reply) =>
-    created(reply, await b2bOrders.create(parseInput(b2bOrderBodySchema, request.body), user(request))));
-  // Approving and refusing are checked against ModuleApprover LUBBAY_B2B inside, not against a permission.
-  app.post("/b2b/orders/:id/approve", { preHandler: [app.authenticate, orderRead] }, async (request) =>
-    success(await b2bOrders.approve(id(request), user(request))));
-  app.post("/b2b/orders/:id/reject", { preHandler: [app.authenticate, orderRead] }, async (request) =>
-    success(await b2bOrders.close(id(request), "rejected", parseInput(cancelBodySchema, request.body).reason, user(request))));
-  app.post("/b2b/orders/:id/cancel", { preHandler: [app.authenticate, orderEdit] }, async (request) =>
-    success(await b2bOrders.close(id(request), "cancelled", parseInput(cancelBodySchema, request.body).reason, user(request))));
-  app.get("/b2b/report", { preHandler: [app.authenticate, app.authorize("lubbay.b2b.reports.read", "lubbay.b2b.reports.manage")] }, async (request) =>
-    success(await b2bOrders.report(parseInput(b2bReportQuerySchema, request.query))));
 };

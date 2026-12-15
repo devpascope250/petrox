@@ -234,14 +234,6 @@ export const MODULE_TREE: ModuleNode[] = [
     { code: "LUBBAY_TRANSFER_RETURNS", name: "Transfer Returns", icon: "Undo2", prefix: "lubbay.transfer.returns", extraActions: ["receive"] },
     { code: "LUBBAY_SALES", name: "Selling Items", icon: "ShoppingCart", prefix: "lubbay.sales" },
     { code: "LUBBAY_REPORTS", name: "Main stock report", icon: "FileChartColumn", prefix: "lubbay.reports" },
-    // Lubricants sold to other companies from central, with their own clients. Paid before
-    // anything goes; `payment` records and confirms it. Orders are approved by LUBBAY_B2B approvers.
-    { code: "LUBBAY_B2B", name: "LubBay B2B", icon: "Handshake", children: [
-      { code: "LUBBAY_B2B_CLIENTS", name: "B2B Clients", icon: "Building", prefix: "lubbay.b2b.clients" },
-      { code: "LUBBAY_B2B_QUOTATIONS", name: "Quotations", icon: "FileText", prefix: "lubbay.b2b.quotations", extraActions: ["payment"] },
-      { code: "LUBBAY_B2B_ORDERS", name: "B2B Orders", icon: "ArrowRightLeft", prefix: "lubbay.b2b.orders" },
-      { code: "LUBBAY_B2B_REPORT", name: "B2B Sales Report", icon: "FileChartColumn", prefix: "lubbay.b2b.reports" },
-    ] },
   ] },
 ];
 
