@@ -5,9 +5,10 @@ import { packOf } from "./sheet-pdf.js";
 
 /**
  * Monthly Sales Report by Day: litres (pieces) sold of each pack, one column
- * per day of the period — the old system's monthly_sales_report.
+ * per day of the period — the old system's monthly_sales_report (Sells Product
+ * Monthly); with measure "amount", what they sold for (Sells Amount Monthly).
  */
-export async function salesByDay(db: PrismaClient, query: { startDate: Date; endDate: Date; siteId?: string; classId?: string }, actor: AuthUser) {
+export async function salesByDay(db: PrismaClient, query: { startDate: Date; endDate: Date; siteId?: string; classId?: string; measure?: "quantity" | "amount" }, actor: AuthUser) {
   const siteId = isSiteBound(actor) ? (actor.siteId ?? "none") : query.siteId;
   const [sales, classes] = await Promise.all([
     baySales(db, { ...(siteId ? { siteId } : {}), saleDate: { gte: query.startDate, lte: query.endDate } }),
@@ -23,14 +24,14 @@ export async function salesByDay(db: PrismaClient, query: { startDate: Date; end
       if (line.isService || (only && line.path[0] !== only.name)) continue;
       const pack = packOf(line.unit);
       const row = rows.get(line.unitId) ?? { product: `${line.name} - ${pack.count}`, unit: pack.bottle, quantities: days.map(() => 0) };
-      row.quantities[at] = round(row.quantities[at]! + line.quantity); rows.set(line.unitId, row);
+      row.quantities[at] = round(row.quantities[at]! + (query.measure === "amount" ? line.amount : line.quantity)); rows.set(line.unitId, row);
     }
   }
   const sum = (list: number[]) => round(list.reduce((a, b) => a + b, 0));
   const items = [...rows].map(([key, row]) => ({ key, ...row, total: sum(row.quantities) }))
     .sort((a, b) => a.product.localeCompare(b.product, "en") || a.unit.localeCompare(b.unit));
   const totals = days.map((_, i) => sum(items.map((r) => r.quantities[i]!)));
-  return { days, class: only ?? null, classes, items, totals, total: sum(totals) };
+  return { measure: query.measure ?? "quantity", days, class: only ?? null, classes, items, totals, total: sum(totals) };
 }
 
 /** Client Loans Report: what clients took on credit at the bays, a row per pack — the old client_loans_report, which left services out. */

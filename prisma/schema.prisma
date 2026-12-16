@@ -224,6 +224,10 @@ model User {
   attendantLossesCreated      AttendantLoss[]            @relation("AttendantLossCreator")
   cardApplicationsDecided     CardApplication[]          @relation("CardApplicationDecider")
   cardApplicationsCreated     CardApplication[]          @relation("CardApplicationCreator")
+  lubBayWashes                LubBaySaleWasher[]         @relation("LubBayWasher")
+  lubBayDaysPublished         LubBayDay[]                @relation("LubBayDayPublisher")
+  lubBayDaysDecided           LubBayDay[]                @relation("LubBayDayDecider")
+  lubBayDayEvents             LubBayDayEvent[]           @relation("LubBayDayEventUser")
 
   @@index([roleId])
   @@index([siteId])
@@ -448,6 +452,10 @@ model ItemUnit {
   unitId         String
   itemId         String
   factorialValue Int
+  /// Minimum stock (Out of System › Set alerts, old tbl_item_assign.iMin), in the
+  /// pack's own measure as stock is held (litres or pieces). Below it, the pack is
+  /// on the Stock alerts dashboard at every place that holds it. Null = no alert.
+  minStock       Decimal?   @db.Decimal(18, 2)
   /// What is printed on this pack — a bottle and its carton carry different
   /// codes. Scanned or typed; one code names one item unit company-wide.
   barcode        String?    @unique @db.VarChar(64)
@@ -1536,6 +1544,7 @@ model TblSite {
   skipDates             SiteSkipDate[]
   attendantLosses       AttendantLoss[]
   cardApplications      CardApplication[]
+  lubBayDays            LubBayDay[]
 
   @@index([id])
 }
@@ -4129,27 +4138,98 @@ model LubBaySale {
 }
 
 model LubBaySaleLine {
-  id         String           @id @default(uuid())
-  saleId     String
-  sale       LubBaySale       @relation(fields: [saleId], references: [id], onDelete: Cascade)
-  itemId     String
-  item       Item             @relation("LubBaySaleLineItem", fields: [itemId], references: [id])
-  itemUnitId String
-  itemUnit   ItemUnit         @relation("LubBaySaleLineUnit", fields: [itemUnitId], references: [id])
+  id          String             @id @default(uuid())
+  saleId      String
+  sale        LubBaySale         @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  itemId      String
+  item        Item               @relation("LubBaySaleLineItem", fields: [itemId], references: [id])
+  itemUnitId  String
+  itemUnit    ItemUnit           @relation("LubBaySaleLineUnit", fields: [itemUnitId], references: [id])
   /// May be a fraction of a pack (half a 500ML bottle), as sold.
-  quantity   Decimal          @db.Decimal(18, 2)
-  factor     Int
+  quantity    Decimal            @db.Decimal(18, 2)
+  factor      Int
   /// Copied when written: a later price change never rewrites a sale.
-  unitPrice  Decimal          @db.Decimal(18, 2)
+  unitPrice   Decimal            @db.Decimal(18, 2)
   /// `site` (Site Pricing) or `company` (Item Price).
-  priceFrom  String           @db.VarChar(16)
-  total      Decimal          @db.Decimal(18, 2)
+  priceFrom   String             @db.VarChar(16)
+  total       Decimal            @db.Decimal(18, 2)
   /// A service: charged, never taken from stock.
-  isService  Boolean          @default(false)
-  picks      LubBaySalePick[]
+  isService   Boolean            @default(false)
+  /// A service's washer part (Part washer): what goes to the washers out of the
+  /// line, all of them together; the company keeps the rest. Copied when written.
+  washerShare Decimal?           @db.Decimal(18, 2)
+  picks       LubBaySalePick[]
+  washers     LubBaySaleWasher[]
 
   @@index([saleId])
   @@index([itemId])
+}
+
+/// A LubBay site's day, signed off (the old "Modification sells report",
+/// dash?tab=byapprvsll): the site publishes it when its sales are in; central
+/// approves it — every sale of the day still waiting is approved with it — or
+/// returns it with a comment for the site to correct. While published or
+/// approved, the site cannot add or change a sale on that day. No row = open.
+model LubBayDay {
+  id          String           @id @default(uuid())
+  siteId      String
+  site        TblSite          @relation(fields: [siteId], references: [id])
+  day         DateTime         @db.Date
+  status      LubBayDayStatus
+  /// Why it was last returned.
+  comment     String?          @db.Text
+  publishedBy String?
+  publisher   User?            @relation("LubBayDayPublisher", fields: [publishedBy], references: [id])
+  publishedAt DateTime?
+  decidedBy   String?
+  decider     User?            @relation("LubBayDayDecider", fields: [decidedBy], references: [id])
+  decidedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  events      LubBayDayEvent[]
+
+  @@unique([siteId, day])
+  @@index([day])
+}
+
+enum LubBayDayStatus {
+  published
+  approved
+  returned
+}
+
+/// What happened to a day, in order (tbl_approval_logs kept only the returns).
+model LubBayDayEvent {
+  id      String          @id @default(uuid())
+  dayId   String
+  day     LubBayDay       @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  action  LubBayDayAction
+  comment String?         @db.Text
+  userId  String
+  user    User            @relation("LubBayDayEventUser", fields: [userId], references: [id])
+  at      DateTime        @default(now())
+
+  @@index([dayId])
+}
+
+enum LubBayDayAction {
+  published
+  forcePublished
+  approved
+  returned
+}
+
+/// Who did a service line (the old tbl_provided_services.provider). Several
+/// share the line and its washer part evenly.
+model LubBaySaleWasher {
+  id     String         @id @default(uuid())
+  lineId String
+  line   LubBaySaleLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  userId String
+  user   User           @relation("LubBayWasher", fields: [userId], references: [id])
+
+  @@unique([lineId, userId])
+  @@index([userId])
 }
 
 /// The batches a sale line was taken from, at the site, in the line's unit.

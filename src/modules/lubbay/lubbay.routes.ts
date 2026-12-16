@@ -12,6 +12,7 @@ import { LubBayPoPayments } from "./lubbay-po-payments.js";
 import { LubBayCounts } from "./lubbay-counts.js";
 import { ebmBodySchema } from "../../shared/ebm/ebm-slip.js";
 import { LubBaySales } from "./lubbay-sales.js";
+import { LubBayDays, dayBodySchema, daysQuerySchema, forceBodySchema, returnBodySchema as dayReturnSchema } from "./lubbay-days.js";
 import { LubBayReports } from "./lubbay-reports.js";
 import { baySheetData, renderBaySheet } from "./sheets/bay-sheet.js";
 import { pisteSheetData, renderPisteSheet } from "./sheets/piste-sheet.js";
@@ -182,6 +183,23 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await reports.monthlySales(parseInput(yearReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/day-sheet", { preHandler: [app.authenticate, reportRead] }, async (request) =>
     success(await reports.daySheet(parseInput(dayReportQuerySchema, request.query), request.contextUser!)));
+  // Day sign-off (Modification sells report): LUBBAY_DAY_SIGNOFF, `lubbay.day.signoff`.
+  const days = new LubBayDays(app.prisma, sales);
+  const dayRead = app.authorize("lubbay.day.signoff.read", "lubbay.day.signoff.create", "lubbay.day.signoff.manage");
+  const dayPublish = app.authorize("lubbay.day.signoff.create", "lubbay.day.signoff.manage");
+  const dayDecide = app.authorize("lubbay.day.signoff.manage");
+  app.get("/days", { preHandler: [app.authenticate, dayRead] }, async (request) =>
+    success(await days.list(parseInput(daysQuerySchema, request.query).date, request.contextUser!)));
+  app.post("/days/publish", { preHandler: [app.authenticate, dayPublish] }, async (request) =>
+    success(await days.publish(parseInput(dayBodySchema, request.body), request.contextUser!)));
+  app.post("/days/force-publish", { preHandler: [app.authenticate, dayDecide] }, async (request) =>
+    success(await days.forcePublish(parseInput(forceBodySchema, request.body).date, request.contextUser!)));
+  app.post("/days/approve", { preHandler: [app.authenticate, dayDecide] }, async (request) =>
+    success(await days.approve(parseInput(dayBodySchema, request.body), request.contextUser!)));
+  app.post("/days/return", { preHandler: [app.authenticate, dayDecide] }, async (request) =>
+    success(await days.returnDay(parseInput(dayReturnSchema, request.body), request.contextUser!)));
+  app.get("/reports/car-wash", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.carWashSheet(parseInput(periodReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/credits", { preHandler: [app.authenticate, reportRead] }, async (request) =>
     success(await reports.credits(parseInput(periodReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/day-sheet-piste", { preHandler: [app.authenticate, reportRead] }, async (request) =>

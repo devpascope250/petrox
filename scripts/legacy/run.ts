@@ -67,6 +67,9 @@ import { migrateSubsidies } from "./steps/subsidies.js";
 import { migrateRota, migrateShifts } from "./steps/shifts.js";
 import { migrateFuelHistory } from "./steps/fuel-history.js";
 import { removeItems } from "./steps/remove-items.js";
+import { migrateMinStock } from "./steps/min-stock.js";
+import { migrateServiceWashers } from "./steps/service-washers.js";
+import { migrateDaySignoff } from "./steps/day-signoff.js";
 import { fixUnitFactors } from "./steps/unit-factors.js";
 import { migrateUnits } from "./steps/units.js";
 
@@ -115,6 +118,9 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "sale-payments", run: migrateSalePayments },
   { name: "bay-services", run: migrateBayServices },
   { name: "station-takings", run: migrateStationTakings },
+  { name: "min-stock", run: migrateMinStock },
+  { name: "service-washers", run: migrateServiceWashers },
+  { name: "day-signoff", run: migrateDaySignoff },
 ];
 
 const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
@@ -129,6 +135,8 @@ const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
   { name: "phase-8", title: "people and access", steps: ["offices", "office-roles", "user-offices"] },
   // Found beside the old day sheets: how bay sales were paid, services, forecourt takings per payment mode.
   { name: "phase-9", title: "payments and services", steps: ["sale-payments", "bay-services", "station-takings"] },
+  // The old Main stock report and Out of System pages still missing on 2026-12-16.
+  { name: "phase-10", title: "alerts, washers and day sign-off", steps: ["min-stock", "service-washers", "day-signoff"] },
 ];
 for (const phase of PHASES) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
 

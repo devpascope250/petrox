@@ -24,7 +24,8 @@ const saleReportSelect = {
   lines: {
     orderBy: { id: "asc" },
     select: {
-      id: true, quantity: true, factor: true, unitPrice: true, priceFrom: true, total: true, isService: true, item: itemRef, itemUnit: unitRef,
+      id: true, quantity: true, factor: true, unitPrice: true, priceFrom: true, total: true, isService: true, washerShare: true, item: itemRef, itemUnit: unitRef,
+      washers: { select: { user: { select: { id: true, firstName: true, lastName: true } } } },
       picks: { select: { id: true, quantity: true, batch: { select: { id: true, reference: true, expirationDate: true, origin: true } } } },
     },
   },
@@ -311,6 +312,86 @@ export class LubBayReports {
       ...sheet,
       stock,
       stockTotals: { amount: round(stock.reduce((sum, row) => sum + row.amount, 0)), items: stock.length },
+    };
+  }
+
+  /**
+   * Feuille de Tour – Ikinamba (the old fnrrptikinamba, and fnrrptikinambarange
+   * for several days): a car wash's takings. Recette lavage (services) and
+   * recette produits, paid electronically per account, the expenses and the
+   * credit given, the cash to hand in, and RECETTES LAVAGE per washer: each
+   * service is split evenly between its washers, gross and washer part, the
+   * company keeping the rest. Every sale not cancelled — a day not yet signed
+   * off counts too, as in the old sheet; `drafts` says how many are waiting.
+   */
+  async carWashSheet(query: PeriodReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId);
+    if (!siteId) throw new NotFoundError("Site");
+    const site = await this.db.tblSite.findUnique({ where: { id: siteId }, select: { id: true, name: true } });
+    if (!site) throw new NotFoundError("Site");
+    const saleDate = { gte: query.startDate, lte: query.endDate };
+    const [sales, expenses] = await Promise.all([
+      this.db.lubBaySale.findMany({ where: { siteId, status: { not: "cancelled" }, saleDate }, select: saleReportSelect, orderBy: { createdAt: "asc" } }),
+      this.db.expense.findMany({
+        where: { siteId, expenseDate: saleDate, status: { in: ["approved", "paid"] } },
+        select: { expenseNo: true, amount: true, description: true, item: { select: { name: true } } }, orderBy: { expenseDate: "asc" },
+      }),
+    ]);
+    const presented = sales.map((sale) => ({ ...presentSale(sale), raw: sale }));
+    let services = 0, products = 0;
+    const washers = new Map<string, { washer: { id: string; firstName: string; lastName: string } | null; gross: number; share: number; services: number }>();
+    for (const sale of presented) for (const line of sale.raw.lines) {
+      const total = Number(line.total);
+      if (!line.isService) { products += total; continue; }
+      services += total;
+      const share = Number(line.washerShare ?? 0);
+      const who = line.washers.length ? line.washers.map((w) => w.user) : [null];
+      for (const person of who) {
+        const key = person?.id ?? "";
+        const row = washers.get(key) ?? { washer: person, gross: 0, share: 0, services: 0 };
+        row.gross += total / who.length; row.share += share / who.length; row.services += 1 / who.length;
+        washers.set(key, row);
+      }
+    }
+    const accounts = new Map<string, { account: { id: string; name: string; type: string }; amount: number }>();
+    for (const sale of presented) for (const p of sale.payments) {
+      const row = accounts.get(p.account.id) ?? { account: p.account, amount: 0 };
+      row.amount = round(row.amount + p.amount); accounts.set(p.account.id, row);
+    }
+    const electronic = [...accounts.values()].filter((p) => p.account.type !== "cash").sort((a, b) => a.account.name.localeCompare(b.account.name));
+    const cashPaid = round([...accounts.values()].filter((p) => p.account.type === "cash").reduce((s, p) => s + p.amount, 0));
+    const credits = new Map<string, { client: { id: string; clientCode: string; name: string | null } | null; name: string | null; amount: number }>();
+    for (const sale of presented) if (sale.credit > 0) {
+      const key = sale.client?.id ?? `walk-in:${sale.customerName ?? ""}`;
+      const row = credits.get(key) ?? { client: sale.client, name: sale.client?.name ?? sale.customerName, amount: 0 };
+      row.amount = round(row.amount + sale.credit); credits.set(key, row);
+    }
+    const discount = round(presented.reduce((s, sale) => s + sale.discount, 0));
+    const electronicTotal = round(electronic.reduce((s, p) => s + p.amount, 0));
+    const expenseTotal = round(expenses.reduce((s, e) => s + Number(e.amount), 0));
+    const creditTotal = round([...credits.values()].reduce((s, c) => s + c.amount, 0));
+    const total = round(services + products);
+    const rows = [...washers.values()]
+      .map((w) => ({ washer: w.washer, services: round(w.services), gross: round(w.gross), share: round(w.share), company: round(w.gross - w.share) }))
+      .sort((a, b) => (a.washer ? 0 : 1) - (b.washer ? 0 : 1) || `${a.washer?.firstName} ${a.washer?.lastName}`.localeCompare(`${b.washer?.firstName} ${b.washer?.lastName}`));
+    return {
+      site, startDate: day(query.startDate), endDate: day(query.endDate),
+      drafts: presented.filter((s) => s.status === "draft").length,
+      sales: presented.length,
+      services: round(services), products: round(products), total, discount,
+      electronic, electronicTotal,
+      expenses: expenses.map((e) => ({ expenseNo: e.expenseNo, item: e.item.name, description: e.description, amount: Number(e.amount) })), expenseTotal,
+      credits: [...credits.values()].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "")), creditTotal,
+      /** CASH A VERSER: sold, less discounts, electronic payments, credit given and expenses paid from the till. */
+      cashToHand: round(total - discount - electronicTotal - creditTotal - expenseTotal),
+      /** Paid in cash on the sales themselves, for comparison. */
+      cashPaid,
+      washers: rows,
+      washerTotals: {
+        gross: round(rows.reduce((s, r) => s + r.gross, 0)),
+        company: round(rows.reduce((s, r) => s + r.company, 0)),
+        share: round(rows.reduce((s, r) => s + r.share, 0)),
+      },
     };
   }
 

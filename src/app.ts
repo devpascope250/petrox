@@ -26,6 +26,8 @@ import { walletDepositRoutes } from "./modules/wallet-deposits/wallet-deposits.r
 import { clientInvoiceRoutes } from "./modules/client-invoices/client-invoices.routes.js";
 import { fleetOrderRoutes } from "./modules/fleet-orders/fleet-orders.routes.js";
 import { expenseRoutes } from "./modules/expenses/expenses.routes.js";
+import { stockAlertRoutes } from "./modules/stock-alerts/stock-alerts.js";
+import { outOfSystemRoutes } from "./modules/out-of-system/out-of-system.routes.js";
 import { cashReportRoutes } from "./modules/cash-reports/cash-reports.routes.js";
 import { attendantLossRoutes } from "./modules/attendant-losses/attendant-losses.js";
 import { cardApplicationRoutes } from "./modules/card-applications/card-applications.js";
@@ -153,6 +155,8 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(clientInvoiceRoutes, { prefix: "/api/v1/client-invoices" });
   await app.register(fleetOrderRoutes, { prefix: "/api/v1/fleet-orders" });
   await app.register(expenseRoutes, { prefix: "/api/v1/expenses" });
+  await app.register(stockAlertRoutes, { prefix: "/api/v1/stock-alerts" });
+  await app.register(outOfSystemRoutes, { prefix: "/api/v1/out-of-system" });
   await app.register(cashReportRoutes, { prefix: "/api/v1/cash-reports" });
   await app.register(attendantLossRoutes, { prefix: "/api/v1/attendant-losses" });
   await app.register(cardApplicationRoutes, { prefix: "/api/v1/card-applications" });

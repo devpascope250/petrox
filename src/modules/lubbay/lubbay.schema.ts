@@ -173,6 +173,10 @@ export const saleBodySchema = z.object({
     itemUnitId: uuidSchema,
     /** May be a fraction of a pack — half a 500ML bottle. */
     quantity: z.coerce.number("Enter a quantity").positive("Must be more than zero").max(1e9),
+    /** A service: who did it (several share it evenly)… */
+    washerIds: z.array(z.string().trim().min(1)).max(10).default([]),
+    /** …and their part of it, all of them together (Part washer). Left out, the last one used for the service at this price here. */
+    washerShare: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().min(0).max(1e12).optional()),
   })).min(1, "Add at least one product or service").max(200),
   payments: z.array(z.object({
     accountId: z.string().trim().min(1, "Choose the account"),
@@ -218,6 +222,8 @@ export const dayReportQuerySchema = z.object({ date: daySchema, siteId: uuidSche
 /** Monthly Sales Report by Day: whole days, one column each. */
 export const dailySalesReportQuerySchema = z.object({
   startDate: daySchema, endDate: daySchema, siteId: uuidSchema.optional(), classId: uuidSchema.optional(),
+  /** quantity: Sells Product Monthly (old selssprtdd); amount: Sells Amount Monthly (old selssprtddamt). */
+  measure: z.enum(["quantity", "amount"]).default("quantity"),
 }).refine((q) => q.endDate >= q.startDate, { path: ["endDate"], message: "The last day comes after the first" })
   .refine((q) => (q.endDate.getTime() - q.startDate.getTime()) / 86_400_000 < 62, { path: ["endDate"], message: "Choose at most 62 days: each day is a column" });
 export const loansReportQuerySchema = z.object({ startDate: daySchema, endDate: daySchema, siteId: uuidSchema.optional() });

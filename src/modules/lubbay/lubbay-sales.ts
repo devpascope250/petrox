@@ -5,9 +5,10 @@ import { assertEbmFree } from "../../shared/ebm/ebm-slip.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
-import { assertApprover, assignedTo, D, day, itemRef, minOf, presentItem, salePackOrder, unitRef, userName, type Db } from "./lubbay-shared.js";
+import { assertApprover, assignedTo, isApprover, D, day, itemRef, minOf, presentItem, salePackOrder, unitRef, userName, type Db } from "./lubbay-shared.js";
 import { heldAt, putOn, takeFrom, type Place } from "./lubbay-place-stock.js";
 import { sellingPricesOf } from "./lubbay-site-prices.js";
+import { assertDayOpen } from "./lubbay-days.js";
 import type { SaleBody, SaleListQuery } from "./lubbay.schema.js";
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -22,8 +23,8 @@ const saleSelect = {
   lines: {
     orderBy: { id: "asc" },
     select: {
-      id: true, quantity: true, factor: true, unitPrice: true, priceFrom: true, total: true, isService: true,
-      item: itemRef, itemUnit: unitRef,
+      id: true, quantity: true, factor: true, unitPrice: true, priceFrom: true, total: true, isService: true, washerShare: true,
+      item: itemRef, itemUnit: unitRef, washers: { select: { user: userName } },
       picks: { select: { id: true, quantity: true, batch: { select: { id: true, reference: true, expirationDate: true, origin: true } } } },
     },
   },
@@ -43,8 +44,9 @@ export function presentSale({ lines, payments, saleDate, discount, total, ...row
     paid,
     /** Left unpaid: the client's credit (Bay Credits). */
     credit: round(net - paid),
-    lines: lines.map(({ item, quantity, unitPrice, total: lineTotal, picks, ...line }) => ({
+    lines: lines.map(({ item, quantity, unitPrice, total: lineTotal, picks, washers, washerShare, ...line }) => ({
       ...line, item: presentItem(item), quantity: Number(quantity), unitPrice: Number(unitPrice), total: Number(lineTotal),
+      washers: washers.map((w) => w.user), washerShare: washerShare === null ? null : Number(washerShare),
       picks: picks.map(({ quantity: q, batch, ...pick }) => ({ ...pick, quantity: Number(q), batch: { ...batch, expirationDate: day(batch.expirationDate) } })),
     })),
     payments: payments.map(({ amount, ...p }) => ({ ...p, amount: Number(amount) })),
@@ -120,6 +122,8 @@ export class LubBaySales {
         }),
       })),
       accounts,
+      /** Who may be named on a service: the site's active people. */
+      washers: await this.db.user.findMany({ where: { siteId, isActive: true }, select: userName.select, orderBy: [{ firstName: "asc" }, { lastName: "asc" }] }),
     };
   }
 
@@ -142,7 +146,7 @@ export class LubBaySales {
       },
     });
     const prices = await sellingPricesOf(this.db, siteId, units.map((unit) => unit.id));
-    const lines = body.lines.map((line, index) => {
+    const priced = body.lines.map((line, index) => {
       const unit = units.find((row) => row.id === line.itemUnitId);
       if (!unit || unit.itemId !== line.itemId) throw new BusinessError("LUBBAY_UNIT_MISMATCH", `Line ${index + 1}: that unit does not belong to the item`);
       if (!unit.item.parentId || unit.item._count.items > 0) throw new BusinessError("LUBBAY_ITEM_NOT_TRADED", `Line ${index + 1}: ${unit.item.name} groups other items — choose the one sold`);
@@ -157,6 +161,7 @@ export class LubBaySales {
         isService: unit.item.isService, name: unit.item.name, unitCode: unit.unit.code,
       };
     });
+    const lines = await this.withWashers(priced, body.lines, siteId);
     // What the site cannot fill is said first, before any talk of payment.
     await this.assertCanFill(siteId, lines);
     const total = lines.reduce((sum, line) => sum.add(line.total), D(0));
@@ -241,12 +246,52 @@ export class LubBaySales {
   }
 
   private lineData(checked: Awaited<ReturnType<LubBaySales["checked"]>>) {
-    return checked.lines.map(({ name: _n, unitCode: _u, ...line }) => line);
+    return checked.lines.map(({ name: _n, unitCode: _u, washerIds, ...line }) => ({
+      ...line, ...(washerIds.length ? { washers: { create: washerIds.map((userId) => ({ userId })) } } : {}),
+    }));
+  }
+
+  /**
+   * A service line's washers and washer part. Only a service has washers; the
+   * part is never more than the line; when it is not given, the last one used
+   * for this service at this price at the site is taken (the old price list's
+   * "serve value"), else none.
+   */
+  private async withWashers<L extends { itemId: string; unitPrice: Prisma.Decimal; total: Prisma.Decimal; isService: boolean; name: string }>(
+    lines: L[], asked: SaleBody["lines"], siteId: string,
+  ): Promise<Array<L & { washerIds: string[]; washerShare: Prisma.Decimal | null }>> {
+    const result: Array<L & { washerIds: string[]; washerShare: Prisma.Decimal | null }> = [];
+    const ids = [...new Set(asked.flatMap((line) => line.washerIds))];
+    const people = ids.length ? await this.db.user.findMany({ where: { id: { in: ids }, isActive: true }, select: { id: true } }) : [];
+    for (const [index, line] of lines.entries()) {
+      const { washerIds, washerShare } = asked[index]!;
+      const out = { ...line, washerIds: [...new Set(washerIds)], washerShare: null as Prisma.Decimal | null };
+      result.push(out);
+      if (!line.isService) {
+        if (out.washerIds.length || washerShare) throw new BusinessError("LUBBAY_WASHER_ON_PRODUCT", `Line ${index + 1}: ${line.name} is a product — only a service has washers`);
+        continue;
+      }
+      const missing = out.washerIds.find((id) => !people.some((p) => p.id === id));
+      if (missing) throw new NotFoundError(`Line ${index + 1}: active washer`);
+      if (washerShare !== undefined) out.washerShare = D(washerShare);
+      else if (out.washerIds.length) {
+        const last = await this.db.lubBaySaleLine.findFirst({
+          where: { itemId: line.itemId, unitPrice: line.unitPrice, washerShare: { not: null }, sale: { siteId, status: { not: "cancelled" } } },
+          orderBy: { sale: { createdAt: "desc" } }, select: { washerShare: true },
+        });
+        out.washerShare = last ? last.washerShare!.mul(line.total).div(line.unitPrice).toDecimalPlaces(2) : null;
+      }
+      if (out.washerShare && out.washerShare.greaterThan(line.total)) {
+        throw new BusinessError("LUBBAY_WASHER_SHARE", `Line ${index + 1}: the washer part ${out.washerShare.toString()} is more than the ${line.total.toString()} charged`);
+      }
+    }
+    return result;
   }
 
   async create(body: SaleBody, actor: AuthUser) {
     const site = await this.siteFor(body.siteId, actor);
     if (site.status !== "active") throw new BusinessError("LUBBAY_SITE_INACTIVE", `${site.name} is switched off`);
+    await assertDayOpen(this.db, body.siteId, body.saleDate);
     const checked = await this.checked(body, body.siteId);
     await assertEbmFree(this.db, body.ebmSlipNo);
     const id = await this.db.$transaction(async (tx) => {
@@ -269,6 +314,8 @@ export class LubBaySales {
     if (current.status !== "draft") throw new BusinessError("LUBBAY_SALE_LOCKED", `${current.saleNo} is ${current.status} and can no longer change`);
     if (body.siteId !== current.site.id) throw new BusinessError("LUBBAY_SALE_SITE_FIXED", "A sale stays at its site");
     await this.siteFor(body.siteId, actor);
+    await assertDayOpen(this.db, body.siteId, new Date(`${current.saleDate}T00:00:00Z`));
+    await assertDayOpen(this.db, body.siteId, body.saleDate);
     const checked = await this.checked(body, body.siteId);
     await assertEbmFree(this.db, body.ebmSlipNo, { bay: id });
     await this.db.$transaction(async (tx) => {
@@ -337,6 +384,7 @@ export class LubBaySales {
   async cancel(id: string, reason: string, actor: AuthUser) {
     const sale = await this.find(id, actor);
     if (sale.status === "approved") await assertApprover(this.db, actor.userId, "LUBBAY_SALE");
+    else if (!(await isApprover(this.db, actor.userId, "LUBBAY_SALE"))) await assertDayOpen(this.db, sale.site.id, new Date(`${sale.saleDate}T00:00:00Z`));
     await this.db.$transaction(async (tx) => {
       const claimed = await tx.lubBaySale.updateMany({
         where: { id, status: sale.status === "approved" ? "approved" : "draft" },

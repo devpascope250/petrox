@@ -237,6 +237,15 @@ export const MODULE_TREE: ModuleNode[] = [
     { code: "LUBBAY_TRANSFER_RETURNS", name: "Transfer Returns", icon: "Undo2", prefix: "lubbay.transfer.returns", extraActions: ["receive"] },
     { code: "LUBBAY_SALES", name: "Selling Items", icon: "ShoppingCart", prefix: "lubbay.sales" },
     { code: "LUBBAY_REPORTS", name: "Main stock report", icon: "FileChartColumn", prefix: "lubbay.reports" },
+    { code: "LUBBAY_DAY_SIGNOFF", name: "Modification sells report", icon: "CalendarCheck", prefix: "lubbay.day.signoff" },
+  ] },
+  // As the old system's "Out of System" menu: sales recorded after the fact (CSV), their report,
+  // and the minimum stock alerts.
+  { code: "OUT_OF_SYSTEM_MENU", name: "Out of System", icon: "CloudOff", children: [
+    { code: "OUT_OF_SYSTEM", name: "New Out Of System", icon: "FileUp", prefix: "out.of.system" },
+    { code: "OUT_OF_SYSTEM_REPORT", name: "Out Of System Report", icon: "FileSpreadsheet", prefix: "out.of.system.report" },
+    { code: "MIN_STOCK", name: "Set alerts", icon: "BellRing", prefix: "min.stock" },
+    { code: "STOCK_ALERTS", name: "Stock alerts", icon: "TriangleAlert", prefix: "stock.alerts" },
   ] },
 ];
 
