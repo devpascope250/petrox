@@ -101,6 +101,9 @@ export const MODULE_TREE: ModuleNode[] = [
     ] },
     // Post-paid billing: invoices of Postpay/Loyalty card and credit sales (Verify → Approve), their payments, the client's terms.
     { code: "CLIENT_INVOICES", name: "Client Invoices", icon: "FileText", prefix: "client.invoices", extraActions: ["pay"] },
+    // The old Invoice Payment page (dash?tab=newpytinvo): pay a client's unpaid invoices one by one, overpayment to
+    // the advance or on to the next invoices, and use the advance (the wallet) oldest first or by payment reference.
+    { code: "INVOICE_PAYMENT", name: "Invoice Payment", icon: "HandCoins", prefix: "invoice.payment" },
     { code: "FLEET_ORDERS", name: "Fleet Orders", icon: "Truck", prefix: "fleet.orders", extraActions: ["approve"] },
     { code: "CARD_APPLICATIONS", name: "Card Applications", icon: "CreditCard", prefix: "card.applications", extraActions: ["approve"] },
     { id: "7e9e820a-3b87-45ca-8b9d-2b9f8382b3b9", code: "COUPON_PLANS", name: "Coupon Plans", icon: "Tags", prefix: "coupon.plans" },

@@ -21,8 +21,12 @@ const rowSelect = {
   nozzle: { select: { id: true, name: true, nozzleCode: true } },
   client: { select: { id: true, clientCode: true, name: true } },
   // The main card is `card`; for a copy, the copy used at the pump is `copyCard`.
-  cardCopy: { select: { id: true, card: physicalCard, copyCard: physicalCard } },
+  // Its type says whether its sales are billed on an invoice (postpay).
+  cardCopy: { select: { id: true, card: { select: { ...physicalCard.select, cardType: { select: { setting: { select: { invoiced: true } } } } } }, copyCard: physicalCard } },
   user: person,
+  /** The invoice it is billed on; none = not invoiced. */
+  invoice: { select: { id: true, invoiceNo: true, status: true } },
+  _count: { select: { generalTransactionPayments: true } },
 } satisfies Prisma.GeneralTransactionSelect;
 
 /** Everything recorded about one sale. */
@@ -37,7 +41,7 @@ const detailSelect = {
   client: { select: { id: true, clientCode: true, name: true, phone: true, email: true } },
   cardCopy: { select: {
     id: true, lastIndex: true,
-    card: { select: { ...physicalCard.select, balance: true, cardType: { select: { id: true, name: true } } } },
+    card: { select: { ...physicalCard.select, balance: true, cardType: { select: { id: true, name: true, setting: { select: { invoiced: true } } } } } },
     copyCard: physicalCard,
   } },
   shift: { select: { id: true, shift: { select: { id: true, name: true, startAt: true, endAt: true } } } },
@@ -153,10 +157,33 @@ function presentReportRow(sale: ReportRow) {
 /** `08:00` from a `TIME` column, which Prisma reads as a date on 1 Jan 1970 (UTC). */
 const clock = (time: Date) => time.toISOString().slice(11, 16);
 
-function presentRow<T extends Row>({ cardCopy, ...row }: T) {
+/**
+ * Whether a sale is on an invoice, as the old system showed it: `invoiced`,
+ * `notInvoiced` for a sale that is billed later (a postpay card, or a client's
+ * sale left unpaid with no card) and is not on one yet, and null for a sale
+ * settled at the pump (cash, a prepaid card, coupons…), which is never invoiced.
+ */
+function invoiceState(row: Pick<Row, "status" | "client" | "invoice" | "_count"> & { cardCopy: { card: { cardType: { setting: { invoiced: boolean } | null } | null } } | null }) {
+  if (row.invoice) return "invoiced" as const;
+  if (row.status !== "confirmed" || !row.client) return null;
+  const billed = row.cardCopy ? Boolean(row.cardCopy.card.cardType?.setting?.invoiced) : row._count.generalTransactionPayments === 0;
+  return billed ? ("notInvoiced" as const) : null;
+}
+
+/** The sales `notInvoiced` names: billed later, on no invoice yet (the invoice module's own rule). */
+export const notInvoicedWhere: Prisma.GeneralTransactionWhereInput = {
+  status: "confirmed", clientId: { not: null }, invoiceId: null,
+  OR: [
+    { cardCopy: { is: { card: { is: { cardType: { is: { setting: { is: { invoiced: true } } } } } } } } },
+    { cardCopyId: null, generalTransactionPayments: { none: {} } },
+  ],
+};
+
+function presentRow<T extends Row>({ cardCopy, _count, ...row }: T) {
   const used = cardCopy ? (cardCopy.copyCard ?? cardCopy.card) : null;
   return {
     ...row,
+    invoiceState: invoiceState({ ...row, cardCopy, _count }),
     quantity: Number(row.quantity),
     unitPrice: Number(row.unitPrice),
     /** What was collected — the full pump amount. */
@@ -207,6 +234,7 @@ export class PosTransactionRepository {
       ...(query.clientId ? { clientId: query.clientId === WALK_IN ? null : query.clientId } : {}),
       ...(query.hasDiscount === undefined ? {} : { discountAmount: carrying(query.hasDiscount) }),
       ...(query.hasSubsidy === undefined ? {} : { subsidyAmount: carrying(query.hasSubsidy) }),
+      ...(query.invoiced === undefined ? {} : { AND: [query.invoiced ? { invoiceId: { not: null } } : notInvoicedWhere] }),
       ...(query.startDate || query.endDate ? { createdAt: { gte: query.startDate, lte: query.endDate } } : {}),
       ...(search ? { OR: [
         { transactionCode: { contains: search } },
@@ -260,6 +288,15 @@ export class PosTransactionRepository {
       },
       ...paginatedData(rows.map((row) => presentRow(row)), total, query),
     };
+  }
+
+  /** The clients who ever bought here (at the site, or anywhere for someone who sees every site): the client filter. */
+  clients(siteId: string | undefined) {
+    return this.db.client.findMany({
+      where: { generalTransactions: { some: siteId ? { siteId } : {} } },
+      orderBy: { name: "asc" },
+      select: { id: true, clientCode: true, name: true },
+    });
   }
 
   /** One sale with everything about it; pictures and documents as full URLs. */

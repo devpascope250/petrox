@@ -29,6 +29,8 @@ const filtersSchema = z.object({
   hasDiscount: flagSchema,
   /** On: only the sales carrying a subsidy. Off: only those without one. */
   hasSubsidy: flagSchema,
+  /** On: sales on an invoice. Off: sales billed later that are on none yet. */
+  invoiced: flagSchema,
 });
 
 /** The dates have to be the right way round, whichever endpoint they reach. */

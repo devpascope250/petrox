@@ -21,6 +21,10 @@ export class PosTransactionService {
   }
 
   /** Whoever edits subsidy transactions works on every site there, as that page does. */
+  clients(actor: AuthUser) {
+    return this.repo.clients(this.scope(actor));
+  }
+
   setEbm(id: string, ebmSlipNo: string | null, actor: AuthUser) {
     const everySite = ["subsidy.transactions.edit", "subsidy.transactions.manage"].some((code) => actor.permissions.includes(code));
     return this.repo.setEbm(id, everySite ? undefined : this.scope(actor), ebmSlipNo);

@@ -1914,8 +1914,15 @@ model walletTransaction {
   supportingDocUrl String?
   amount           Decimal                        @db.Decimal(18, 2)
   createdAt        DateTime                       @default(now())
+  /// A money-out that the user drew from one advance (Invoice Payment → Use Advance →
+  /// Manual Selection): the money-in it draws from. Null = the oldest first (FIFO).
+  /// Every money-in is an advance named by its payment reference; see client-advances.ts.
+  advanceOfId      String?
+  advanceOf        walletTransaction?             @relation("AdvanceDraws", fields: [advanceOfId], references: [id])
+  advanceDraws     walletTransaction[]            @relation("AdvanceDraws")
 
   @@index([clientWalletId])
+  @@index([advanceOfId])
   @@index([accountId])
   @@index([referenceId])
 }

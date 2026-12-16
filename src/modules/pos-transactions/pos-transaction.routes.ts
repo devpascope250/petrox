@@ -24,6 +24,8 @@ const routes: FastifyPluginAsync = async (app) => {
   // Before `/:id`, which would otherwise take "report" for an id.
   app.get("/report", { preHandler: [app.authenticate, read] }, async (request) =>
     success(await service.report(parseInput(posTransactionReportQuerySchema, request.query), request.contextUser!)));
+  app.get("/clients", { preHandler: [app.authenticate, read] }, async (request) =>
+    success(await service.clients(request.contextUser!)));
   app.get("/:id", { preHandler: [app.authenticate, read] }, async (request) =>
     success(await service.find(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
   // The EBM (tax) receipt number, written once the receipt is printed. The only thing of a sale the web may change.

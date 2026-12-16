@@ -7,6 +7,7 @@ import { paginatedData, paginationArgs } from "../../shared/pagination/index.js"
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
 import { notify } from "../notices/notices.js";
+import { advanceWallet, advancesOf, drawsFor } from "./client-advances.js";
 import {
   announceStep, assertSignsStep, decisionsOf, emailStepApprovers, recordDecision, signsStep, stepCount, stepName, stepsSignedBy,
   type ApprovalHandler, type StepCall,
@@ -85,9 +86,22 @@ export const paymentBodySchema = z.object({
   note: text(2000),
   /** The invoices it pays, in order; empty = the oldest unpaid first. */
   invoiceIds: z.array(uuidSchema).max(500).default([]),
+  /**
+   * Paid beyond the invoices named: kept as the client's advance (the wallet), or
+   * "distribute" — on to the client's other unpaid invoices, oldest first, and only
+   * what is left after them to the advance (old Invoice Payment, Overpayment Handling).
+   */
+  overpay: z.enum(["advance", "distribute"]).default("advance"),
 }).superRefine((v, ctx) => {
   if (v.source === "account" && !v.accountId) ctx.addIssue({ code: "custom", path: ["accountId"], message: "Choose the account it was paid into" });
   if (v.source === "account" && !v.reference) ctx.addIssue({ code: "custom", path: ["reference"], message: "Enter the payment reference" });
+});
+/** Invoice Payment → Use Advance: from the oldest first (FIFO), or from the one payment reference chosen. */
+export const useAdvanceSchema = z.object({
+  clientId: uuidSchema,
+  invoiceId: uuidSchema,
+  amount: z.coerce.number("Enter the amount to use").positive("Must be more than zero").max(1e14),
+  advanceId: z.string().trim().max(191).optional().nullable().transform((v) => v || null),
 });
 export const paymentListSchema = pagedDatesQuerySchema.extend({
   clientId: uuidSchema.optional(),
@@ -470,7 +484,7 @@ export class ClientInvoices {
    * them goes to the wallet. Taken from the wallet, it may not be more than
    * the wallet holds, nor more than the invoices need.
    */
-  async pay(input: z.infer<typeof paymentBodySchema>, userId: string) {
+  async pay(input: z.infer<typeof paymentBodySchema>, userId: string, opts: { advanceOfId?: string | null } = {}) {
     if (input.paidOn > new Date()) throw new BusinessError("PAYMENT_FUTURE", "It cannot have been paid in the future");
     const id = await this.db.$transaction(async (tx) => {
       const client = await tx.client.findUnique({ where: { id: input.clientId }, select: { id: true, name: true } });
@@ -479,13 +493,16 @@ export class ClientInvoices {
         throw new NotFoundError("Active company account");
       }
       const open = await tx.clientInvoice.findMany({
-        where: { clientId: input.clientId, status: "approved", paidAt: null, ...(input.invoiceIds.length ? { id: { in: input.invoiceIds } } : {}) },
+        where: { clientId: input.clientId, status: "approved", paidAt: null, ...(input.invoiceIds.length && input.overpay !== "distribute" ? { id: { in: input.invoiceIds } } : {}) },
         select: { id: true, invoiceNo: true, amountDue: true, paidAmount: true, issuedOn: true }, orderBy: [{ issuedOn: "asc" }, { createdAt: "asc" }],
       });
-      if (input.invoiceIds.length && open.length !== input.invoiceIds.length) {
+      const named = input.invoiceIds.map((i) => open.find((o) => o.id === i));
+      if (named.some((o) => !o)) {
         throw new BusinessError("PAYMENT_INVOICES", "Some of the chosen invoices are not this client's approved unpaid invoices");
       }
-      const order = input.invoiceIds.length ? input.invoiceIds.map((i) => open.find((o) => o.id === i)!) : open;
+      const order = input.invoiceIds.length
+        ? [...named.map((o) => o!), ...(input.overpay === "distribute" ? open.filter((o) => !input.invoiceIds.includes(o.id)) : [])]
+        : open;
       let left = D(input.amount);
       const allocations: Array<{ invoiceId: string; amount: Prisma.Decimal; settles: boolean }> = [];
       for (const inv of order) {
@@ -496,20 +513,24 @@ export class ClientInvoices {
         allocations.push({ invoiceId: inv.id, amount: take, settles: take.eq(owed) });
         left = left.sub(take);
       }
-      const wallet = await tx.clientWallet.findFirst({ where: { clientId: input.clientId, status: "active" }, orderBy: { createdAt: "asc" }, select: { id: true, amount: true } });
+      let wallet = await advanceWallet(tx, input.clientId);
       if (input.source === "wallet") {
         if (!wallet) throw new BusinessError("PAYMENT_NO_WALLET", "This client has no active wallet");
+        if (opts.advanceOfId !== undefined && !drawsFor(await advancesOf(tx, wallet.id), D(input.amount), opts.advanceOfId)) {
+          throw new BusinessError("ADVANCE_SHORT", opts.advanceOfId ? "That payment reference does not hold so much: choose a smaller amount" : "The advance does not hold so much");
+        }
         if (left.gt(0)) throw new BusinessError("PAYMENT_TOO_MUCH", `The invoices need only ${money(D(input.amount).sub(left))} — take no more from the wallet than that`);
         if (D(wallet.amount).lt(input.amount)) throw new BusinessError("PAYMENT_WALLET_SHORT", `The wallet holds only ${money(wallet.amount)}`);
       }
-      if (left.gt(0) && !wallet) throw new BusinessError("PAYMENT_NO_WALLET", `${money(left)} is more than the invoices need, and the client has no active wallet to keep it: open one first`);
+      // What is paid beyond the invoices is the client's advance, kept on the wallet: open one if they have none.
+      if (left.gt(0) && !wallet) wallet = await tx.clientWallet.create({ data: { clientId: input.clientId, createdAtBy: userId }, select: { id: true, amount: true } });
       const paymentNo = await nextDocumentNumber(tx, { name: "client-invoice-payment", period: currentPeriod(), prefix: "IPAY" });
       let walletTransactionId: string | null = null;
       if (input.source === "wallet") {
         const moved = await tx.clientWallet.updateMany({ where: { id: wallet!.id, amount: { gte: D(input.amount) } }, data: { amount: { decrement: D(input.amount) } } });
         if (moved.count !== 1) throw new BusinessError("PAYMENT_WALLET_SHORT", "The wallet changed a moment ago: try again");
         walletTransactionId = (await tx.walletTransaction.create({
-          data: { clientWalletId: wallet!.id, type: "PAYMENT", direction: "OUT", amount: D(input.amount), referenceId: paymentNo },
+          data: { clientWalletId: wallet!.id, type: "PAYMENT", direction: "OUT", amount: D(input.amount), referenceId: paymentNo, advanceOfId: opts.advanceOfId ?? null },
           select: { id: true },
         })).id;
       } else if (left.gt(0)) {
@@ -534,6 +555,68 @@ export class ClientInvoices {
       return payment.id;
     });
     return this.payment(id);
+  }
+
+  /**
+   * The Invoice Payment page (old dash?tab=newpytinvo): the client's approved
+   * invoices with something left to pay, oldest first, and their advance by
+   * payment reference.
+   */
+  async desk(clientId: string) {
+    const client = await this.db.client.findUnique({ where: { id: clientId }, select: { id: true, name: true, clientCode: true } });
+    if (!client) throw new NotFoundError("Client");
+    const rows = await this.db.clientInvoice.findMany({
+      where: { clientId, status: "approved", paidAt: null },
+      orderBy: [{ issuedOn: "asc" }, { createdAt: "asc" }],
+      select: { id: true, invoiceNo: true, issuedOn: true, total: true, discount: true, subsidy: true, amountDue: true, paidAmount: true },
+    });
+    const wallet = await advanceWallet(this.db, clientId);
+    const advances = wallet ? (await advancesOf(this.db, wallet.id)).filter((a) => a.remaining.gt(0)) : [];
+    return {
+      client,
+      invoices: rows.filter((r) => D(r.amountDue).gt(r.paidAmount)).map((r) => ({
+        id: r.id, invoiceNo: r.invoiceNo, issuedOn: iso(r.issuedOn), gross: Number(r.total), discount: Number(D(r.discount).add(r.subsidy)),
+        net: Number(r.amountDue), paid: Number(r.paidAmount), remaining: Number(D(r.amountDue).sub(r.paidAmount)),
+      })),
+      advance: {
+        total: Number(advances.reduce((t, a) => t.add(a.remaining), ZERO)),
+        wallet: wallet ? Number(wallet.amount) : null,
+        references: advances.map((a) => ({
+          id: a.id, reference: a.reference, sourceInvoiceNo: a.sourceInvoiceNo, receivedAt: a.receivedAt.toISOString(),
+          original: Number(a.original), used: Number(a.used), remaining: Number(a.remaining),
+        })),
+      },
+    };
+  }
+
+  /** Invoice Payment → Pay: money paid in for one invoice; the reference must be new. */
+  async payInvoice(input: z.infer<typeof paymentBodySchema>, userId: string) {
+    if (!input.documentUrl) throw new BusinessError("PAYMENT_DOCUMENT", "Attach the supporting document");
+    if (input.invoiceIds.length !== 1) throw new BusinessError("PAYMENT_INVOICES", "Choose the invoice it pays");
+    const used = await this.db.clientInvoicePayment.findFirst({ where: { source: "account", reference: input.reference }, select: { paymentNo: true } });
+    if (used) throw new BusinessError("PAYMENT_REFERENCE_USED", `The payment reference ${input.reference} is already on payment ${used.paymentNo}: enter a unique one`);
+    return this.pay({ ...input, source: "account" }, userId);
+  }
+
+  /** Invoice Payment → Use Advance: pays one invoice from the client's advance. */
+  async useAdvance(input: z.infer<typeof useAdvanceSchema>, userId: string) {
+    const wallet = await advanceWallet(this.db, input.clientId);
+    if (!wallet) throw new BusinessError("ADVANCE_NONE", "This client has no advance balance");
+    const advances = await advancesOf(this.db, wallet.id);
+    if (input.advanceId && !advances.some((a) => a.id === input.advanceId && a.remaining.gt(0))) {
+      throw new BusinessError("ADVANCE_UNKNOWN", "That payment reference has nothing left: choose another");
+    }
+    const draws = drawsFor(advances, D(input.amount), input.advanceId);
+    if (!draws) {
+      const holds = input.advanceId ? advances.find((a) => a.id === input.advanceId)!.remaining : advances.reduce((t, a) => t.add(a.remaining), ZERO);
+      throw new BusinessError("ADVANCE_SHORT", `${input.advanceId ? "That payment reference" : "The advance"} holds only ${money(holds)}`);
+    }
+    const refs = [...new Set(draws.map((d) => d.advance.reference))].join(", ");
+    return this.pay({
+      clientId: input.clientId, source: "wallet", accountId: null, amount: input.amount, paidOn: new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`),
+      reference: refs.slice(0, 191), documentUrl: null, note: `Paid using advance (${input.advanceId ? "from" : "FIFO from"}: ${refs})`.slice(0, 2000),
+      invoiceIds: [input.invoiceId], overpay: "advance",
+    }, userId, { advanceOfId: input.advanceId });
   }
 
   async payment(id: string) {
