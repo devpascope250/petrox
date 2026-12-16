@@ -215,6 +215,8 @@ export const itemSalesReportQuerySchema = periodSchema.extend({
 export const yearReportQuerySchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100),
   siteId: uuidSchema.optional(),
+  classId: uuidSchema.optional(),
+  itemId: uuidSchema.optional(),
 });
 
 export const dayReportQuerySchema = z.object({ date: daySchema, siteId: uuidSchema.optional() });

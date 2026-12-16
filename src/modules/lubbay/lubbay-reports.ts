@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/clie
 import { NotFoundError } from "../../utils/errors.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { day, itemRef, presentItem, unitRef, userName } from "./lubbay-shared.js";
+import { tradedUnder } from "../items/items-catalogue.js";
 import { poBalances } from "./lubbay-po-payments.js";
 import { presentSale } from "./lubbay-sales.js";
 import { LubBayStockStatus } from "./lubbay-stock-status.js";
@@ -46,7 +47,11 @@ export class LubBayReports {
     return isSiteBound(actor) ? (actor.siteId ?? "none") : siteId;
   }
 
-  /** Transfer report(s): what was sent (approved) or received, per line, in a period. */
+  /**
+   * Transfer report(s): what was sent (approved) or received, per line, in a period.
+   * Quantities as they were transferred, in the item's own measure (litres, pieces):
+   * never converted to packs (22 L of a 12×1 L pack is 22, not 1.83).
+   */
   async transfers(query: TransferReportQuery, actor: AuthUser) {
     const siteId = this.siteOf(actor, query.siteId);
     const received = query.type === "received";
@@ -59,15 +64,19 @@ export class LubBayReports {
         },
       },
       select: {
-        id: true, quantity: true, receivedQuantity: true, item: itemRef, itemUnit: unitRef,
+        id: true, baseQuantity: true, factor: true, receivedQuantity: true, item: itemRef, itemUnit: unitRef,
+        picks: { select: { received: true } },
         transfer: { select: { id: true, transferNo: true, status: true, approvedAt: true, receivedAt: true, site: { select: { id: true, name: true } } } },
       },
       orderBy: [{ transfer: received ? { receivedAt: "desc" } : { approvedAt: "desc" } }, { id: "asc" }],
       take: 5000,
     });
-    const lines = rows.map(({ item, quantity, receivedQuantity, transfer, ...row }) => {
-      const sent = Number(quantity);
-      const got = receivedQuantity === null ? null : Number(receivedQuantity);
+    const lines = rows.map(({ item, baseQuantity, factor, receivedQuantity, picks, transfer, ...row }) => {
+      const sent = Number(baseQuantity);
+      // Received as the picks took it in (exact); a line with no picks from what was typed on it.
+      const picked = picks.filter((p) => p.received !== null);
+      const got = receivedQuantity === null ? null
+        : picked.length ? round(picked.reduce((n, p) => n + Number(p.received), 0)) : round(Number(receivedQuantity) * factor);
       return {
         ...row, item: presentItem(item), transfer: { id: transfer.id, transferNo: transfer.transferNo, status: transfer.status },
         site: transfer.site, date: (received ? transfer.receivedAt : transfer.approvedAt)?.toISOString() ?? null,
@@ -113,15 +122,38 @@ export class LubBayReports {
     };
   }
 
-  /** Monthly Product Receipt: what P.Os delivered into central, per unit, month by month. */
-  async monthlyReceipts(query: YearReportQuery) {
+  /**
+   * Monthly Product Receipt, per unit, month by month, in litres/pieces as recorded (never
+   * packs): with no site, what P.Os delivered
+   * into central; with a site, what that site received from central (transfers taken in,
+   * valued at the batches' cost). Narrowed to a Class or an Item like the Items page.
+   */
+  async monthlyReceipts(query: YearReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId);
+    const year = { gte: new Date(Date.UTC(query.year, 0, 1)), lt: new Date(Date.UTC(query.year + 1, 0, 1)) };
+    const item = query.classId || query.itemId ? { item: tradedUnder(query) } : {};
+    if (siteId) {
+      const lines = await this.db.lubBayTransferLine.findMany({
+        where: { ...item, receivedQuantity: { not: null }, transfer: { siteId, status: "received", receivedAt: year } },
+        select: {
+          receivedQuantity: true, factor: true, item: itemRef, itemUnit: unitRef, transfer: { select: { receivedAt: true } },
+          picks: { select: { received: true, batch: { select: { unitCost: true } } } },
+        },
+      });
+      return this.monthly(lines.map((line) => ({
+        item: line.item, itemUnit: line.itemUnit, month: line.transfer.receivedAt!.getUTCMonth(),
+        quantity: line.picks.some((p) => p.received !== null)
+          ? line.picks.reduce((n, p) => n + Number(p.received ?? 0), 0) : Number(line.receivedQuantity) * line.factor,
+        amount: line.picks.reduce((n, p) => n + Number(p.received ?? 0) * Number(p.batch.unitCost ?? 0), 0),
+      })), query.year);
+    }
     const lines = await this.db.lubBayReceiptLine.findMany({
-      where: { receipt: { type: "supplier", status: "delivered", receivedDate: { gte: new Date(Date.UTC(query.year, 0, 1)), lt: new Date(Date.UTC(query.year + 1, 0, 1)) } } },
-      select: { quantity: true, unitPrice: true, item: itemRef, itemUnit: unitRef, receipt: { select: { receivedDate: true } } },
+      where: { ...item, receipt: { type: "supplier", status: "delivered", receivedDate: year } },
+      select: { quantity: true, baseQuantity: true, unitPrice: true, item: itemRef, itemUnit: unitRef, receipt: { select: { receivedDate: true } } },
     });
     return this.monthly(lines.map((line) => ({
       item: line.item, itemUnit: line.itemUnit, month: line.receipt.receivedDate!.getUTCMonth(),
-      quantity: Number(line.quantity), amount: line.unitPrice === null ? 0 : Number(line.quantity.mul(line.unitPrice)),
+      quantity: Number(line.baseQuantity), amount: line.unitPrice === null ? 0 : Number(line.quantity.mul(line.unitPrice)),
     })), query.year);
   }
 

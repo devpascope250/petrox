@@ -178,7 +178,7 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   app.get("/reports/purchase-orders", { preHandler: [app.authenticate, reportRead] }, async (request) =>
     success(await reports.purchaseOrders(parseInput(periodReportQuerySchema, request.query))));
   app.get("/reports/monthly-receipts", { preHandler: [app.authenticate, reportRead] }, async (request) =>
-    success(await reports.monthlyReceipts(parseInput(yearReportQuerySchema, request.query))));
+    success(await reports.monthlyReceipts(parseInput(yearReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/monthly-sales", { preHandler: [app.authenticate, reportRead] }, async (request) =>
     success(await reports.monthlySales(parseInput(yearReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/day-sheet", { preHandler: [app.authenticate, reportRead] }, async (request) =>
