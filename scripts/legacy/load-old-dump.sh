@@ -9,9 +9,10 @@
 # in ~/.my.cnf ([client] user=… password=…), or set MYSQL_OPTS, e.g.
 #   MYSQL_OPTS="--defaults-extra-file=/root/old.cnf" scripts/legacy/load-old-dump.sh dump.sql
 #
-# - Keeps the migration's own tables (legacy_id_map, legacy_phase_log) across
-#   a reload: they say what is already carried over. Dropping them would make
-#   the next run copy everything again.
+# - Keeps the migration's own tables (legacy_id_map, legacy_phase_log, and the
+#   old balances a top-up moves from: legacy_prev_cards, legacy_prev_advances)
+#   across a reload: they say what is already carried over. Dropping them would
+#   make the next run copy everything again.
 # - Makes the MariaDB dump load on MySQL 8 without changing any data:
 #   view owners (DEFINER) removed; `date … DEFAULT current_timestamp()` →
 #   DEFAULT (curdate()); a default on a TEXT column → an expression default.
@@ -27,7 +28,7 @@ MYSQL="mysql ${MYSQL_OPTS:-}"
 KEEP="$(mktemp --suffix=.sql)"
 trap 'rm -f "$KEEP"' EXIT
 
-keep=$($MYSQL -N -e "SELECT GROUP_CONCAT(table_name SEPARATOR ' ') FROM information_schema.tables WHERE table_schema='$DB' AND table_name IN ('legacy_id_map','legacy_phase_log')")
+keep=$($MYSQL -N -e "SELECT GROUP_CONCAT(table_name SEPARATOR ' ') FROM information_schema.tables WHERE table_schema='$DB' AND table_name IN ('legacy_id_map','legacy_phase_log','legacy_prev_cards','legacy_prev_advances')")
 if [ -n "$keep" ] && [ "$keep" != "NULL" ]; then
   echo "keeping the migration's own tables from $DB: $keep"
   mysqldump ${MYSQL_OPTS:-} --single-transaction --no-tablespaces "$DB" $keep > "$KEEP"
@@ -44,7 +45,7 @@ $READ "$DUMP" \
   | $MYSQL --force "$DB" 2> >(grep -vE "get_transaction_shift_day|character_set_client|collation_connection" >&2) || true
 
 if [ -s "$KEEP" ]; then
-  echo "putting the id map and phase log back"
+  echo "putting the migration's own tables back"
   $MYSQL "$DB" < "$KEEP"
 fi
 

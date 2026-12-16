@@ -44,7 +44,7 @@ import { migrateAccounts } from "./steps/accounts.js";
 import { migrateUsers } from "./steps/users.js";
 import { migrateItems } from "./steps/items.js";
 import { migratePrices } from "./steps/prices.js";
-import { migrateLubBayHistory } from "./steps/lubbay-history.js";
+import { migrateLubBayHistory, migrateLubBayTopup } from "./steps/lubbay-history.js";
 import { migrateFuel } from "./steps/fuel.js";
 import { migrateTankDips, migrateTankLevels, migrateTankReceptions } from "./steps/tanks.js";
 import { migrateClients } from "./steps/clients.js";
@@ -64,12 +64,13 @@ import { migrateOffices, migrateOfficeRoles, migrateUserOffices } from "./steps/
 import { migrateAttendantLosses, migrateBanks, migrateCardApplications, migrateCashReports, migrateExpenses } from "./steps/station-finance.js";
 import { migrateBayServices, migrateSalePayments, migrateStationTakings } from "./steps/old-payments.js";
 import { migrateSubsidies } from "./steps/subsidies.js";
-import { migrateRota, migrateShifts } from "./steps/shifts.js";
+import { migrateRota, migrateRotaTopup, migrateShifts } from "./steps/shifts.js";
 import { migrateFuelHistory } from "./steps/fuel-history.js";
 import { removeItems } from "./steps/remove-items.js";
 import { migrateMinStock } from "./steps/min-stock.js";
 import { migrateServiceWashers } from "./steps/service-washers.js";
 import { migrateDaySignoff } from "./steps/day-signoff.js";
+import { migrateBalancesTopup, migrateOldEdits } from "./steps/topup.js";
 import { fixUnitFactors } from "./steps/unit-factors.js";
 import { migrateUnits } from "./steps/units.js";
 
@@ -121,6 +122,10 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "min-stock", run: migrateMinStock },
   { name: "service-washers", run: migrateServiceWashers },
   { name: "day-signoff", run: migrateDaySignoff },
+  { name: "rota-topup", run: migrateRotaTopup },
+  { name: "lubbay-topup", run: migrateLubBayTopup },
+  { name: "old-edits", run: migrateOldEdits },
+  { name: "balances-topup", run: migrateBalancesTopup },
 ];
 
 const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
@@ -138,17 +143,28 @@ const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
   // The old Main stock report and Out of System pages still missing on 2026-12-16.
   { name: "phase-10", title: "alerts, washers and day sign-off", steps: ["min-stock", "service-washers", "day-signoff"] },
 ];
-for (const phase of PHASES) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
+
+/**
+ * `topup`: a database already built and in use takes what the old system
+ * recorded since the last run. Phases 1–10 again (each skips what it carried
+ * over), then this one; balances last. Not part of `all`.
+ */
+const TOPUP = { name: "phase-11", title: "top-up since the last run", steps: ["old-edits", "balances-topup"] };
+/** In a top-up the rota and the bay ledger read on where they stopped, in their own phase: sales name the rota, payments name the bay sales. */
+const TOPUP_IN: Record<string, string> = { "phase-3": "rota-topup", "phase-4": "lubbay-topup" };
+for (const phase of [...PHASES, TOPUP, { name: "top-up", steps: Object.values(TOPUP_IN) }]) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
 
 class DryRun extends Error {}
 
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const wanted = args.find((a) => !a.startsWith("--"));
-const phases = wanted === "all" ? PHASES : PHASES.filter((p) => p.name === wanted);
+const phases = wanted === "all" ? PHASES
+  : wanted === "topup" ? [...PHASES.map((p) => (TOPUP_IN[p.name] ? { ...p, steps: [...p.steps, TOPUP_IN[p.name]] } : p)), TOPUP]
+  : PHASES.filter((p) => p.name === wanted);
 const single = STEPS.filter((s) => s.name === wanted);
 if (wanted !== "status" && !phases.length && !single.length) {
-  console.error(`Usage: pnpm legacy:migrate <status|all|${PHASES.map((p) => p.name).join("|")}|${STEPS.map((s) => s.name).join("|")}> [--apply]`);
+  console.error(`Usage: pnpm legacy:migrate <status|all|topup|${PHASES.map((p) => p.name).join("|")}|${STEPS.map((s) => s.name).join("|")}> [--apply]`);
   process.exit(1);
 }
 
@@ -178,10 +194,15 @@ async function main() {
     return;
   }
 
+  if (wanted === "topup") {
+    // Built means the history is in; a later phase still missing (new since that build) runs now, in order.
+    const missing = PHASES.slice(0, 4).filter((p) => !applied.has(p.name)).map((p) => p.name);
+    if (missing.length) throw new Error(`a top-up is for a database already built: ${missing.join(", ")} not applied`);
+  }
   console.log(`${apply ? "APPLY" : "DRY RUN (rolled back)"} · old: ${LEGACY_DB} · history from ${HISTORY_FROM}\n`);
   for (const phase of phases) {
     // A phase builds on the one before: it never runs first (a dry run of `all` still shows each).
-    const before = PHASES[PHASES.indexOf(phase) - 1];
+    const before = wanted === "topup" ? undefined : PHASES[PHASES.indexOf(phase) - 1];
     if (before && !applied.has(before.name) && !(wanted === "all" && apply)) {
       if (wanted === "all") { console.log(`· ${phase.name} waits for ${before.name} (a dry run of all stops here)`); break; }
       throw new Error(`${phase.name} needs ${before.name} applied first: pnpm legacy:migrate ${before.name} --apply`);
@@ -200,6 +221,24 @@ async function main() {
     }
   }
   if (single.length) await runSteps(single);
+  // A database built from scratch holds the old balances as they are now: a later top-up moves from there.
+  if (wanted === "all" && apply && PHASES.every((p) => applied.has(p.name))) {
+    await db.$executeRawUnsafe(`DELETE FROM \`${LEGACY_DB}\`.legacy_prev_cards`);
+    await db.$executeRawUnsafe(`INSERT INTO \`${LEGACY_DB}\`.legacy_prev_cards (card_id, balance) SELECT card_id, COALESCE(balance, 0) FROM \`${LEGACY_DB}\`.tbl_cards`);
+    await db.$executeRawUnsafe(`DELETE FROM \`${LEGACY_DB}\`.legacy_prev_advances`);
+    await db.$executeRawUnsafe(`INSERT INTO \`${LEGACY_DB}\`.legacy_prev_advances (id, remaining) SELECT id, COALESCE(remaining_amount, 0) FROM \`${LEGACY_DB}\`.tbl_client_advance_detail`);
+    // …and the top-up's own marks start here (see steps/topup.ts).
+    const mark = `REPLACE INTO \`${LEGACY_DB}\`.legacy_id_map (old_table, old_id, new_table, new_id, action) VALUES ('watermark:topup', ?, 'watermark', ?, 'created')`;
+    const [{ at, top }] = await db.$queryRawUnsafe<{ at: string; top: bigint | null }[]>(
+      "SELECT DATE_FORMAT(NOW(3), '%Y-%m-%d %H:%i:%s.%f') at, (SELECT MAX(id) FROM CardCopyTransaction) top");
+    // Edits: from the last change the dump holds.
+    const [{ edited }] = await db.$queryRawUnsafe<{ edited: string | null }[]>(
+      `SELECT DATE_FORMAT(MAX(updatedAt), '%Y-%m-%d %H:%i:%s') edited FROM \`${LEGACY_DB}\`.tbl_transaction`);
+    await db.$executeRawUnsafe(mark, "balances", at);
+    await db.$executeRawUnsafe(mark, "edits", edited ?? at.slice(0, 19));
+    await db.$executeRawUnsafe(mark, "card-ledger", String(top ?? 0));
+    console.log("old card balances and advances noted for the next top-up");
+  }
 }
 
 /** Each step in its own transaction; false when one failed (the rest are not run). */

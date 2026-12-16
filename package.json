@@ -32,6 +32,7 @@
     "postinstall": "prisma generate",
     "legacy:migrate": "tsx --env-file=.env scripts/legacy/run.ts",
     "legacy:all": "tsx scripts/modules-sync.ts --apply && tsx --env-file=.env scripts/legacy/run.ts all --apply",
+    "legacy:topup": "tsx scripts/modules-sync.ts --apply && tsx --env-file=.env scripts/legacy/run.ts topup --apply",
     "legacy:check": "tsx --env-file=.env scripts/legacy/check.ts",
     "legacy:picture-links": "tsx scripts/legacy-picture-links.ts",
     "cards:main-rows": "tsx scripts/card-main-rows.ts"

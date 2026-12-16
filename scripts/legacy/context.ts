@@ -87,6 +87,49 @@ export async function ensureIdMap(db: Pick<Tx, "$executeRawUnsafe" | "$queryRawU
       applied_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       history_from DATE NOT NULL
     ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  // A top-up moves card and wallet balances by what moved in the old system since
+  // the last run: these hold the old values that run saw (see steps/topup.ts).
+  await db.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS \`${LEGACY_DB}\`.legacy_prev_cards (
+      card_id INT NOT NULL PRIMARY KEY,
+      balance DECIMAL(18, 2) NOT NULL
+    ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  await db.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS \`${LEGACY_DB}\`.legacy_prev_advances (
+      id INT NOT NULL PRIMARY KEY,
+      remaining DECIMAL(18, 2) NOT NULL
+    ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+}
+
+/**
+ * Where a step stopped reading an old ledger: the highest old id it carried
+ * over. A top-up reads only what came after. Kept in the id map as
+ * (`watermark:<step>`, <old table>) → the id.
+ *
+ * Production was built on 2026-12-14 from an export whose last ids are these;
+ * a database built then has no watermark yet, so they stand in for it.
+ */
+export const FIRST_EXPORT_LAST_IDS: Record<string, number> = {
+  tbl_transaction: 150404, tbl_po_transaction: 4986, tbl_reg_po: 5641, tbl_time_table: 38212, tbl_pump_attender: 27316,
+};
+
+export async function watermark(ids: IdMap, step: string, oldTable: string): Promise<number> {
+  const stored = await ids.get(`watermark:${step}`, oldTable);
+  if (stored !== undefined) return Number(stored);
+  const first = FIRST_EXPORT_LAST_IDS[oldTable];
+  if (first === undefined) throw new Error(`no watermark for ${step} on ${oldTable}`);
+  return first;
+}
+
+export async function setWatermark(ids: IdMap, step: string, oldTable: string, lastId: number) {
+  if (await ids.has(`watermark:${step}`, oldTable)) await ids.remap(`watermark:${step}`, oldTable, String(lastId), "created");
+  else await ids.set(`watermark:${step}`, oldTable, "watermark", String(lastId), "created");
+}
+
+/** The highest id of an old table, as it is now. */
+export async function lastOldId(tx: Tx, oldTable: string, idColumn: string) {
+  const [row] = await readOld<{ id: unknown }>(tx, `SELECT MAX(\`${idColumn}\`) id FROM {old}.\`${oldTable}\``);
+  return Number(row?.id ?? 0);
 }
 
 export class IdMap {

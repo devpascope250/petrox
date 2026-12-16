@@ -32,9 +32,15 @@
  * adjustment "found" puts it there first — listed. At the end every pack, at
  * every place, is lined up with tbl_item_stock by one last count.
  * One-shot: the marker `lubbay_history/done` says it ran.
+ *
+ * Top-up (`lubbay-topup`): the same replay over the old rows written since
+ * (ids past the watermark: tbl_transaction, tbl_po_transaction, tbl_reg_po),
+ * starting from the stock the database holds now, and lined up again with
+ * tbl_item_stock at the end. A TO sent before the watermark and received
+ * after it shows as stock received without a document; the line-up settles it.
  */
 import { randomUUID } from "node:crypto";
-import { HISTORY_FROM, migrationActor, oldPerPack, readOld, type IdMap, type Report, type Tx } from "../context.js";
+import { HISTORY_FROM, lastOldId, migrationActor, oldPerPack, readOld, setWatermark, watermark, type IdMap, type Report, type Tx } from "../context.js";
 import { CREDIT } from "./accounts.js";
 import { CENTRAL } from "./sites.js";
 
@@ -56,8 +62,41 @@ type Place = string; // CENTRAL or a site id
 type Batch = { id: string; itemId: string; unitId: string; cost: number | null; reference: string; origin: "receipt" | "packOpen" | "count"; parentBatchId: string | null; receivedC: number; centralC: number; createdAt: Date; receiptLineId: string | null };
 type Move = { id: string; level: "central" | "site"; siteId: string | null; itemId: string; batchId: string; kind: string; quantity: string; receiptId?: string; transferId?: string; countId?: string; saleId?: string; createdBy: string; createdAt: Date };
 
+type After = { tx: number; po: number; reg: number };
+const STEP = "lubbay";
+
+async function lastIds(tx: Tx): Promise<After> {
+  return {
+    tx: await lastOldId(tx, "tbl_transaction", "trans_id"),
+    po: await lastOldId(tx, "tbl_po_transaction", "trans_id"),
+    reg: await lastOldId(tx, "tbl_reg_po", "order_id"),
+  };
+}
+async function saveWatermarks(ids: IdMap, w: After) {
+  await setWatermark(ids, STEP, "tbl_transaction", w.tx);
+  await setWatermark(ids, STEP, "tbl_po_transaction", w.po);
+  await setWatermark(ids, STEP, "tbl_reg_po", w.reg);
+}
+
 export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
   if (await ids.has("lubbay_history", "done")) { report.existing(); return; }
+  const last = await lastIds(tx);
+  await replay(tx, ids, report, null);
+  await ids.set("lubbay_history", "done", "LubBayStockMove", "*", "created");
+  await saveWatermarks(ids, last);
+}
+
+export async function migrateLubBayTopup(tx: Tx, ids: IdMap, report: Report) {
+  if (!(await ids.has("lubbay_history", "done"))) throw new Error("run lubbay-history first");
+  const after: After = {
+    tx: await watermark(ids, STEP, "tbl_transaction"), po: await watermark(ids, STEP, "tbl_po_transaction"), reg: await watermark(ids, STEP, "tbl_reg_po"),
+  };
+  const last = await lastIds(tx);
+  await replay(tx, ids, report, after);
+  await saveWatermarks(ids, { tx: Math.max(after.tx, last.tx), po: Math.max(after.po, last.po), reg: Math.max(after.reg, last.reg) });
+}
+
+async function replay(tx: Tx, ids: IdMap, report: Report, after: After | null) {
   const actor = await migrationActor(tx);
   const FROM = HISTORY_FROM;
   const opening = new Date(Date.parse(`${FROM}T00:00:00Z`) - 12 * 3600_000); // the evening before the history starts
@@ -99,15 +138,15 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
   const ins = (await readOld<InRow>(tx, `
     SELECT p.trans_id id, CAST(p.item_assgn_id AS UNSIGNED) a, p.site_id s, p.ord_id ord, p.qty q, p.trans_date d, p.user, r.order_no no, r.poSupp supp, r.price_id priceId
     FROM {old}.tbl_po_transaction p LEFT JOIN {old}.tbl_reg_po r ON r.order_id = p.ord_id
-    WHERE p.status = 1 AND p.trans_date IS NOT NULL ORDER BY p.trans_date, p.trans_id`)).filter((r) => shop.has(Number(r.a)));
+    WHERE p.status = 1 AND p.trans_date IS NOT NULL ${after ? `AND p.trans_id > ${after.po}` : ""} ORDER BY p.trans_date, p.trans_id`)).filter((r) => shop.has(Number(r.a)));
   const outs = (await readOld<OutRow>(tx, `
     SELECT t.trans_id id, t.assign_id a, t.site_id s, t.quantity q, t.price, t.amount, COALESCE(t.discount_amt, 0) disc, t.trans_code code,
       t.pay_mode pay, t.client_id client, COALESCE(t.user_id, t.done_by) user, COALESCE(t.trans_date, DATE(t.createdAt)) d, t.plate_no plate
-    FROM {old}.tbl_transaction t WHERE t.status = 1 AND COALESCE(t.trans_date, DATE(t.createdAt)) IS NOT NULL
+    FROM {old}.tbl_transaction t WHERE t.status = 1 AND COALESCE(t.trans_date, DATE(t.createdAt)) IS NOT NULL ${after ? `AND t.trans_id > ${after.tx}` : ""}
     ORDER BY d, t.trans_id`)).filter((r) => shop.has(Number(r.a)));
   const tos = (await readOld<ToRow>(tx, `
     SELECT order_id id, order_no no, iAssign_Id a, qty_order q, qty_receive recv, orderDate d, DATE(rec_date) rd, site_id \`from\`, oSte \`to\`, order_status status, puser_ID user
-    FROM {old}.tbl_reg_po WHERE type = 2 AND orderDate >= '${FROM}' ORDER BY orderDate, order_id`)).filter((r) => shop.has(Number(r.a)));
+    FROM {old}.tbl_reg_po WHERE type = 2 AND orderDate >= '${FROM}' ${after ? `AND order_id > ${after.reg}` : ""} ORDER BY orderDate, order_id`)).filter((r) => shop.has(Number(r.a)));
   const orderPrice = new Map((await readOld<{ id: number; price: number }>(tx, "SELECT price_id id, order_price price FROM {old}.tbl_item_price")).map((r) => [r.id, Number(r.price)]));
   const lastPrice = new Map((await readOld<{ a: number; price: number }>(tx, `
     SELECT p.assign_id a, p.order_price price FROM {old}.tbl_item_price p
@@ -146,6 +185,37 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
   };
   const tally = { found: 0, foundLines: [] as string[], shortTransfers: 0, creditNoClient: 0, noAccount: 0 };
   const lastCost = new Map<string, number | null>();
+
+  // A top-up starts from the stock the database holds now: its batches at central and on the sites.
+  const start = { central: new Map<string, number>(), site: new Map<string, number>() }; // batch → hundredths; site|batch → hundredths
+  if (after) {
+    const known = await tx.lubBayBatch.findMany({
+      where: { itemUnitId: { in: [...unitById.keys()] } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, itemId: true, itemUnitId: true, unitCost: true, reference: true, origin: true, parentBatchId: true, received: true, onHand: true, createdAt: true, receiptLineId: true },
+    });
+    for (const k of known) {
+      const b: Batch = {
+        id: k.id, itemId: k.itemId, unitId: k.itemUnitId, cost: k.unitCost === null ? null : Number(k.unitCost), reference: k.reference,
+        origin: k.origin as Batch["origin"], parentBatchId: k.parentBatchId, receivedC: cq(Number(k.received)), centralC: cq(Number(k.onHand)),
+        createdAt: k.createdAt, receiptLineId: k.receiptLineId,
+      };
+      batches.set(b.id, b);
+      start.central.set(b.id, b.centralC);
+      if (b.centralC > 0) central.set(b.unitId, [...(central.get(b.unitId) ?? []), b.id]);
+      if (b.cost !== null) lastCost.set(b.unitId, b.cost);
+    }
+    const held0 = await tx.lubBaySiteStock.findMany({ where: { batchId: { in: [...batches.keys()] } }, select: { siteId: true, batchId: true, quantity: true } });
+    for (const h of held0) {
+      const c = cq(Number(h.quantity));
+      start.site.set(`${h.siteId}|${h.batchId}`, c);
+      const b = batches.get(h.batchId)!;
+      let byUnit = sites.get(h.siteId);
+      if (!byUnit) sites.set(h.siteId, (byUnit = new Map()));
+      let m = byUnit.get(b.unitId);
+      if (!m) byUnit.set(b.unitId, (m = new Map()));
+      m.set(h.batchId, c);
+    }
+  }
 
   // Document numbers carry on from what the new database already has, year by year.
   const seq = new Map((await tx.numberSequence.findMany({ select: { name: true, period: true, value: true } })).map((r) => [`${r.name}|${r.period}`, r.value]));
@@ -347,7 +417,7 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
     if (q < -0.004) { report.skips.push({ table: "tbl_item_stock", oldId: key, reason: `negative before ${FROM} (${q.toFixed(2)}): opened at 0` }); continue; }
     if (q > 0.004) openAt.set(s, [...(openAt.get(s) ?? []), { a, q }]);
   }
-  const allOpening = [...openAt.values()].flat();
+  const allOpening = after ? [] : [...openAt.values()].flat();
   if (allOpening.length) {
     receive(allOpening.map((l) => ({ ...l, price: lastPrice.get(l.a) ?? null })), opening, actor.id, { opening: true, reference: "OLD SYSTEM", note: `Stock held on ${FROM}, from the old system` });
     for (const [s, lines] of openAt) {
@@ -557,7 +627,7 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
     const diff = (want.get(`${unitId}|${place}`) ?? 0) - held(place, unitId);
     if (!diff) continue;
     closed++;
-    adjust(place, unitId, diff, closeAt, "lined up with the old balance at the switch", actor.id);
+    adjust(place, unitId, diff, closeAt, after ? "lined up with the old balance at the top-up" : "lined up with the old balance at the switch", actor.id);
   }
 
   // ── 5. Write it all ──
@@ -573,10 +643,15 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   await chunked(out.receipts, (data) => tx.lubBayReceipt.createMany({ data: data as any }));
   await chunked(out.receiptLines, (data) => tx.lubBayReceiptLine.createMany({ data: data as any }));
-  await chunked([...batches.values()].map((b) => ({
+  await chunked([...batches.values()].filter((b) => !start.central.has(b.id)).map((b) => ({
     id: b.id, itemId: b.itemId, itemUnitId: b.unitId, origin: b.origin, receiptLineId: b.receiptLineId, parentBatchId: b.parentBatchId,
     reference: b.reference, unitCost: b.cost === null ? null : b.cost.toFixed(4), received: dq(b.receivedC), onHand: dq(b.centralC), createdAt: b.createdAt,
   })), (data) => tx.lubBayBatch.createMany({ data: data as any }));
+  // A top-up: batches already there that central gave from or took back.
+  for (const [id, c] of start.central) {
+    const b = batches.get(id)!;
+    if (b.centralC !== c) await tx.lubBayBatch.update({ where: { id }, data: { onHand: dq(b.centralC) } });
+  }
   await chunked(out.transfers, (data) => tx.lubBayTransfer.createMany({ data: data as any }));
   await chunked(out.transferLines, (data) => tx.lubBayTransferLine.createMany({ data: data as any }));
   await chunked(out.transferPicks, (data) => tx.lubBayTransferPick.createMany({ data: data as any }));
@@ -589,7 +664,9 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
   await chunked(moves as unknown as Record<string, unknown>[], (data) => tx.lubBayStockMove.createMany({ data: data as any }));
   const siteRows: Record<string, unknown>[] = [];
   for (const [siteId, byUnit] of sites) for (const m of byUnit.values()) for (const [batchId, c] of m) {
-    siteRows.push({ id: randomUUID(), siteId, batchId, itemId: batches.get(batchId)!.itemId, quantity: dq(c) });
+    const had = start.site.get(`${siteId}|${batchId}`);
+    if (had === undefined) siteRows.push({ id: randomUUID(), siteId, batchId, itemId: batches.get(batchId)!.itemId, quantity: dq(c) });
+    else if (had !== c) await tx.lubBaySiteStock.update({ where: { siteId_batchId: { siteId, batchId } }, data: { quantity: dq(c) } });
   }
   await chunked(siteRows, (data) => tx.lubBaySiteStock.createMany({ data: data as any }));
   /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -612,11 +689,10 @@ export async function migrateLubBayHistory(tx: Tx, ids: IdMap, report: Report) {
     if (add.length) await tx.siteItem.createMany({ data: add.map((itemId) => ({ siteId, itemId, createdBy: actor.id })), skipDuplicates: true });
   }
 
-  await ids.set("lubbay_history", "done", "LubBayStockMove", String(moves.length), "created");
   report.counts.created += out.receipts.length + out.transfers.length + out.sales.length + out.counts.length;
   report.skips.push({
     table: "lubbay_history", oldId: "summary",
-    reason: `from ${FROM}: ${out.receipts.length} receipts, ${out.transfers.length} transfers, ${out.sales.length} sales (${out.saleLines.length} lines), `
+    reason: `${after ? `top-up after sale ${after.tx}, stock-in ${after.po}, document ${after.reg}` : `from ${FROM}`}: ${out.receipts.length} receipts, ${out.transfers.length} transfers, ${out.sales.length} sales (${out.saleLines.length} lines), `
       + `${out.counts.length} stock counts, ${moves.length} ledger rows; ${tally.found} times stock was found before an old out; `
       + `${tally.shortTransfers} transfer picks short; ${closed} product/places lined up at the end; `
       + `${tally.creditNoClient} credit lines with no client; ${tally.noAccount} lines with no account`,

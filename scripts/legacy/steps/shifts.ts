@@ -37,7 +37,7 @@
  * need the site shift (mapped), not the rota rows.
  */
 import { randomUUID } from "node:crypto";
-import { HISTORY_FROM, readOld, type IdMap, type Report, type Tx } from "../context.js";
+import { HISTORY_FROM, lastOldId, readOld, setWatermark, watermark, type IdMap, type Report, type Tx } from "../context.js";
 
 type OldShift = { id: number; name: string };
 type OldSiteShift = { id: number; shift: number; site: number; start_at: string | null; end_at: string | null; turnon_at: Date | null };
@@ -103,6 +103,28 @@ export async function migrateShifts(tx: Tx, ids: IdMap, report: Report) {
 
 export async function migrateRota(tx: Tx, ids: IdMap, report: Report) {
   if (await ids.has("legacy_rota", "done")) { report.existing(); return; }
+  await buildRota(tx, ids, report, null);
+  await ids.set("legacy_rota", "done", "TblTimeTable", "*", "created");
+  // A later top-up starts after what is here now.
+  await setWatermark(ids, "rota", "tbl_time_table", await lastOldId(tx, "tbl_time_table", "timeId"));
+  await setWatermark(ids, "rota", "tbl_pump_attender", await lastOldId(tx, "tbl_pump_attender", "pumpattId"));
+}
+
+/**
+ * Top-up: the old time table rows and pump assignments written since the
+ * last run (ids past the watermark). A person already on that site shift and
+ * day — rostered in the new system, or carried over before — is left as they
+ * are, pumps included: the new system's roster wins.
+ */
+export async function migrateRotaTopup(tx: Tx, ids: IdMap, report: Report) {
+  if (!(await ids.has("legacy_rota", "done"))) throw new Error("run rota first");
+  const after = { rota: await watermark(ids, "rota", "tbl_time_table"), pumps: await watermark(ids, "rota", "tbl_pump_attender") };
+  await buildRota(tx, ids, report, after);
+  await setWatermark(ids, "rota", "tbl_time_table", Math.max(after.rota, await lastOldId(tx, "tbl_time_table", "timeId")));
+  await setWatermark(ids, "rota", "tbl_pump_attender", Math.max(after.pumps, await lastOldId(tx, "tbl_pump_attender", "pumpattId")));
+}
+
+async function buildRota(tx: Tx, ids: IdMap, report: Report, after: { rota: number; pumps: number } | null) {
   const [shiftSites, users, sites, pumps, nozzles] = await Promise.all([
     ids.all("tbl_shift_site"), ids.all("tbl_users"), ids.all("tbl_sites"), ids.all("tbl_pomp"), ids.all("tbl_nozzle"),
   ]);
@@ -111,7 +133,7 @@ export async function migrateRota(tx: Tx, ids: IdMap, report: Report) {
   // ── The rota: one row per person, site shift and day ──
   const old = await readOld<OldRota>(tx, `
     SELECT timeId id, days, date_on, siteshiftId ss, users, chief, site, status, extra_shift extra, date_created created
-    FROM {old}.tbl_time_table WHERE date_on >= '${HISTORY_FROM}' ORDER BY date_on, timeId`);
+    FROM {old}.tbl_time_table WHERE date_on >= '${HISTORY_FROM}' ${after ? `AND timeId > ${after.rota}` : ""} ORDER BY date_on, timeId`);
   type Row = { id: string; days: number; dateOn: Date; siteShiftId: string; userId: string; siteId: string; status: number; extraShift: number; isChief: boolean; createdAt: Date };
   const rota = new Map<string, Row>(); // user|siteShift|day
   let merged = 0;
@@ -142,10 +164,28 @@ export async function migrateRota(tx: Tx, ids: IdMap, report: Report) {
     });
   }
 
+  // A top-up: who the new database already has on those days stays as it is.
+  const existing = new Set<string>();
+  if (after) {
+    const days = [...new Set(old.map((r) => day(r.date_on)))];
+    const att0 = await readOld<{ day: Date }>(tx, `SELECT DISTINCT DATE(date_created) day FROM {old}.tbl_pump_attender WHERE pumpattId > ${after.pumps}`);
+    for (const a of att0) days.push(day(a.day));
+    if (days.length) {
+      const rows = await tx.tblTimeTable.findMany({
+        where: { dateOn: { in: [...new Set(days)].map((d) => new Date(`${d}T00:00:00Z`)) } },
+        select: { userId: true, siteShiftId: true, dateOn: true },
+      });
+      for (const r of rows) existing.add(`${r.userId}|${r.siteShiftId}|${day(r.dateOn)}`);
+    }
+    let kept = 0;
+    for (const [k] of rota) if (existing.has(k)) { rota.delete(k); kept++; }
+    if (kept) report.skips.push({ table: "tbl_time_table", oldId: "kept", reason: `${kept} people already on that site shift and day in the new system: left as they are` });
+  }
+
   // ── Pumps on each rostered day ──
   const att = await readOld<OldPumpAtt>(tx, `
     SELECT pumpattId id, pumpId pump, nozzleId nozzles, sitshiftId ss, user, site_id site, date_created day
-    FROM {old}.tbl_pump_attender WHERE date_created >= '${HISTORY_FROM}' ORDER BY date_created, pumpattId`);
+    FROM {old}.tbl_pump_attender WHERE date_created >= '${HISTORY_FROM}' ${after ? `AND pumpattId > ${after.pumps}` : ""} ORDER BY date_created, pumpattId`);
   const onPump = new Map<string, { id: string; pumpId: string; timeTableId: string; nozzles: Set<string> }>(); // rota row|pump
   let noRota = 0, wrongNozzle = 0;
   for (const a of att) {
@@ -153,7 +193,9 @@ export async function migrateRota(tx: Tx, ids: IdMap, report: Report) {
     const siteShiftId = shiftSites.get(String(a.ss))?.newId;
     const pumpId = pumps.get(String(a.pump))?.newId;
     if (!pumpId) { report.skip("tbl_pump_attender", a.id, `pump ${a.pump} was not carried over`); continue; }
-    const row = userId && siteShiftId ? rota.get(`${userId}|${siteShiftId}|${day(a.day)}`) : undefined;
+    const k0 = userId && siteShiftId ? `${userId}|${siteShiftId}|${day(a.day)}` : "";
+    if (existing.has(k0)) continue;
+    const row = rota.get(k0);
     if (!row) { noRota++; report.skip("tbl_pump_attender", a.id, `no rota row for user ${a.user} on site shift ${a.ss}, ${day(a.day)}`); continue; }
     const k = `${row.id}|${pumpId}`;
     const entry = onPump.get(k) ?? { id: randomUUID(), pumpId, timeTableId: row.id, nozzles: new Set<string>() };
@@ -178,11 +220,10 @@ export async function migrateRota(tx: Tx, ids: IdMap, report: Report) {
   const pn = pa.flatMap((p) => [...p.nozzles].map((nozzleId) => ({ id: randomUUID(), pumpAttendantId: p.id, nozzleId })));
   for (let i = 0; i < pn.length; i += 2000) await tx.pumpAttendantNozzle.createMany({ data: pn.slice(i, i + 2000) });
 
-  await ids.set("legacy_rota", "done", "TblTimeTable", String(rows.length), "created");
   report.counts.created += rows.length;
   const days = rows.map((r) => day(r.dateOn)).sort();
   report.skips.push({ table: "legacy_rota", oldId: "summary", reason:
-    `from ${HISTORY_FROM}: ${old.length} old rota rows → ${rows.length} (${merged} duplicates merged), ${days[0] ?? "-"} to ${days.at(-1) ?? "-"}; `
+    `${after ? `top-up after time table ${after.rota} / pump assignment ${after.pumps}` : `from ${HISTORY_FROM}`}: ${old.length} old rota rows → ${rows.length} (${merged} duplicates merged), ${days[0] ?? "-"} to ${days.at(-1) ?? "-"}; `
     + `${rows.filter((r) => r.status === ABSENT).length} absent, ${rows.filter((r) => r.isChief).length} chiefs, ${rows.filter((r) => r.extraShift).length} extra shifts; `
     + `${att.length} pump assignments → ${pa.length} pumps on rostered days with ${pn.length} nozzles; ${noRota} without a rota row, ${wrongNozzle} nozzles not on their pump` });
 }

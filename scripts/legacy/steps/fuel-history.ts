@@ -61,6 +61,9 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 /** Old datetimes are Kigali wall-clock time read as if UTC: put them back in UTC. */
 const utc = (d: Date) => new Date(d.getTime() - KIGALI_HOURS * 3600_000);
 
+/** The note on a card payment this step writes: how a top-up finds what it added. */
+export const OLD_SALE_ON_CARD = "Old system sale";
+
 export async function migrateFuelHistory(tx: Tx, ids: IdMap, report: Report) {
   if (!(await ids.has("legacy_rota", "done"))) throw new Error("run phase-3 (shifts and rota) first: every sale names its site shift");
   const actor = await migrationActor(tx);
@@ -232,7 +235,7 @@ export async function migrateFuelHistory(tx: Tx, ids: IdMap, report: Report) {
     });
     if (accountId) out.fuelPayments.push({ saleId: fuelSaleId, accountId, amount: money(amount), reference, createdAt });
     out.tank.push({ id: randomUUID(), cuveId, quantity: money(quantity), type: "sold", direction: "OUT", createdBy: by, generalTransactionId: id, saleId: fuelSaleId, createdAt, note: "Old system" });
-    if (copy) out.card.push({ carfdCopyId: BigInt(copy), type: "PAYMENT", direction: "OUT", amount: money(amount), createdById: by, createdAt });
+    if (copy) out.card.push({ carfdCopyId: BigInt(copy), type: "PAYMENT", direction: "OUT", amount: money(amount), createdById: by, createdAt, note: OLD_SALE_ON_CARD });
     out.map.push([r.id, id]);
   }
 
