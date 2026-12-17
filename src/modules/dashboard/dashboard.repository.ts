@@ -2,6 +2,8 @@ import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/clie
 
 /** One day's sales of one product at one site, both sources added together. */
 export interface DailySales {
+  /** Fuel (web and POS), the LubBay's products (lubricants, spare parts), or its services (car wash…). */
+  source: SalesSource;
   siteId: string;
   itemId: string;
   /** `YYYY-MM-DD`, a business day. */
@@ -10,6 +12,8 @@ export interface DailySales {
   amount: number;
   count: number;
 }
+
+export type SalesSource = "fuel" | "bay" | "service";
 
 /**
  * Rwanda keeps UTC+2 all year. POS sales are stored in UTC and counted on the
@@ -24,39 +28,67 @@ export class DashboardRepository {
    * Sales from both sources between two business days (inclusive), summed by
    * site, product and day: fuel sales recorded on the web (`FuelSale`, whose
    * product is the tank it was drawn from) and confirmed POS sales
-   * (`GeneralTransaction`).
+   * (`GeneralTransaction`), and LubBay sales (`LubBaySale`, every one not
+   * cancelled, by the line's product, quantity as recorded; a service line
+   * is a service). `count` is the
+   * number of sales: a bay sale of three products counts once per product here.
    */
   async dailySales(startDay: string, endDay: string, siteId?: string): Promise<DailySales[]> {
     const fuelSite = siteId ? Prisma.sql`AND s.siteId = ${siteId}` : Prisma.empty;
     const posSite = siteId ? Prisma.sql`AND g.siteId = ${siteId}` : Prisma.empty;
+    const baySite = siteId ? Prisma.sql`AND b.siteId = ${siteId}` : Prisma.empty;
     const rows = await this.db.$queryRaw<Array<{
-      siteId: string; itemId: string; day: Date | string; quantity: Prisma.Decimal; amount: Prisma.Decimal; count: bigint;
+      source: SalesSource; siteId: string; itemId: string; day: Date | string; quantity: Prisma.Decimal; amount: Prisma.Decimal; count: bigint;
     }>>`
-      SELECT siteId, itemId, day, SUM(quantity) AS quantity, SUM(amount) AS amount, COUNT(*) AS count
+      SELECT source, siteId, itemId, day, SUM(quantity) AS quantity, SUM(amount) AS amount, COUNT(DISTINCT saleId) AS count
       FROM (
-        SELECT s.siteId AS siteId, c.itemId AS itemId, s.dateOn AS day, s.quantity AS quantity, s.amount AS amount
+        SELECT 'fuel' AS source, s.id AS saleId, s.siteId AS siteId, c.itemId AS itemId, s.dateOn AS day, s.quantity AS quantity, s.amount AS amount
         FROM FuelSale s
         -- A POS sale is also written as a fuel sale; it is counted below, from the POS side.
         JOIN CuveTransaction ct ON ct.saleId = s.id AND ct.generalTransactionId IS NULL
         JOIN TblCuve c ON c.id = ct.cuveId
         WHERE s.dateOn BETWEEN ${startDay} AND ${endDay} ${fuelSite}
         UNION ALL
-        SELECT g.siteId, g.itemId, DATE(CONVERT_TZ(g.confirmedAt, '+00:00', ${BUSINESS_UTC_OFFSET})), g.quantity, g.amount
+        SELECT 'fuel', g.id, g.siteId, g.itemId, DATE(CONVERT_TZ(g.confirmedAt, '+00:00', ${BUSINESS_UTC_OFFSET})), g.quantity, g.amount
         FROM GeneralTransaction g
         WHERE g.status = 'confirmed'
           AND g.confirmedAt >= CONVERT_TZ(${startDay}, ${BUSINESS_UTC_OFFSET}, '+00:00')
           AND g.confirmedAt < CONVERT_TZ(DATE_ADD(${endDay}, INTERVAL 1 DAY), ${BUSINESS_UTC_OFFSET}, '+00:00')
           ${posSite}
+        UNION ALL
+        SELECT IF(i.isService, 'service', 'bay'), b.id, b.siteId, l.itemId, b.saleDate, l.quantity, l.total
+        FROM LubBaySale b JOIN LubBaySaleLine l ON l.saleId = b.id JOIN Item i ON i.id = l.itemId
+        WHERE b.status <> 'cancelled' AND b.saleDate BETWEEN ${startDay} AND ${endDay} ${baySite}
       ) sales
-      GROUP BY siteId, itemId, day
+      GROUP BY source, siteId, itemId, day
     `;
     return rows.map((row) => ({
+      source: row.source,
       siteId: row.siteId,
       itemId: row.itemId,
       day: typeof row.day === "string" ? row.day.slice(0, 10) : row.day.toISOString().slice(0, 10),
       quantity: Number(row.quantity),
       amount: Number(row.amount),
       count: Number(row.count),
+    }));
+  }
+
+  /**
+   * Bay sales per site and day, each sale once however many lines it holds:
+   * all of them, those selling a product, those selling a service.
+   */
+  async baySaleCounts(startDay: string, endDay: string, siteId?: string) {
+    const site = siteId ? Prisma.sql`AND b.siteId = ${siteId}` : Prisma.empty;
+    const rows = await this.db.$queryRaw<Array<{ siteId: string; day: Date | string; all: bigint; bay: bigint; service: bigint }>>`
+      SELECT b.siteId, b.saleDate AS day, COUNT(DISTINCT b.id) AS \`all\`,
+        COUNT(DISTINCT IF(i.isService, NULL, b.id)) AS bay, COUNT(DISTINCT IF(i.isService, b.id, NULL)) AS service
+      FROM LubBaySale b JOIN LubBaySaleLine l ON l.saleId = b.id JOIN Item i ON i.id = l.itemId
+      WHERE b.status <> 'cancelled' AND b.saleDate BETWEEN ${startDay} AND ${endDay} ${site}
+      GROUP BY b.siteId, b.saleDate
+    `;
+    return rows.map((row) => ({
+      siteId: row.siteId, day: typeof row.day === "string" ? row.day.slice(0, 10) : row.day.toISOString().slice(0, 10),
+      count: Number(row.all), bay: Number(row.bay), service: Number(row.service),
     }));
   }
 

@@ -1,7 +1,7 @@
 import type { Prisma } from "../../../prisma/generated/prisma/client.js";
 import { isSiteBound, type AuthUser, seesEverySite } from "../../shared/auth/context-user.js";
 import { forbidden } from "../../utils/errors.js";
-import { BUSINESS_UTC_OFFSET, DashboardRepository, type DailySales } from "./dashboard.repository.js";
+import { BUSINESS_UTC_OFFSET, DashboardRepository, type DailySales, type SalesSource } from "./dashboard.repository.js";
 import type { DashboardQuery } from "./dashboard.schema.js";
 
 const OFFSET_MS = 2 * 60 * 60_000;
@@ -25,11 +25,22 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 
 interface Totals { amount: number; quantity: number; count: number }
 const empty = (): Totals => ({ amount: 0, quantity: 0, count: 0 });
-function add(totals: Totals, row: DailySales) {
+/**
+ * Money adds up across everything; quantity only across fuel (litres) unless
+ * `anyUnit` — a product's own rows share its unit. A bay sale is counted from
+ * the bay's own sale count, not per product (see `withBayCounts`).
+ */
+function add(totals: Totals, row: DailySales, anyUnit = false) {
   totals.amount += row.amount;
-  totals.quantity += row.quantity;
-  totals.count += row.count;
+  if (anyUnit || row.source === "fuel") totals.quantity += row.quantity;
+  if (anyUnit || row.source === "fuel") totals.count += row.count;
 }
+
+const SOURCES: Array<{ source: SalesSource; label: string }> = [
+  { source: "fuel", label: "Fuel" },
+  { source: "bay", label: "Lubricants & spare parts" },
+  { source: "service", label: "Services" },
+];
 const sum = (rows: DailySales[]) => rows.reduce((totals, row) => (add(totals, row), totals), empty());
 const tidy = ({ amount, quantity, count }: Totals) => ({ amount: round2(amount), quantity: round2(quantity), count });
 
@@ -57,25 +68,33 @@ export class DashboardService {
     })();
 
     const from = [startDate, previousMonthStart, dayBefore].sort()[0];
-    const rows = startDate <= yesterday ? await this.repo.dailySales(from, yesterday, siteId) : [];
+    const [rows, bayCounts] = startDate <= yesterday
+      ? await Promise.all([this.repo.dailySales(from, yesterday, siteId), this.repo.baySaleCounts(from, yesterday, siteId)])
+      : [[], []];
     const between = (start: string, end: string) => rows.filter((row) => row.day >= start && row.day <= end);
     const inPeriod = between(startDate, yesterday);
+    /** Bay sales counted once each, between two days, at one site or all. */
+    const bayCount = (start: string, end: string, site?: string, kind: "count" | "bay" | "service" = "count") =>
+      bayCounts.reduce((n, row) => (row.day >= start && row.day <= end && (!site || row.siteId === site) ? n + row[kind] : n), 0);
+    const withBay = (totals: Totals, start: string, end: string, site?: string) => ((totals.count += bayCount(start, end, site)), totals);
 
-    const period = sum(inPeriod);
+    const period = withBay(sum(inPeriod), startDate, yesterday);
     const sellingDays = new Set(inPeriod.map((row) => row.day)).size;
-    const yesterdays = sum(between(yesterday, yesterday));
+    const yesterdays = withBay(sum(between(yesterday, yesterday)), yesterday, yesterday);
     const daysBefore = sum(between(dayBefore, dayBefore));
-    const month = sum(between(monthStart, yesterday));
+    const month = withBay(sum(between(monthStart, yesterday)), monthStart, yesterday);
     const previousMonth = sum(between(previousMonthStart, previousMonthEnd));
 
     // Products and sites over the period, with yesterday and the month alongside.
     const byKey = (key: "itemId" | "siteId") => {
       const groups = new Map<string, { period: Totals; yesterday: Totals; month: Totals; lastDay: string | null }>();
+      // A product's rows share its unit, so its quantity adds up whatever it is.
+      const anyUnit = key === "itemId";
       for (const row of inPeriod) {
         const group = groups.get(row[key]) ?? { period: empty(), yesterday: empty(), month: empty(), lastDay: null };
-        add(group.period, row);
-        if (row.day === yesterday) add(group.yesterday, row);
-        if (row.day >= monthStart) add(group.month, row);
+        add(group.period, row, anyUnit);
+        if (row.day === yesterday) add(group.yesterday, row, anyUnit);
+        if (row.day >= monthStart) add(group.month, row, anyUnit);
         if (!group.lastDay || row.day > group.lastDay) group.lastDay = row.day;
         groups.set(row[key], group);
       }
@@ -92,6 +111,33 @@ export class DashboardService {
       add(totals, row);
       monthly.set(row.day.slice(0, 7), totals);
     }
+    for (const row of bayCounts) {
+      if (row.day < startDate) continue;
+      const totals = monthly.get(row.day.slice(0, 7)) ?? empty();
+      totals.count += row.count;
+      monthly.set(row.day.slice(0, 7), totals);
+    }
+
+    // Fuel and the bay side by side, as the old dashboard showed them: what each
+    // brought in yesterday, this month, over the period, and its best month.
+    const sources = SOURCES.map(({ source, label }) => {
+      const own = rows.filter((row) => row.source === source);
+      const amount = (start: string, end: string) => round2(own.reduce((n, row) => (row.day >= start && row.day <= end ? n + row.amount : n), 0));
+      const count = (start: string, end: string) =>
+        source === "fuel" ? own.reduce((n, row) => (row.day >= start && row.day <= end ? n + row.count : n), 0) : bayCount(start, end, undefined, source);
+      const months = new Map<string, number>();
+      for (const row of own) if (row.day >= startDate) months.set(row.day.slice(0, 7), (months.get(row.day.slice(0, 7)) ?? 0) + row.amount);
+      const best = [...months].sort((a, b) => b[1] - a[1])[0];
+      const periodAmount = amount(startDate, yesterday);
+      return {
+        source, label,
+        amount: periodAmount, count: count(startDate, yesterday),
+        share: period.amount === 0 ? 0 : Math.round((periodAmount / period.amount) * 1000) / 10,
+        yesterday: { amount: amount(yesterday, yesterday), count: count(yesterday, yesterday), change: change(amount(yesterday, yesterday), amount(dayBefore, dayBefore)) },
+        month: { amount: amount(monthStart, yesterday), count: count(monthStart, yesterday), change: change(amount(monthStart, yesterday), amount(previousMonthStart, previousMonthEnd)) },
+        bestMonth: best ? { month: best[0], amount: round2(best[1]) } : null,
+      };
+    });
 
     return {
       period: {
@@ -103,8 +149,10 @@ export class DashboardService {
         ...tidy(period),
         sellingDays,
         averageDailyAmount: sellingDays === 0 ? 0 : round2(period.amount / sellingDays),
-        averagePrice: period.quantity === 0 ? 0 : round2(period.amount / period.quantity),
+        // Litres are fuel's alone, so the price a litre is fuel money over fuel litres.
+        averagePrice: period.quantity === 0 ? 0 : round2(sources[0].amount / period.quantity),
         activeSites: activeSites.length,
+        sources,
         yesterday: { ...tidy(yesterdays), previousDayAmount: round2(daysBefore.amount), change: change(yesterdays.amount, daysBefore.amount) },
         month: {
           month: monthStart.slice(0, 7), ...tidy(month),
@@ -117,6 +165,7 @@ export class DashboardService {
           const group = itemGroups.get(item.id)!;
           return {
             item: { id: item.id, name: item.name, unit: item.baseUnit?.code ?? null },
+            source: inPeriod.find((row) => row.itemId === item.id)!.source,
             ...tidy(group.period),
             share: share(group.period.amount),
             averagePrice: group.period.quantity === 0 ? 0 : round2(group.period.amount / group.period.quantity),
@@ -129,9 +178,10 @@ export class DashboardService {
       sites: activeSites
         .map((site) => {
           const group = siteGroups.get(site.id);
+          const totals = group?.period ?? empty();
           return {
             site,
-            ...tidy(group?.period ?? empty()),
+            ...tidy({ ...totals, count: totals.count + bayCount(startDate, yesterday, site.id) }),
             share: share(group?.period.amount ?? 0),
             yesterdayAmount: round2(group?.yesterday.amount ?? 0),
             monthAmount: round2(group?.month.amount ?? 0),
