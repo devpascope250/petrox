@@ -70,6 +70,7 @@ import { removeItems } from "./steps/remove-items.js";
 import { migrateMinStock } from "./steps/min-stock.js";
 import { migrateServiceWashers } from "./steps/service-washers.js";
 import { migrateDaySignoff } from "./steps/day-signoff.js";
+import { migrateStockEvaluations } from "./steps/stock-evaluations.js";
 import { migrateBalancesTopup, migrateOldEdits } from "./steps/topup.js";
 import { fixUnitFactors } from "./steps/unit-factors.js";
 import { migrateUnits } from "./steps/units.js";
@@ -122,6 +123,7 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "min-stock", run: migrateMinStock },
   { name: "service-washers", run: migrateServiceWashers },
   { name: "day-signoff", run: migrateDaySignoff },
+  { name: "stock-evaluations", run: migrateStockEvaluations },
   { name: "rota-topup", run: migrateRotaTopup },
   { name: "lubbay-topup", run: migrateLubBayTopup },
   { name: "old-edits", run: migrateOldEdits },
@@ -141,7 +143,7 @@ const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
   // Found beside the old day sheets: how bay sales were paid, services, forecourt takings per payment mode.
   { name: "phase-9", title: "payments and services", steps: ["sale-payments", "bay-services", "station-takings"] },
   // The old Main stock report and Out of System pages still missing on 2026-12-16.
-  { name: "phase-10", title: "alerts, washers and day sign-off", steps: ["min-stock", "service-washers", "day-signoff"] },
+  { name: "phase-10", title: "alerts, washers and day sign-off", steps: ["min-stock", "service-washers", "day-signoff", "stock-evaluations"] },
 ];
 
 /**

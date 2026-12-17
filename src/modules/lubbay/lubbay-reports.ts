@@ -6,6 +6,7 @@ import { tradedUnder } from "../items/items-catalogue.js";
 import { poBalances } from "./lubbay-po-payments.js";
 import { presentSale } from "./lubbay-sales.js";
 import { LubBayStockStatus } from "./lubbay-stock-status.js";
+import { heldAt } from "./lubbay-place-stock.js";
 import type { DayReportQuery, ItemSalesReportQuery, PeriodReportQuery, TransferReportQuery, YearReportQuery } from "./lubbay.schema.js";
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -45,6 +46,52 @@ export class LubBayReports {
 
   private siteOf(actor: AuthUser, siteId?: string) {
     return isSiteBound(actor) ? (actor.siteId ?? "none") : siteId;
+  }
+
+  /**
+   * Stock Evaluation Report, as the old system printed it: one place on one day,
+   * every pack the place holds or has held, grouped by its Item (the old
+   * "category") and numbered; the theory, physical and EBM quantities and the
+   * observation of each pack counted that day (null where none was).
+   * Several counts the same day: the later one's line wins.
+   */
+  async evaluation(query: DayReportQuery, actor: AuthUser) {
+    const siteId = this.siteOf(actor, query.siteId) ?? null;
+    const site = siteId ? await this.db.tblSite.findUnique({ where: { id: siteId }, select: { id: true, name: true } }) : null;
+    if (siteId && !site) throw new NotFoundError("Site");
+    const counts = await this.db.lubBayCount.findMany({
+      where: { countDate: query.date, ...(siteId ? { siteId } : { level: "central" }) },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true, countNo: true, status: true, cancelReason: true,
+        lines: { select: { itemUnitId: true, theory: true, physical: true, ebm: true, comment: true } },
+      },
+    });
+    const counted = new Map<string, { theory: number; physical: number; ebm: number | null; comment: string | null; countNo: string }>();
+    for (const count of counts) for (const line of count.lines) {
+      counted.set(line.itemUnitId, {
+        theory: Number(line.theory), physical: Number(line.physical), ebm: line.ebm === null ? null : Number(line.ebm), comment: line.comment, countNo: count.countNo,
+      });
+    }
+    const held = await heldAt(this.db, { siteId }, {}, { includeEmpty: true });
+    const unitIds = [...new Set([...held.map((h) => h.itemUnitId), ...counted.keys()])];
+    const units = await this.db.itemUnit.findMany({ where: { id: { in: unitIds } }, select: { ...unitRef.select, item: itemRef } });
+    type Row = { itemUnit: Omit<(typeof units)[number], "item">; item: ReturnType<typeof presentItem> };
+    const groups = new Map<string, Row[]>();
+    for (const { item, ...unit } of units) {
+      const presented = presentItem(item);
+      // The pack's Item is the old category; a pack sold as an Item itself stands under its Class.
+      const group = presented.path.length > 2 ? presented.path[presented.path.length - 2] : presented.path[0];
+      groups.set(group, [...(groups.get(group) ?? []), { itemUnit: unit, item: presented }]);
+    }
+    return {
+      date: day(query.date), site, counts: counts.map(({ lines, ...count }) => ({ ...count, lines: lines.length })),
+      groups: [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([name, rows]) => ({
+        name,
+        rows: rows.sort((a, b) => a.item.name.localeCompare(b.item.name) || a.itemUnit.unit.code.localeCompare(b.itemUnit.unit.code))
+          .map((row) => ({ ...row, ...(counted.get(row.itemUnit.id) ?? { theory: null, physical: null, ebm: null, comment: null, countNo: null }) })),
+      })),
+    };
   }
 
   /**

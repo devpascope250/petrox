@@ -198,6 +198,8 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await days.approve(parseInput(dayBodySchema, request.body), request.contextUser!)));
   app.post("/days/return", { preHandler: [app.authenticate, dayDecide] }, async (request) =>
     success(await days.returnDay(parseInput(dayReturnSchema, request.body), request.contextUser!)));
+  app.get("/reports/evaluation", { preHandler: [app.authenticate, reportRead] }, async (request) =>
+    success(await reports.evaluation(parseInput(dayReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/car-wash", { preHandler: [app.authenticate, reportRead] }, async (request) =>
     success(await reports.carWashSheet(parseInput(periodReportQuerySchema, request.query), request.contextUser!)));
   app.get("/reports/credits", { preHandler: [app.authenticate, reportRead] }, async (request) =>
