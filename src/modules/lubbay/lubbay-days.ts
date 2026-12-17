@@ -173,3 +173,70 @@ export async function assertDayOpen(db: PrismaClient, siteId: string, saleDate: 
     throw new BusinessError("LUBBAY_DAY_SIGNED", `${day(saleDate)} is ${row.status} at this site: ${row.status === "published" ? "ask central to return it" : "it can no longer change"}`);
   }
 }
+
+/**
+ * The first day that publishes itself: the rule started on 17 Dec 2026, and the
+ * hundreds of migrated days before it that were never published stay as they were.
+ */
+export const AUTO_PUBLISH_FROM = "2026-12-17";
+const KIGALI_MS = 2 * 60 * 60_000;
+const kigaliDay = (at: Date) => new Date(at.getTime() + KIGALI_MS).toISOString().slice(0, 10);
+
+/**
+ * A bay day publishes itself once it is over (Rwanda time): a day with sales
+ * or a stock evaluation the site had not published, and a day central returned
+ * that the site had not published again by the day after the return. Nobody
+ * acted, so the event has no user. Returns the days published.
+ */
+export async function autoPublishDays(db: PrismaClient, now = new Date()) {
+  const today = kigaliDay(now);
+  const from = new Date(`${AUTO_PUBLISH_FROM}T00:00:00Z`);
+  const before = new Date(`${today}T00:00:00Z`);
+  const [sales, counts, returned] = await Promise.all([
+    db.lubBaySale.findMany({ where: { status: { not: "cancelled" }, saleDate: { gte: from, lt: before } }, distinct: ["siteId", "saleDate"], select: { siteId: true, saleDate: true } }),
+    db.lubBayCount.findMany({ where: { siteId: { not: null }, status: { not: "cancelled" }, countDate: { gte: from, lt: before } }, distinct: ["siteId", "countDate"], select: { siteId: true, countDate: true } }),
+    db.lubBayDay.findMany({ where: { status: "returned", day: { gte: from } }, select: { id: true, decidedAt: true } }),
+  ]);
+  const wanted = new Map<string, { siteId: string; day: Date }>();
+  for (const row of sales) wanted.set(`${row.siteId}|${row.saleDate.toISOString()}`, { siteId: row.siteId, day: row.saleDate });
+  for (const row of counts) wanted.set(`${row.siteId}|${row.countDate.toISOString()}`, { siteId: row.siteId!, day: row.countDate });
+  const existing = wanted.size
+    ? await db.lubBayDay.findMany({ where: { OR: [...wanted.values()].map((w) => ({ siteId: w.siteId, day: w.day })) }, select: { siteId: true, day: true } })
+    : [];
+  for (const row of existing) wanted.delete(`${row.siteId}|${row.day.toISOString()}`);
+  let published = 0;
+  for (const { siteId, day: date } of wanted.values()) {
+    await db.$transaction(async (tx) => {
+      const row = await tx.lubBayDay.create({ data: { siteId, day: date, status: "published", publishedAt: now }, select: { id: true } });
+      await tx.lubBayDayEvent.create({ data: { dayId: row.id, action: "autoPublished", comment: "Not published by the end of the day", at: now } });
+    }).then(() => published++, () => undefined); // published by someone a moment ago: left as it is
+  }
+  // A return gives the site the rest of that day to correct it.
+  for (const row of returned) {
+    if (!row.decidedAt || kigaliDay(row.decidedAt) >= today) continue;
+    const claimed = await db.lubBayDay.updateMany({ where: { id: row.id, status: "returned" }, data: { status: "published", publishedAt: now, publishedBy: null } });
+    if (claimed.count) {
+      await db.lubBayDayEvent.create({ data: { dayId: row.id, action: "autoPublished", comment: "Not published again by the day after it was returned", at: now } });
+      published++;
+    }
+  }
+  return published;
+}
+
+/** Runs `autoPublishDays` at boot and every ten minutes, as the discount sweep does. */
+export function startDayAutoPublish(app: { prisma: PrismaClient; log: { info: (o: object, m: string) => void; error: (o: object, m: string) => void }; addHook: (name: "onClose", fn: () => Promise<void>) => unknown }) {
+  const run = () =>
+    autoPublishDays(app.prisma)
+      .then((count) => { if (count) app.log.info({ count }, "Bay days published at the end of the day"); })
+      .catch((error) => app.log.error({ err: error }, "Could not publish the bay days"));
+  Promise.resolve().then(run).catch(() => undefined);
+  const timer = setInterval(run, 10 * 60_000);
+  timer.unref();
+  app.addHook("onClose", async () => clearInterval(timer));
+}
+
+/** The sign-off of one site's day, or "open" when it has none. */
+export async function dayStatusOf(db: Pick<PrismaClient, "lubBayDay">, siteId: string, date: Date) {
+  const row = await db.lubBayDay.findUnique({ where: { siteId_day: { siteId, day: date } }, select: { status: true } });
+  return row?.status ?? "open";
+}

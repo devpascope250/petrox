@@ -4205,8 +4205,9 @@ model LubBayDayEvent {
   day     LubBayDay       @relation(fields: [dayId], references: [id], onDelete: Cascade)
   action  LubBayDayAction
   comment String?         @db.Text
-  userId  String
-  user    User            @relation("LubBayDayEventUser", fields: [userId], references: [id])
+  /// Null when the system acted (autoPublished).
+  userId  String?
+  user    User?           @relation("LubBayDayEventUser", fields: [userId], references: [id])
   at      DateTime        @default(now())
 
   @@index([dayId])
@@ -4215,6 +4216,8 @@ model LubBayDayEvent {
 enum LubBayDayAction {
   published
   forcePublished
+  /// Published by the system when the site had not published it by the next day.
+  autoPublished
   approved
   returned
 }

@@ -12,7 +12,7 @@ import { LubBayPoPayments } from "./lubbay-po-payments.js";
 import { LubBayCounts } from "./lubbay-counts.js";
 import { ebmBodySchema } from "../../shared/ebm/ebm-slip.js";
 import { LubBaySales } from "./lubbay-sales.js";
-import { LubBayDays, dayBodySchema, daysQuerySchema, forceBodySchema, returnBodySchema as dayReturnSchema } from "./lubbay-days.js";
+import { LubBayDays, startDayAutoPublish, dayBodySchema, daysQuerySchema, forceBodySchema, returnBodySchema as dayReturnSchema } from "./lubbay-days.js";
 import { LubBayReports } from "./lubbay-reports.js";
 import { baySheetData, renderBaySheet } from "./sheets/bay-sheet.js";
 import { pisteSheetData, renderPisteSheet } from "./sheets/piste-sheet.js";
@@ -188,6 +188,8 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await reports.daySheet(parseInput(dayReportQuerySchema, request.query), request.contextUser!)));
   // Day sign-off (Modification sells report): LUBBAY_DAY_SIGNOFF, `lubbay.day.signoff`.
   const days = new LubBayDays(app.prisma, sales);
+  // A bay day nobody published by the next day publishes itself.
+  if (app.config.NODE_ENV !== "test") startDayAutoPublish(app);
   const dayRead = app.authorize("lubbay.day.signoff.read", "lubbay.day.signoff.create", "lubbay.day.signoff.manage");
   const dayPublish = app.authorize("lubbay.day.signoff.create", "lubbay.day.signoff.manage");
   const dayDecide = app.authorize("lubbay.day.signoff.manage");
