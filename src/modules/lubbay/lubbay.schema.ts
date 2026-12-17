@@ -198,6 +198,8 @@ const periodSchema = z.object({ startDate: z.coerce.date(), endDate: z.coerce.da
 export const transferReportQuerySchema = periodSchema.extend({
   type: z.enum(["sent", "received"]).default("sent"),
   siteId: uuidSchema.optional(),
+  classId: uuidSchema.optional(),
+  itemId: uuidSchema.optional(),
 });
 
 export const periodReportQuerySchema = periodSchema.extend({
@@ -223,7 +225,7 @@ export const dayReportQuerySchema = z.object({ date: daySchema, siteId: uuidSche
 
 /** Monthly Sales Report by Day: whole days, one column each. */
 export const dailySalesReportQuerySchema = z.object({
-  startDate: daySchema, endDate: daySchema, siteId: uuidSchema.optional(), classId: uuidSchema.optional(),
+  startDate: daySchema, endDate: daySchema, siteId: uuidSchema.optional(), classId: uuidSchema.optional(), itemId: uuidSchema.optional(),
   /** quantity: Sells Product Monthly (old selssprtdd); amount: Sells Amount Monthly (old selssprtddamt). */
   measure: z.enum(["quantity", "amount"]).default("quantity"),
 }).refine((q) => q.endDate >= q.startDate, { path: ["endDate"], message: "The last day comes after the first" })

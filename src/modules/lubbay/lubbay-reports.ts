@@ -58,6 +58,7 @@ export class LubBayReports {
     const range = { gte: query.startDate, lte: query.endDate };
     const rows = await this.db.lubBayTransferLine.findMany({
       where: {
+        ...(query.classId || query.itemId ? { item: tradedUnder(query) } : {}),
         transfer: {
           ...(siteId ? { siteId } : {}),
           ...(received ? { status: "received", receivedAt: range } : { status: { in: ["approved", "received"] }, approvedAt: range }),
