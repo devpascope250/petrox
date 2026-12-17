@@ -12,6 +12,10 @@ import type { CountBody, CountListQuery, CountSheetQuery } from "./lubbay.schema
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
+/** Today in Rwanda (UTC+2), as the calendar day a count is dated. */
+export const kigaliToday = (now = Date.now()) => new Date(`${new Date(now + 2 * 3600_000).toISOString().slice(0, 10)}T00:00:00Z`);
+const isToday = (date: Date) => date.getTime() === kigaliToday().getTime();
+
 const countSelect = {
   id: true, countNo: true, level: true, countDate: true, note: true, status: true,
   approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
@@ -52,6 +56,11 @@ async function unitCosts(db: Db, itemUnitIds: string[]) {
  * difference: a short is taken off, soonest expiry first; a surplus is added
  * to the newest batch of that unit, or a new "count" batch when there is none.
  * Sales and transfers after the count keep their own effect.
+ *
+ * A count is made today only (Rwanda time), against the books as they are now,
+ * and its sheet changes only while it is still today; after that only the
+ * approver approves it, or it is cancelled. "Theory = physical" saves at once
+ * a count of everything held, nothing different: approved, as nothing moves.
  */
 export class LubBayCounts {
   constructor(private db: PrismaClient) {}
@@ -156,12 +165,21 @@ export class LubBayCounts {
     }
   }
 
-  async create(body: CountBody, actor: AuthUser) {
-    const place = this.place(body.siteId, actor);
-    await this.assertPlace(place, actor);
-    // One open count per place: two at once would each adjust the same stock.
+  private assertToday(date: Date) {
+    if (!isToday(date)) throw new BusinessError("LUBBAY_COUNT_NOT_TODAY", `A stock evaluation is made on today's date only (${day(kigaliToday())})`);
+  }
+
+  /** One open count per place: two at once would each adjust the same stock. */
+  private async assertNoneOpen(place: Place) {
     const open = await this.db.lubBayCount.findFirst({ where: { ...levelOf(place), status: "draft" }, select: { countNo: true } });
     if (open) throw new BusinessError("LUBBAY_COUNT_OPEN", `${open.countNo} is still waiting for approval here — finish or cancel it first`);
+  }
+
+  async create(body: CountBody, actor: AuthUser) {
+    this.assertToday(body.countDate);
+    const place = this.place(body.siteId, actor);
+    await this.assertPlace(place, actor);
+    await this.assertNoneOpen(place);
     const lines = await this.lines(place, body);
     const id = await this.db.$transaction(async (tx) => {
       const countNo = await nextDocumentNumber(tx, { name: "lubbay-count", period: currentPeriod(), prefix: "SE" });
@@ -177,6 +195,10 @@ export class LubBayCounts {
   async update(id: string, body: CountBody, actor: AuthUser) {
     const current = await this.find(id, actor);
     if (current.status !== "draft") throw new BusinessError("LUBBAY_COUNT_LOCKED", `${current.countNo} is ${current.status} and can no longer change`);
+    if (current.countDate !== day(kigaliToday())) {
+      throw new BusinessError("LUBBAY_COUNT_PAST", `${current.countNo} was made on ${current.countDate} and can no longer change — the approver approves it, or cancel it`);
+    }
+    this.assertToday(body.countDate);
     const place = { siteId: current.site?.id ?? null };
     const lines = await this.lines(place, body);
     await this.db.$transaction(async (tx) => {
@@ -184,6 +206,35 @@ export class LubBayCounts {
       if (!claimed.count) throw new BusinessError("LUBBAY_COUNT_LOCKED", `${current.countNo} can no longer change`);
       await tx.lubBayCountLine.deleteMany({ where: { countId: id } });
       await tx.lubBayCountLine.createMany({ data: lines.map((line) => ({ ...line, countId: id })) });
+    });
+    return this.find(id);
+  }
+
+  /**
+   * Theory = physical: today's count of everything the place holds, every line
+   * as the books say. Nothing differs, so nothing moves: saved approved.
+   */
+  async matches(body: { siteId?: string | null; note?: string | null }, actor: AuthUser) {
+    const place = this.place(body.siteId, actor);
+    await this.assertPlace(place, actor);
+    await this.assertNoneOpen(place);
+    const held = await heldAt(this.db, place, {});
+    const totals = new Map<string, Prisma.Decimal>();
+    for (const row of held) totals.set(row.itemUnitId, (totals.get(row.itemUnitId) ?? D(0)).add(row.quantity));
+    if (!totals.size) throw new BusinessError("LUBBAY_COUNT_EMPTY", "Nothing is held here to evaluate");
+    const units = await this.db.itemUnit.findMany({ where: { id: { in: [...totals.keys()] } }, select: { id: true, itemId: true } });
+    const id = await this.db.$transaction(async (tx) => {
+      const countNo = await nextDocumentNumber(tx, { name: "lubbay-count", period: currentPeriod(), prefix: "SE" });
+      const now = new Date();
+      const row = await tx.lubBayCount.create({
+        data: {
+          countNo, ...levelOf(place), countDate: kigaliToday(), note: body.note ?? "Theory = physical", createdBy: actor.userId,
+          status: "approved", approvedBy: actor.userId, approvedAt: now,
+          lines: { create: units.map((unit) => ({ itemId: unit.itemId, itemUnitId: unit.id, theory: totals.get(unit.id)!, physical: totals.get(unit.id)! })) },
+        },
+        select: { id: true },
+      });
+      return row.id;
     });
     return this.find(id);
   }

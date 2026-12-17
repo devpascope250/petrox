@@ -130,6 +130,12 @@ export const paymentListQuerySchema = pagedDatesQuerySchema.extend({
 export const payableQuerySchema = pagedDatesQuerySchema.extend({ search });
 
 /** Stock Evaluation: counted lines at central (no siteId) or one site. */
+/** Theory = physical: a count of everything held, saved as the books say. */
+export const countMatchesSchema = z.object({
+  siteId: uuidSchema.nullable().optional(),
+  note: text(2000),
+});
+
 export const countBodySchema = z.object({
   siteId: uuidSchema.nullable().optional(),
   countDate: daySchema,

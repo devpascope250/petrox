@@ -25,7 +25,8 @@ import {
   orderPriceListQuerySchema, receiptBodySchema, sitePriceBodySchema, sitePriceListQuerySchema, sitePriceRefSchema, receiveBodySchema,
   stockStatusQuerySchema, transferBodySchema,
   paymentBodySchema, paymentListQuerySchema, payableQuerySchema,
-  countBodySchema, countListQuerySchema, countSheetQuerySchema,
+  countBodySchema,
+  countMatchesSchema, countListQuerySchema, countSheetQuerySchema,
   saleBodySchema, saleListQuerySchema,
   transferReportQuerySchema, periodReportQuerySchema, yearReportQuerySchema, dayReportQuerySchema, itemSalesReportQuerySchema, dailySalesReportQuerySchema, loansReportQuerySchema,
   returnBodySchema, returnReceiveBodySchema, requisitionBodySchema, requisitionApproveSchema,
@@ -135,6 +136,8 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   app.get("/counts/:id", { preHandler: [app.authenticate, countRead] }, async (request) => success(await counts.find(id(request), request.contextUser!)));
   app.post("/counts", { preHandler: [app.authenticate, countWrite] }, async (request, reply) =>
     created(reply, await counts.create(parseInput(countBodySchema, request.body), request.contextUser!)));
+  app.post("/counts/matches", { preHandler: [app.authenticate, countWrite] }, async (request, reply) =>
+    created(reply, await counts.matches(parseInput(countMatchesSchema, request.body ?? {}), request.contextUser!)));
   app.put("/counts/:id", { preHandler: [app.authenticate, countEdit] }, async (request) =>
     success(await counts.update(id(request), parseInput(countBodySchema, request.body), request.contextUser!)));
   app.post("/counts/:id/approve", { preHandler: [app.authenticate, countRead] }, async (request) =>
