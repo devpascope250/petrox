@@ -30,8 +30,10 @@ const countSelect = {
 } satisfies Prisma.LubBayCountSelect;
 
 /**
- * The cost per base unit a difference is valued at: the newest batch of that
- * pack (already per base unit), else its Order Pricing divided by the factor.
+ * The cost per base unit a difference is valued at, and a found surplus is
+ * booked at: the pack's Order Pricing P.Price divided by its factor, else the
+ * newest batch of that pack (already per base unit). Order Pricing first: old
+ * batches carried a placeholder cost (200) that must not spread.
  */
 async function unitCosts(db: Db, itemUnitIds: string[]) {
   const ids = [...new Set(itemUnitIds)];
@@ -42,8 +44,8 @@ async function unitCosts(db: Db, itemUnitIds: string[]) {
   ]);
   const factor = new Map(units.map((unit) => [unit.id, unit.factorialValue || 1]));
   const costs = new Map<string, Prisma.Decimal>();
-  for (const [id, price] of prices) costs.set(id, price.div(factor.get(id) ?? 1).toDecimalPlaces(4));
   for (const batch of [...batches].reverse()) costs.set(batch.itemUnitId, batch.unitCost!);
+  for (const [id, price] of prices) costs.set(id, price.div(factor.get(id) ?? 1).toDecimalPlaces(4));
   return costs;
 }
 

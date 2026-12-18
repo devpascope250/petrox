@@ -151,15 +151,21 @@ export class LubBayStockStatus {
         ? sellingPricesOf(this.db, siteId, unitIds).then((map) => new Map([...map].map(([id, row]) => [id, Number(row.price)])))
         : orderSellingPricesOf(this.db, unitIds),
     ]);
-    const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...row }) => ({
-      ...row, unit,
-      purchasePrice: purchase.get(itemUnitId) ?? null,
-      sellingPrice: selling.get(itemUnitId) ?? null,
-      // Every movement in two columns, so a row reads Opening + In − Out = Balance: returns go
-      // into central and off a site; a count's net difference is an in when up, an out when down.
-      totalIn: round(row.in + (siteId ? 0 : row.returned) + Math.max(row.adjust, 0)),
-      totalOut: round(row.out + row.sold + (siteId ? row.returned : 0) + Math.max(-row.adjust, 0)),
-    }));
+    const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...row }) => {
+      const purchasePrice = purchase.get(itemUnitId) ?? null;
+      // Valued at the P.Price (Order Pricing, or the site's own), per litre / piece as the balance is held;
+      // the batches' own cost only where no P.Price is set (old batches carried a placeholder cost).
+      const valuation = purchasePrice === null ? row.valuation : round(Math.max(row.closing, 0) * (purchasePrice / (row.size || 1)));
+      return {
+        ...row, unit, valuation, hasCost: purchasePrice !== null || row.hasCost,
+        purchasePrice,
+        sellingPrice: selling.get(itemUnitId) ?? null,
+        // Every movement in two columns, so a row reads Opening + In − Out = Balance: returns go
+        // into central and off a site; a count's net difference is an in when up, an out when down.
+        totalIn: round(row.in + (siteId ? 0 : row.returned) + Math.max(row.adjust, 0)),
+        totalOut: round(row.out + row.sold + (siteId ? row.returned : 0) + Math.max(-row.adjust, 0)),
+      };
+    });
 
     // A column sort asked for replaces the category sections (stable, so ties keep them).
     sortRowsBy(priced, query);
