@@ -39,7 +39,7 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
   const { date } = query, from = monthStart(date), next = new Date(date.getTime() + DAY);
   const local = (day: Date) => new Date(day.getTime() - KIGALI);
   const fuelItem = { select: { name: true, itemClass: { select: { name: true } } } } as const;
-  const [indexes, before, cuves, dips, receptions, sold, shop, takings, expenses, cash, catalogue] = await Promise.all([
+  const [indexes, before, cuves, dips, receptions, sold, shop, takings, expenses, cash, catalogue, tests] = await Promise.all([
     db.pumpIndex.findMany({
       where: { siteId: site.id, dateOn: date },
       select: {
@@ -76,6 +76,11 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
       select: { amount: true, payerName: true, payerBank: true, reference: true, account: { select: { name: true, type: true } } }, orderBy: { createdAt: "asc" },
     }),
     dayExpenses(db, site.id, date), dayCash(db, site.id, date), productGroups(db),
+    // Pump tests not rejected, this month to the day: poured back into the tank, so neither sold nor owed.
+    db.pumpTest.findMany({
+      where: { siteId: site.id, status: { not: "rejected" }, dateOn: { gte: from, lte: date } },
+      select: { testNo: true, dateOn: true, litres: true, amount: true, attendantId: true, nozzleId: true, nozzle: { select: { name: true } } },
+    }),
   ]);
   const litres = (r: { startIndex: unknown; endIndex: unknown }) => Number(r.endIndex) - Number(r.startIndex);
   const key = (d: Date) => d.toISOString().slice(0, 10);
@@ -103,6 +108,13 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
   for (const r of before) add(pumped, `${r.nozzle.cuveId}|${key(r.dateOn)}`, litres(r));
   const cuveOf = new Map(cuves.flatMap((c) => c.nozzles.map((n) => [n.id, c.id] as const)));
   for (const r of indexes) add(pumped, `${cuveOf.get(r.nozzle.id)}|${key(date)}`, litres(r));
+  // A test went back into the tank: the pumps took that much less.
+  for (const t of tests) add(pumped, `${cuveOf.get(t.nozzleId)}|${key(t.dateOn)}`, -Number(t.litres));
+  const testsToday = tests.filter((t) => key(t.dateOn) === key(date));
+  for (const t of testsToday) {
+    const a = t.attendantId ? attendants.get(t.attendantId) : undefined;
+    if (a) a.amount -= Number(t.amount);
+  }
   const inward = new Map<string, number>(), outward = new Map<string, number>();
   for (const t of receptions) add(t.direction === "IN" ? inward : outward, `${t.cuveId}|${key(new Date(t.createdAt.getTime() + KIGALI))}`, Number(t.quantity));
   const level = new Map(dips.map((d) => [`${d.cuveId}|${key(d.day)}`, Number(d.level)])); // the day's last dip
@@ -178,7 +190,11 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
     .sort((a, b) => modeRank(a.name) - modeRank(b.name) || natural(a.name, b.name));
   const totalElectronic = sum(paid.map((p) => p.total));
   const momo = sum(paid.filter((p) => p.momo).map((p) => p.total)), momoFee = round(momo * 0.005);
-  const spent = expenses.map((e) => ({ name: e.item.name, note: e.description ?? "", amount: Number(e.amount) }));
+  const spent = [
+    ...expenses.map((e) => ({ name: e.item.name, note: e.description ?? "", amount: Number(e.amount) })),
+    // Counted by the meter, never sold: off what the station banks.
+    ...testsToday.map((t) => ({ name: "Test pompe", note: `${t.testNo} · ${t.nozzle.name} · ${fixed(Number(t.litres))} L`, amount: Number(t.amount) })),
+  ];
   const totalSpent = round(momoFee + sum(spent.map((e) => e.amount)));
   const totalCredit = sum([...credits.values()].map((c) => c.amount));
   const deduction = round(totalCredit + totalSpent + remises.amount);

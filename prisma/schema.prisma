@@ -228,6 +228,9 @@ model User {
   lubBayDaysPublished         LubBayDay[]                @relation("LubBayDayPublisher")
   lubBayDaysDecided           LubBayDay[]                @relation("LubBayDayDecider")
   lubBayDayEvents             LubBayDayEvent[]           @relation("LubBayDayEventUser")
+  pumpTestsMade               PumpTest[]                 @relation("PumpTestCreator")
+  pumpTestsDecided            PumpTest[]                 @relation("PumpTestDecider")
+  pumpTestsPumped             PumpTest[]                 @relation("PumpTestAttendant")
 
   @@index([roleId])
   @@index([siteId])
@@ -427,6 +430,7 @@ model Item {
   lubBaySaleLines        LubBaySaleLine[]           @relation("LubBaySaleLineItem")
   lubBayReturnLines      LubBayTransferReturnLine[] @relation("LubBayReturnLineItem")
   lubBayRequisitionLines LubBayRequisitionLine[]    @relation("LubBayRequisitionLineItem")
+  pumpTests              PumpTest[]
 
   @@index([id])
   @@index([parentId])
@@ -1545,6 +1549,7 @@ model TblSite {
   attendantLosses       AttendantLoss[]
   cardApplications      CardApplication[]
   lubBayDays            LubBayDay[]
+  pumpTests             PumpTest[]
 
   @@index([id])
 }
@@ -1800,6 +1805,7 @@ model TblPump {
   fuelSales           FuelSale[]
   generalTransactions GeneralTransaction[]
   pumpIndexes         PumpIndex[]
+  pumpTests           PumpTest[]
 
   @@index([id])
   @@index([siteId])
@@ -1838,6 +1844,7 @@ model TblNozzle {
   fuelSales            FuelSale[]
   generalTransactions  GeneralTransaction[]
   pumpIndexes          PumpIndex[]
+  pumpTests            PumpTest[]
 
   @@index([id])
   @@index([pumpId])
@@ -2291,6 +2298,7 @@ model TblShiftSite {
   cashReports         CashReport[]
   stationTakings      StationTaking[]
   attendantLosses     AttendantLoss[]
+  pumpTests           PumpTest[]
 
   @@index([shiftId])
   @@index([siteId])
@@ -2845,6 +2853,7 @@ model PumpIndex {
   confirmedUser User?        @relation(name: "pumpIndexConfirmed", fields: [confirmedBy], references: [id])
   confirmedAt   DateTime?
   createdAt     DateTime     @default(now())
+  pumpTests     PumpTest[]
 
   /// One reading per nozzle per shift per working day.
   @@unique([nozzleId, shiftSiteId, dateOn])
@@ -5002,4 +5011,57 @@ model CardApplication {
   createdAt  DateTime              @default(now())
 
   @@index([clientId])
+}
+
+/// Pump test (old "Transfer / Test pump", site_transfers type test_pump): fuel
+/// drawn through a nozzle to check the meter, then poured back into the tank.
+/// The meter counted it, so it is taken off the cash the station owes (cash
+/// reports, Feuille de Tour – Piste) while it waits and once approved; a
+/// rejected test is owed again. The tank never lost it, so no tank movement.
+/// Recorded against the shift's pump index reading (its price and attendant).
+model PumpTest {
+  id           String         @id @default(uuid())
+  testNo       String         @unique @db.VarChar(32)
+  siteId       String
+  site         TblSite        @relation(fields: [siteId], references: [id])
+  /// The reading it came out of: its nozzle, shift, day, attendant and price. Null on a few old tests.
+  pumpIndexId  String?
+  pumpIndex    PumpIndex?     @relation(fields: [pumpIndexId], references: [id])
+  pumpId       String
+  pump         TblPump        @relation(fields: [pumpId], references: [id])
+  nozzleId     String
+  nozzle       TblNozzle      @relation(fields: [nozzleId], references: [id])
+  itemId       String
+  item         Item           @relation(fields: [itemId], references: [id])
+  shiftSiteId  String?
+  shiftSite    TblShiftSite?  @relation(fields: [shiftSiteId], references: [id])
+  /// The business day (calendar day) of the reading.
+  dateOn       DateTime       @db.Date
+  attendantId  String?
+  attendant    User?          @relation("PumpTestAttendant", fields: [attendantId], references: [id])
+  litres       Decimal        @db.Decimal(18, 2)
+  /// The reading's selling price, copied: litres × price is what the meter counted.
+  unitPrice    Decimal        @db.Decimal(18, 2)
+  amount       Decimal        @db.Decimal(18, 2)
+  documentUrl  String?        @db.VarChar(512)
+  note         String?        @db.Text
+  status       PumpTestStatus @default(pending)
+  createdBy    String
+  creator      User           @relation("PumpTestCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime       @default(now())
+  decidedBy    String?
+  decider      User?          @relation("PumpTestDecider", fields: [decidedBy], references: [id])
+  decidedAt    DateTime?
+  decisionNote String?        @db.Text
+  updatedAt    DateTime       @updatedAt
+
+  @@index([siteId, dateOn])
+  @@index([pumpIndexId])
+  @@index([status])
+}
+
+enum PumpTestStatus {
+  pending
+  approved
+  rejected
 }

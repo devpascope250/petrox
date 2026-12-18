@@ -4,6 +4,7 @@ import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../../shared/pagination/index.js";
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
+import { testedAmounts } from "../pump-tests/pump-tests.js";
 
 /**
  * Cash reports, as the old system kept them (tbl_cash_report): a station
@@ -63,14 +64,15 @@ export class CashReports {
    * The cash a station should have banked for a Kigali day. Fuel sold for cash
    * is not recorded sale by sale, so it is what the meters sold (pump index
    * litres × price) less the sales recorded on cards, coupons and credit, less what
-   * was taken on another payment mode with no sale of its own (StationTaking);
+   * was taken on another payment mode with no sale of its own (StationTaking),
+   * less pump tests not rejected (counted by the meter, poured back);
    * plus approved shop sales paid in cash.
    */
   async cashSold(siteIds: string[], from: string, to: string) {
-    type Day = { meters: number; nonCash: number; fuel: number; shop: number };
+    type Day = { meters: number; nonCash: number; tests: number; fuel: number; shop: number };
     if (!siteIds.length) return new Map<string, Day>();
     const start = new Date(Date.parse(`${from}T00:00:00Z`) - KIGALI), end = new Date(Date.parse(`${to}T00:00:00Z`) + 86_400_000 - KIGALI);
-    const [meters, recorded, shop, takings] = await Promise.all([
+    const [meters, recorded, shop, takings, tests] = await Promise.all([
       this.db.$queryRaw<Array<{ siteId: string; d: Date; amt: Prisma.Decimal }>>`
         SELECT siteId, dateOn d, SUM((endIndex - startIndex) * sellingPrice) amt FROM PumpIndex
         WHERE siteId IN (${Prisma.join(siteIds)}) AND dateOn BETWEEN ${day(from)} AND ${day(to)} AND endIndex > startIndex
@@ -92,13 +94,15 @@ export class CashReports {
         SELECT t.siteId, t.dateOn d, SUM(t.amount) amt FROM StationTaking t JOIN CompanyAccount a ON a.id = t.accountId
         WHERE a.type <> 'cash' AND t.status <> 'rejected' AND t.siteId IN (${Prisma.join(siteIds)}) AND t.dateOn BETWEEN ${day(from)} AND ${day(to)}
         GROUP BY t.siteId, t.dateOn`,
+      testedAmounts(this.db, siteIds, day(from), day(to)),
     ]);
     const out = new Map<string, Day>();
-    const at = (siteId: string, d: Date) => { const k = `${siteId}|${iso(d)}`; if (!out.has(k)) out.set(k, { meters: 0, nonCash: 0, fuel: 0, shop: 0 }); return out.get(k)!; };
+    const at = (siteId: string, d: Date) => { const k = `${siteId}|${iso(d)}`; if (!out.has(k)) out.set(k, { meters: 0, nonCash: 0, tests: 0, fuel: 0, shop: 0 }); return out.get(k)!; };
     for (const r of meters) at(r.siteId, r.d).meters += Number(r.amt);
     for (const r of [...recorded, ...takings]) at(r.siteId, r.d).nonCash += Number(r.amt);
     for (const r of shop) at(r.siteId, r.d).shop += Number(r.amt);
-    for (const v of out.values()) v.fuel = Math.max(Math.round((v.meters - v.nonCash) * 100) / 100, 0);
+    for (const r of tests) at(r.siteId, r.dateOn).tests += r.amount;
+    for (const v of out.values()) v.fuel = Math.max(Math.round((v.meters - v.nonCash - v.tests) * 100) / 100, 0);
     return out;
   }
 
@@ -111,9 +115,9 @@ export class CashReports {
     for (const r of rows) if (r.status !== "rejected") reported.set(`${r.site.id}|${iso(r.salesDate)}`, (reported.get(`${r.site.id}|${iso(r.salesDate)}`) ?? 0) + Number(r.amount));
     return rows.map((r) => {
       const key = `${r.site.id}|${iso(r.salesDate)}`;
-      const c = sold.get(key) ?? { meters: 0, nonCash: 0, fuel: 0, shop: 0 };
+      const c = sold.get(key) ?? { meters: 0, nonCash: 0, tests: 0, fuel: 0, shop: 0 };
       const total = c.fuel + c.shop;
-      return { ...present(r), cashSold: { meters: c.meters, nonCash: c.nonCash, fuel: c.fuel, shop: c.shop, total },
+      return { ...present(r), cashSold: { meters: c.meters, nonCash: c.nonCash, tests: c.tests, fuel: c.fuel, shop: c.shop, total },
         dayReported: reported.get(key) ?? 0, gap: (reported.get(key) ?? 0) - total };
     });
   }

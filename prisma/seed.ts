@@ -192,6 +192,9 @@ export const MODULE_TREE: ModuleNode[] = [
       // A nozzle's meter at the open and close of a shift. Recording one is a
       // station's job; `pump.index.manage` approves, which freezes it for good.
       { code: "PUMP_INDEX", name: "Pump Index", icon: "Gauge", prefix: "pump.index" },
+      // Fuel drawn through a nozzle to check the meter and poured back: the
+      // site records it on the shift's reading, `pump.tests.manage` decides.
+      { code: "PUMP_TESTS", name: "Pump Tests", icon: "FlaskConical", prefix: "pump.tests" },
       { code: "POS_TRANSACTIONS", name: "POS Transactions", icon: "ReceiptText", prefix: "pos.transactions" },
     ] },
     { id: "5ad8d068-de07-42f9-bbf9-73142395eead", code: "PSS_STOCK_MANAGEMENT", name: "PSS Stock Management", icon: "ClipboardCheck", children: [

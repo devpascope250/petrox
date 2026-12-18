@@ -33,6 +33,7 @@ import { attendantLossRoutes } from "./modules/attendant-losses/attendant-losses
 import { cardApplicationRoutes } from "./modules/card-applications/card-applications.js";
 import { noticeRoutes } from "./modules/notices/notices.routes.js";
 import { tankDipRoutes } from "./modules/tank-dips/tank-dips.routes.js";
+import { pumpTestRoutes } from "./modules/pump-tests/pump-tests.routes.js";
 import { b2bClientRoutes, b2bOrderRoutes, paymentModeRoutes, quotationRoutes } from "./modules/b2b/b2b.routes.js";
 import TransporterRoutes from "./modules/transporters/transporter.routes.js";
 import VehiclesRoutes from "./modules/vehicles/vehicles.routes.js";
@@ -162,6 +163,7 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(cardApplicationRoutes, { prefix: "/api/v1/card-applications" });
   await app.register(noticeRoutes, { prefix: "/api/v1/notices" });
   await app.register(tankDipRoutes, { prefix: "/api/v1/tank-dips" });
+  await app.register(pumpTestRoutes, { prefix: "/api/v1/pump-tests" });
   await app.register(b2bClientRoutes, { prefix: "/api/v1/b2b-clients" });
   await app.register(quotationRoutes, { prefix: "/api/v1/quotations" });
   await app.register(b2bOrderRoutes, { prefix: "/api/v1/b2b-orders" });
