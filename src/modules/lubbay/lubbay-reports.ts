@@ -205,11 +205,11 @@ export class LubBayReports {
     })), query.year);
   }
 
-  /** Sells Product Monthly / Sells Amount Monthly: approved bay sales per unit, month by month. */
+  /** Sells Product Monthly / Sells Amount Monthly: approved bay sales per unit, month by month; narrowed to a Class or Item when asked. */
   async monthlySales(query: YearReportQuery, actor: AuthUser) {
     const siteId = this.siteOf(actor, query.siteId);
     const lines = await this.db.lubBaySaleLine.findMany({
-      where: { sale: { status: "approved", ...(siteId ? { siteId } : {}), saleDate: { gte: new Date(Date.UTC(query.year, 0, 1)), lt: new Date(Date.UTC(query.year + 1, 0, 1)) } } },
+      where: { ...(query.classId || query.itemId ? { item: tradedUnder(query) } : {}), sale: { status: "approved", ...(siteId ? { siteId } : {}), saleDate: { gte: new Date(Date.UTC(query.year, 0, 1)), lt: new Date(Date.UTC(query.year + 1, 0, 1)) } } },
       select: { quantity: true, total: true, item: itemRef, itemUnit: unitRef, sale: { select: { saleDate: true } } },
     });
     return this.monthly(lines.map((line) => ({
@@ -303,7 +303,8 @@ export class LubBayReports {
    * it was sold in — quantity, unit price and amount — for one site, and for
    * one seller (who entered the sale) when asked. Approved sales only; the
    * prices are the ones each line was sold at, so an item sold at two prices
-   * is shown on two rows. Services are listed too, flagged.
+   * is shown on two rows. Services are listed too, flagged. A Class, or one
+   * Item under it, narrows the rows; the seller list stays the whole period's.
    */
   async itemSales(query: ItemSalesReportQuery, actor: AuthUser) {
     const siteId = this.siteOf(actor, query.siteId);
@@ -313,7 +314,10 @@ export class LubBayReports {
     };
     const [lines, sellers] = await Promise.all([
       this.db.lubBaySaleLine.findMany({
-        where: { sale: { ...saleWhere, ...(query.sellerId ? { createdBy: query.sellerId } : {}) } },
+        where: {
+          ...(query.classId || query.itemId ? { item: tradedUnder(query) } : {}),
+          sale: { ...saleWhere, ...(query.sellerId ? { createdBy: query.sellerId } : {}) },
+        },
         select: { quantity: true, unitPrice: true, total: true, isService: true, item: itemRef, itemUnit: unitRef, saleId: true },
       }),
       // Who sold in the period at this site, for the seller filter.

@@ -218,6 +218,9 @@ export const periodReportQuerySchema = periodSchema.extend({
 export const itemSalesReportQuerySchema = periodSchema.extend({
   siteId: uuidSchema.optional(),
   sellerId: uuidSchema.optional(),
+  /** A Class, and optionally one Item under it (as on Sales by Day). */
+  classId: uuidSchema.optional(),
+  itemId: uuidSchema.optional(),
 });
 
 export const yearReportQuerySchema = z.object({
