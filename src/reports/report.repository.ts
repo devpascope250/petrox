@@ -1,4 +1,5 @@
 import { sortedBy } from "../shared/pagination/sorting.js";
+import { movementAction, movementContextSelect } from "../modules/central-stock/movement-action.js";
 import { Prisma, PrismaClient } from "../../prisma/generated/prisma/client.js";
 import { receivedAsRecorded, sumReceivedMovements, toleranceFor } from "../modules/central-stock/tolerance-rules.js";
 import { receiptWindow } from "../modules/central-stock/receipt-window.js";
@@ -1063,10 +1064,13 @@ export class ReportRepository {
                   email: true,
                 },
               },
+              draw: movementContextSelect.draw,
               centralStock: {
                 select: {
                   id: true,
                   status: true,
+                  receiptType: true,
+                  supplier: { select: { name: true } },
                   item: { select: { id: true, name: true } },
                   deport: { select: { id: true, name: true, location: true } },
                   // What landing the receipt this movement belongs to cost.
@@ -1086,13 +1090,14 @@ export class ReportRepository {
         ]);
         return {
           ...paginatedData(
-            rows.map(({ user, centralStock, ...row }) => ({
+            rows.map(({ user, centralStock, draw, ...row }) => ({
               ...row,
+              ...movementAction(row.type, { centralStock, draw }),
               quantity: num(row.quantity),
               createdBy: user,
               // The receipt, with what it cost to land — the same figures the
               // central stock report shows, so the two cannot disagree.
-              centralStock: centralStock && (({ chainStockFees, ...receipt }) => ({
+              centralStock: centralStock && (({ chainStockFees, receiptType: _kind, supplier: _from, ...receipt }) => ({
                 ...receipt,
                 ...presentFees(chainStockFees),
               }))(centralStock),

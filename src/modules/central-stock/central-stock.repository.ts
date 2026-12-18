@@ -1,4 +1,5 @@
 import type { CentralStockReceiptType, Prisma, PrismaClient, StockTransaction } from "../../../prisma/generated/prisma/client.js";
+import { movementAction, movementContextSelect } from "./movement-action.js";
 import { toleranceColumns, toleranceForReceipt } from "./tolerance-rules.js";
 import { receiptWindow } from "./receipt-window.js";
 import { calculatingRemainStock, settleStockStatus } from "./stock-status.js";
@@ -87,6 +88,8 @@ export class CentralStockRepository {
             id: true, quantity: true, type: true, note: true, supportingDocUrl: true,
             createdAt: true, updatedAt: true,
             user: { select: { id: true, firstName: true, lastName: true } },
+            // What the movement was (a transfer in, a loan out…), read from the receipt and the draw.
+            ...movementContextSelect,
           },
         },
         // What it cost to land this receipt, beside the receipt itself.
@@ -195,7 +198,8 @@ export class CentralStockRepository {
         }>;
         transactions: Array<{ id: string; quantity: number; type: StockTransaction["type"]; note: string | null;
           supportingDocUrl: string | null;
-          createdAt: Date; updatedAt: Date; createdBy: typeof centralStocks[number]["transactions"][number]["user"] }>;
+          createdAt: Date; updatedAt: Date; createdBy: typeof centralStocks[number]["transactions"][number]["user"] }
+          & ReturnType<typeof movementAction>>;
       }>;
     }>();
 
@@ -242,6 +246,7 @@ export class CentralStockRepository {
             supportingDocUrl: transaction.supportingDocUrl,
             createdAt: transaction.createdAt, updatedAt: transaction.updatedAt,
             createdBy: transaction.user,
+            ...movementAction(transaction.type, transaction),
           };
         });
       const clearances = stock.stockClearances.map((clearance) => {
