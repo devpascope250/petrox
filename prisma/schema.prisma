@@ -580,6 +580,8 @@ model Order {
   orderPlanId     String
   quantity        Decimal   @db.Decimal(18, 2)
   createdAt       DateTime  @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   plan            OrderPlan @relation(fields: [orderPlanId], references: [id])
   item            Item      @relation(fields: [itemId], references: [id])
@@ -727,6 +729,8 @@ model LoadingOrder {
   authorizers         LoadingOrderAuthorizer[]
   shares              LoadingOrderShare[]
   createdAt           DateTime                        @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt           DateTime                        @default(now())
   updatedAt           DateTime                        @updatedAt
   orderReceptions     OrderReception[]
   loadedOrders        LoadedOrder[]
@@ -795,6 +799,8 @@ model OrderReception {
   status          LoadingOrderStatus @default(pending)
   user            User               @relation(fields: [receivedBy], references: [id])
   createdAt       DateTime           @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt       DateTime           @default(now())
   /// The tank ledger row this delivery produced.
   cuveTransaction CuveTransaction?
 
@@ -882,6 +888,8 @@ model Cargo {
   outurnRef        String?
   status           CargoStatus    @default(pending)
   createdAt        DateTime       @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   stocks           Stock[]
   cargoInvoices    CargoInvoice[]
@@ -1000,6 +1008,8 @@ model Nomination {
   destination         String
   expectedLoadingDate DateTime
   createdAt           DateTime             @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   timeLine            NominationTimeLine[]
   t1Validations       T1Validation[]
@@ -1045,6 +1055,8 @@ model Pfi {
   pifCode          String   @unique
   pfiReference     String   @unique
   createdAt        DateTime @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   fees             PfiFee[]
 
@@ -1129,6 +1141,8 @@ model T1Validation {
   sdReference      String?
   supportingDocUrl String?
   createdAt        DateTime   @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
   extraValidations ExtraT1Validation[]
@@ -1281,6 +1295,8 @@ model CentralStock {
   lossQty            Decimal?                 @db.Decimal(18, 2)
   gainQty            Decimal?                 @db.Decimal(18, 2)
   createdAt          DateTime                 @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt
   stockClearances    StockClearance[]
   transactions       StockTransaction[]
@@ -1341,6 +1357,8 @@ model StockTransaction {
   createdBy        String
   user             User                 @relation(fields: [createdBy], references: [id])
   createdAt        DateTime             @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
   @@index([id])
@@ -1371,6 +1389,8 @@ model StockClearance {
   dmsReference       String?
   assessmentDocUrl   String?
   createdAt          DateTime            @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   centralStockOrders CentralStockOrder[]
 
@@ -1427,6 +1447,8 @@ model CentralStockOrder {
   approvedAt        DateTime?
   status            CentralOrderStatus       @default(pending)
   createdAt         DateTime                 @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
   /// The requisition line this draw serves, when it serves one.
   ///
@@ -1695,6 +1717,8 @@ model CuveTransaction {
   generalTransactionId String?                  @unique
   generalTransaction   GeneralTransaction?      @relation(fields: [generalTransactionId], references: [id])
   createdAt            DateTime                 @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt            DateTime                 @default(now())
   updatedAt            DateTime                 @updatedAt
 
   @@index([cuveId])
@@ -2168,6 +2192,8 @@ model CargoInvoice {
   invoiceCode      String   @unique
   invoiceReference String   @unique
   createdAt        DateTime @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   @@index([cargoId])
@@ -2720,6 +2746,8 @@ model VehicleLocation {
   assignedBy      String
   user            User           @relation(fields: [assignedBy], references: [id])
   createdAt       DateTime       @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt       DateTime       @default(now())
 
   @@index([driverVehicleId, status])
   @@index([nominationId, status])
@@ -2925,6 +2953,8 @@ model ClearanceRequest {
   createdBy        String
   user             User                  @relation(name: "clearanceRaisedBy", fields: [createdBy], references: [id])
   createdAt        DateTime              @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt        DateTime              @default(now())
   updatedAt        DateTime              @updatedAt
   taxes            TaxClearance[]
   approvals        ClearanceAuthorizer[]
@@ -3089,29 +3119,31 @@ model CompanyOfficeRole {
 /// is what the stepper shows beneath each rung — who moved it, when, and what
 /// they said. One cannot answer both questions.
 model Requisition {
-  id            String                @id @default(uuid())
+  id              String                @id @default(uuid())
   /// `REQ-2026-0001`, gap-free within the year. See `NumberSequence`.
-  requisitionNo String                @unique
-  siteId        String
-  site          TblSite               @relation(fields: [siteId], references: [id])
-  requestedBy   String
-  requester     User                  @relation("RequisitionRequestedBy", fields: [requestedBy], references: [id])
+  requisitionNo   String                @unique
+  siteId          String
+  site            TblSite               @relation(fields: [siteId], references: [id])
+  requestedBy     String
+  requester       User                  @relation("RequisitionRequestedBy", fields: [requestedBy], references: [id])
   /// Why the station needs it. Read by whoever decides, so it is kept.
-  reason        String?               @db.Text
+  reason          String?               @db.Text
   /// The day the station says it asks on, typed by them (today by default):
   /// a request written up late keeps its own day. `createdAt` is only when it was typed.
-  requisitionDate DateTime            @db.Date
-  step          RequisitionStepName   @default(submitted)
+  requisitionDate DateTime              @db.Date
+  step            RequisitionStepName   @default(submitted)
   /// How many of the approval steps (Review, Verify, Approve, Finalize) have signed while submitted.
-  approvalStep  Int                   @default(0)
+  approvalStep    Int                   @default(0)
   /// Who accepted or refused it. One decision, not a ladder of them.
-  decidedBy     String?
-  decider       User?                 @relation("RequisitionDecidedBy", fields: [decidedBy], references: [id])
-  decidedAt     DateTime?
-  createdAt     DateTime              @default(now())
-  updatedAt     DateTime              @updatedAt
-  lines         RequisitionLine[]
-  timeline      RequisitionTimeline[]
+  decidedBy       String?
+  decider         User?                 @relation("RequisitionDecidedBy", fields: [decidedBy], references: [id])
+  decidedAt       DateTime?
+  createdAt       DateTime              @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  lines           RequisitionLine[]
+  timeline        RequisitionTimeline[]
 
   /// A station's own queue, by rung — the commonest list in the application.
   @@index([siteId, step])
@@ -3363,6 +3395,8 @@ model B2BOrder {
   /// Why it was refused or cancelled.
   decisionComment    String?              @db.Text
   createdAt          DateTime             @default(now())
+  /// When it was really typed. `createdAt` may be a day chosen on the form (backdated); this never is.
+  enteredAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
   lines              B2BOrderLine[]
   /// The signatures given, one per authorizer level. TRANSFER and RE-EXPORT only.

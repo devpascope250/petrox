@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { ExtraT1ValidationStatus, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { recordStage } from "../nominations/nomination-stage.js";
@@ -313,9 +314,11 @@ export class T1ValidationRepository {
        */
       await assertT1WithinTrip(tx, data.nominationId, data.quantityAt20C);
       // Through `recordStage`, so a stage already passed is not written again.
-      await recordStage(tx, data.nominationId, "t1Pending", data.createdBy);
+      const at = backdatedAt(data.createdAt);
+      await recordStage(tx, data.nominationId, "t1Pending", data.createdBy, at);
       return await tx.t1Validation.create({
       data: {
+        ...stamped(at),
         exportingCountry: data.exportingCountry,
         nominationId: data.nominationId,
         /*
@@ -332,6 +335,7 @@ export class T1ValidationRepository {
         extraValidations: {
           create: {
             customOffice: data.customOffice,
+            ...stamped(at),
             // transitNumbering: data.transitNumbering
           }
         },

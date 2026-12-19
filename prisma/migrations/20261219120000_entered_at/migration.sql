@@ -1,0 +1,36 @@
+-- When a supply-chain record was really typed. createdAt may now be a day chosen on the
+-- form (backdated); enteredAt never is. Existing rows were typed when they were created.
+ALTER TABLE `orders` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `orders` SET `enteredAt` = `createdAt`;
+ALTER TABLE `Pfi` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `Pfi` SET `enteredAt` = `createdAt`;
+ALTER TABLE `Cargo` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `Cargo` SET `enteredAt` = `createdAt`;
+ALTER TABLE `CargoInvoice` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `CargoInvoice` SET `enteredAt` = `createdAt`;
+ALTER TABLE `Nomination` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `Nomination` SET `enteredAt` = `createdAt`;
+ALTER TABLE `T1Validation` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `T1Validation` SET `enteredAt` = `createdAt`;
+ALTER TABLE `CentralStock` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `CentralStock` SET `enteredAt` = `createdAt`;
+ALTER TABLE `StockTransaction` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `StockTransaction` SET `enteredAt` = `createdAt`;
+ALTER TABLE `StockClearance` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `StockClearance` SET `enteredAt` = `createdAt`;
+ALTER TABLE `ClearanceRequest` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `ClearanceRequest` SET `enteredAt` = `createdAt`;
+ALTER TABLE `VehicleLocation` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `VehicleLocation` SET `enteredAt` = `createdAt`;
+ALTER TABLE `LoadingOrder` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `LoadingOrder` SET `enteredAt` = `createdAt`;
+ALTER TABLE `CentralStockOrder` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `CentralStockOrder` SET `enteredAt` = `createdAt`;
+ALTER TABLE `OrderReception` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `OrderReception` SET `enteredAt` = `createdAt`;
+ALTER TABLE `CuveTransaction` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `CuveTransaction` SET `enteredAt` = `createdAt`;
+ALTER TABLE `Requisition` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `Requisition` SET `enteredAt` = `createdAt`;
+ALTER TABLE `B2BOrder` ADD COLUMN `enteredAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+UPDATE `B2BOrder` SET `enteredAt` = `createdAt`;

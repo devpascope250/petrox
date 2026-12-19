@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import type { CentralStockReceiptType, Prisma, PrismaClient, StockTransaction } from "../../../prisma/generated/prisma/client.js";
 import { movementAction, movementContextSelect } from "./movement-action.js";
 import { toleranceColumns, toleranceForReceipt } from "./tolerance-rules.js";
@@ -345,11 +346,12 @@ export class CentralStockRepository {
     }
     if (!t1ValidationId) await this.assertLocalPurchase(data);
 
+    const at = backdatedAt(data.createdAt);
     return await this.db.$transaction(async (tx) => {
       if (t1ValidationId) {
         const nomination = await tx.t1Validation.findFirst({ where: { id: t1ValidationId }, select: {nominationId: true} });
         if(nomination){
-          await recordStage(tx, nomination.nominationId, "stockReceived", data.createdBy);
+          await recordStage(tx, nomination.nominationId, "stockReceived", data.createdBy, at);
           // The trip is over, so the vehicle is no longer held in a parking. In
           // the same write as the stock and the stage: a vehicle left standing in
           // a parking it has already left would read as still being there.
@@ -383,7 +385,7 @@ export class CentralStockRepository {
       // What it cost to land the load, charged in the same write as the
       // receipt: a receipt recorded without the fees it was received with
       // would understate the landed cost until someone noticed.
-      const landing = await chargedFees(tx, data.fees ?? [], data.createdBy);
+      const landing = (await chargedFees(tx, data.fees ?? [], data.createdBy)).map((fee) => ({ ...fee, ...stamped(at) }));
 
       /*
        * The difference against what the T1 cleared, at 20 °C on both sides,
@@ -405,6 +407,7 @@ export class CentralStockRepository {
 
       return await tx.centralStock.create({
       data: {
+        ...stamped(at),
         ambQuantity: data.ambQuantity, 
         quantityAt20C: data.quantityAt20C,
         deportId: data.deportId, 
@@ -441,7 +444,8 @@ export class CentralStockRepository {
           create: { 
             quantity: data.quantityAt20C, 
             type: "received", 
-            createdBy: data.createdBy 
+            createdBy: data.createdBy,
+            ...stamped(at),
           } },
         ...(landing.length ? { chainStockFees: { create: landing } } : {}),
         /*
@@ -463,6 +467,7 @@ export class CentralStockRepository {
                   status: "cleared" as const,
                   clearedBy: data.createdBy,
                   supportingDocUrl: data.supportingDocUrl ?? null,
+                  ...stamped(at),
                 },
               },
             }
@@ -542,7 +547,7 @@ export class CentralStockRepository {
     }
     return await this.db.$transaction(async (tx) => {
       const movement = await tx.stockTransaction.create({
-        data: {centralStockId: data.centralStockId, quantity: data.quantity, type: data.type, createdBy: userId },
+        data: { centralStockId: data.centralStockId, quantity: data.quantity, type: data.type, createdBy: userId, ...stamped(backdatedAt(data.createdAt)) },
       });
       // The same rule as reconciliation: a receipt emptied by this movement is
       // closed, and one topped back up is reopened. In one transaction with
@@ -554,6 +559,7 @@ export class CentralStockRepository {
   }
 
   async createReconciliation(data: StockReconciliationsBodySchema) {
+  const at = backdatedAt(data.createdAt);
   return await this.db.$transaction(async(tx) => {
     const stock = await tx.centralStock.findUnique({
       where: { id: data.centralStockId },
@@ -597,7 +603,7 @@ export class CentralStockRepository {
     }
     if (data.state === "cleared") {
       if (!(await tx.stockClearance.findFirst({where: {centralStockId: data.centralStockId}}))) throw new BusinessError("400", "Can not Reconciliate stock without cleared before!");
-      await tx.stockClearance.create({data: {centralStockId: data.centralStockId, quantity: data.quantity, clearedBy: data.createdBy, status: "cleared"}})
+      await tx.stockClearance.create({data: {centralStockId: data.centralStockId, quantity: data.quantity, clearedBy: data.createdBy, status: "cleared", ...stamped(at)}})
     }
     await tx.centralStock.update(
       {
@@ -619,7 +625,8 @@ export class CentralStockRepository {
       type: data.reconciliationType, 
       createdBy: data.createdBy,
       note: data.note, 
-      supportingDocUrl: data.supportingDocUrl
+      supportingDocUrl: data.supportingDocUrl,
+      ...stamped(at),
     }})
 
     /*

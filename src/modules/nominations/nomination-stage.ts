@@ -35,6 +35,8 @@ export async function recordStage(
   nominationId: string,
   status: TimeLineStatus,
   changedBy?: string | null,
+  /** When it happened, for a record keyed in late; now otherwise. */
+  at?: Date,
 ) {
   const stage = await tx.nominationTimeLineStatus.findFirst({
     where: { status },
@@ -52,7 +54,7 @@ export async function recordStage(
   if (furthest && furthest.level >= stage.level) return null;
 
   await tx.nominationTimeLine.create({
-    data: { nominationId, timeLineStatusId: stage.id, changedBy: changedBy ?? null },
+    data: { nominationId, timeLineStatusId: stage.id, changedBy: changedBy ?? null, ...(at ? { createdAt: at } : {}) },
   });
   return stage;
 }

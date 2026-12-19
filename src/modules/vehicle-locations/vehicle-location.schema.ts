@@ -1,3 +1,4 @@
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import { StatusType } from "../../../prisma/generated/prisma/enums.js";
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
@@ -11,6 +12,8 @@ export const assignVehicleLocationSchema = z.object({
   parkingId: uuidSchema,
   /** Set when the vehicle is already standing there; left out while it is on its way. */
   arrivedAt: z.coerce.date().optional(),
+  /** The day it was sent there, when keyed in late. */
+  createdAt: backdateSchema,
 });
 
 /** Marks a vehicle as having reached the parking it was sent to. */

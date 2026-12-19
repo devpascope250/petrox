@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { CreateStockClearanceSchema } from "./clearance.schema.js";
@@ -258,8 +259,10 @@ export class StockClearanceRepository {
        * only moves once every authorizer has approved and the payment has been
        * confirmed.
        */
+      const at = stamped(backdatedAt(data.createdAt));
       const request = await tx.clearanceRequest.create({
         data: {
+          ...at,
           itemId: data.itemId,
           quantity: data.quantity,
           fees: data.fees,
@@ -272,7 +275,7 @@ export class StockClearanceRepository {
           createdBy: data.clearedBy,
           taxes: { create: taxLines.map((line) => ({
             taxId: line.taxId, code: line.code, amount: line.amount,
-            recordedBy: data.clearedBy!,
+            recordedBy: data.clearedBy!, ...at,
           })) },
         },
       });
@@ -291,6 +294,7 @@ export class StockClearanceRepository {
           dmsReference: data.dmsReference ?? null,
           assessmentDocUrl: data.assessmentDocUrl,
           supportingDocUrl: data.supportingDocUrl,
+          ...at,
         }});
       }
 

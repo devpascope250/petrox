@@ -1,3 +1,4 @@
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import {
   nonEmptyNameSchema,
@@ -96,6 +97,8 @@ export const createB2BOrderSchema = z.object({
   driverName: z.string().trim().min(1).max(120).optional(),
   driverPhone: phoneSchema.optional(),
   sealsCount: z.coerce.number().int().positive("At least one seal").max(1000).optional(),
+  /** The day it belongs to, when keyed in late. */
+  createdAt: backdateSchema,
   note: z.string().trim().max(1000).optional(),
 }).superRefine((order, ctx) => {
   const reExportOnly = [
@@ -141,6 +144,8 @@ export const approveB2BOrderSchema = z.object({
 export const createLoanOrderSchema = z.object({
   type: z.enum(["lend", "repay"]),
   supplierId: uuidSchema,
+  /** The day it belongs to, when keyed in late. */
+  createdAt: backdateSchema,
   note: z.string().trim().max(1000).optional(),
   lines: z.array(z.object({
     itemId: uuidSchema.optional(),

@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { CentralOrderStatus, Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -440,6 +441,7 @@ export class CentralStockOrderRepository {
   /** A site manager takes in his site's orders, into a tank at his site. */
   receiveLoadingOrder(loadingOrderId: string, input: ReceiveLoadingOrderSchema, scope: SiteScope, userId: string) {
     const { siteId } = scope;
+    const at = backdatedAt(input.createdAt);
     return this.db.$transaction(async (tx) => {
       const loadingOrder = await tx.loadingOrder.findFirst({
         where: { id: loadingOrderId, loadedOrders: { some: scopedLines(scope) } },
@@ -511,7 +513,10 @@ export class CentralStockOrderRepository {
           receivedQty: quantity,
           receivedBy: userId,
           status: "received",
-          comment: input.comment
+          comment: input.comment,
+          ...stamped(at),
+          // A reception keyed in late is delivered on the day it names.
+          ...(at && input.createdAt ? { deliveredOn: new Date(`${input.createdAt}T00:00:00.000Z`) } : {}),
         },
         include: {
           cuve: { select: { id: true, name: true, siteId: true } },
@@ -531,6 +536,7 @@ export class CentralStockOrderRepository {
           note: `Loading order ${loadingOrderId}; reception ${reception.id}`,
           createdBy: userId,
           orderReceptionId: reception.id,
+          ...stamped(at),
         },
       });
       await tx.loadingOrder.update({
@@ -590,7 +596,7 @@ export class CentralStockOrderRepository {
           await tx.requisitionTimeline.create({
             data: {
               requisitionId, step: "delivered", changedBy: userId,
-              comment: "Received at the station", toQuantity: quantity,
+              comment: "Received at the station", toQuantity: quantity, ...stamped(at),
             },
           });
         }
@@ -617,6 +623,7 @@ export class CentralStockOrderRepository {
   }
 
   createLoadingOrders(input: CreateLoadingOrderSchema, createdBy: string) {
+    const at = backdatedAt(input.createdAt);
     return this.db.$transaction(async (tx) => {
       const authoriserCount = await tx.authorizers.count({
         where: { type: "LOADING_ORDER", status: "active" },
@@ -646,7 +653,7 @@ export class CentralStockOrderRepository {
        * cannot be served rolls the load back rather than leaving half a draw.
        */
       const requisitionDraws = input.requisitionLines.length > 0
-        ? await drawForRequisitionLines(tx, input.requisitionLines, createdBy)
+        ? await drawForRequisitionLines(tx, input.requisitionLines, createdBy, at)
         : [];
       const carried = [
         ...input.orders,
@@ -690,12 +697,14 @@ export class CentralStockOrderRepository {
 
       const created = await tx.loadingOrder.create({
         data: {
+          ...stamped(at),
           driverVehicleId: input.driverVehicleId,
           totalQuantity: requestedLoad,
           authoriserCount,
           loadedOrders: { create: carried.map((order) => ({
             orderId: order.orderId,
             quantity: order.quantity,
+            ...stamped(at),
           })) },
         },
         include: {

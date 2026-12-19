@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import {
   recordIdSchema,
   nonEmptyNameSchema,
@@ -17,7 +18,9 @@ export const createPfiSchema = z.object({
   pfiReference: nonEmptyNameSchema,
   unitPrice: z.coerce.number(),
   supportingDocUrl: z.string().optional(),
-  createdBy: z.string().optional()
+  createdBy: z.string().optional(),
+  /** The day it belongs to, when keyed in late. Creating only. */
+  createdAt: backdateSchema,
 });
 
 export const createCurrancySchema = z.object({

@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -81,7 +82,8 @@ export class PfiRepository {
         currencyId: data.currencyId,
         cargoId: data.cargoId,
         unitPrice: data.unitPrice,
-        supportingDocUrl: data.supportingDocUrl
+        supportingDocUrl: data.supportingDocUrl,
+        ...stamped(backdatedAt(data.createdAt)),
       },
     });
   }

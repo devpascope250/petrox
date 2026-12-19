@@ -1,3 +1,4 @@
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import {
   nonEmptyNameSchema, pagedDatesQuerySchema, paginationQuerySchema, uuidSchema,
@@ -45,6 +46,8 @@ export const createT1ValidationsSchema = z.object({
   customOffice:   nonEmptyNameSchema,
   // transitNumbering: nonEmptyNameSchema,
   quantityAt20C: z.coerce.number(),
+  /** The day it belongs to, when keyed in late. Creating only. */
+  createdAt: backdateSchema,
   /**
    * The shipment this T1's fuel came off, for reference.
    *

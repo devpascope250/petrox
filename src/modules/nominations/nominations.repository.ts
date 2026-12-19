@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -436,8 +437,10 @@ export class NominationRepository {
       await this.assertSingleItem(tx, data.vessels);
       await this.assertStockLoadable(tx, data.vessels);
       await this.assertTruckCapacity(tx, data.driverVehicleId, this.totalQuantity(data.vessels));
+      const at = backdatedAt(data.createdAt);
       const nomination = await tx.nomination.create({
         data: {
+          ...stamped(at),
           destination: data.destination,
           // Held on the nomination as the total of its vessels.
           ambQuantity: this.totalQuantity(data.vessels),
@@ -447,6 +450,7 @@ export class NominationRepository {
             create: data.vessels.map((vessel) => ({
               stockId: vessel.stockId,
               ambQuantity: vessel.ambQuantity,
+              ...stamped(at),
             })),
           },
         },
@@ -456,9 +460,9 @@ export class NominationRepository {
       // Raised, then loading: a trip with stock on it is being loaded, which
       // is what level 2 says. Both are recorded, so the history shows it was
       // raised before it was loaded rather than starting half way up.
-      await recordStage(tx, nomination.id, "awaiting", data.createdBy);
+      await recordStage(tx, nomination.id, "awaiting", data.createdBy, at);
       if (data.vessels.length > 0) {
-        await recordStage(tx, nomination.id, "underLoading", data.createdBy);
+        await recordStage(tx, nomination.id, "underLoading", data.createdBy, at);
       }
       return nomination;
     }, { isolationLevel: "Serializable" });

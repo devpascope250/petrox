@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -109,6 +110,7 @@ export class VehicleLocationRepository {
    * parking until it is offloaded, and the nomination stays `inTransit`.
    */
   assign(input: AssignVehicleLocationSchema, userId: string) {
+    const at = backdatedAt(input.createdAt);
     return this.db.$transaction(async (tx) => {
       const nomination = await tx.nomination.findUnique({
         where: { id: input.nominationId },
@@ -172,12 +174,13 @@ export class VehicleLocationRepository {
       if (standing) {
         await tx.vehicleLocation.updateMany({
           where: { status: "active", driverVehicle: { vehicleId: vehicle.vehicleId } },
-          data: { status: "inactive", releasedAt: new Date() },
+          data: { status: "inactive", releasedAt: at ?? new Date() },
         });
       }
 
       return tx.vehicleLocation.create({
         data: {
+          ...stamped(at),
           parkingId: parking.id,
           driverVehicleId: nomination.driverVehicleId,
           nominationId: nomination.id,

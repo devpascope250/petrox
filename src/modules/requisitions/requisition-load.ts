@@ -30,7 +30,10 @@ export async function drawForRequisitionLines(
   tx: Prisma.TransactionClient,
   lines: LoadLineInput[],
   actedBy: string,
+  /** When the load was built, for one keyed in late; now otherwise. */
+  at?: Date,
 ) {
+  const when = at ? { createdAt: at } : {};
   const draws: Array<{ id: string; requisitionLineId: string; quantity: number }> = [];
 
   for (const input of lines) {
@@ -105,7 +108,8 @@ export async function drawForRequisitionLines(
             // was made there, and this row is the act of serving it.
             status: "approved",
             approvedBy: actedBy,
-            approvedAt: new Date(),
+            approvedAt: at ?? new Date(),
+            ...when,
           },
           select: { id: true },
         });
@@ -114,13 +118,14 @@ export async function drawForRequisitionLines(
             centralStockId: stock.id, quantity: room, type: "saleOut",
             drawId: draw.id, createdBy: actedBy,
             note: `${line.requisition.requisitionNo} · ${line.item.name}`,
+            ...when,
           },
         });
         // Drawn to nothing closes the batch, so the next load does not try to
         // build itself out of an empty one.
         await settleStockStatus(tx, stock.id);
         await tx.centralStockOrderEvent.create({
-          data: { orderId: draw.id, action: "requested", toQuantity: room, actedBy },
+          data: { orderId: draw.id, action: "requested", toQuantity: room, actedBy, ...when },
         });
         draws.push({ id: draw.id, requisitionLineId: line.id, quantity: room });
         outstanding -= room;
@@ -146,7 +151,7 @@ export async function drawForRequisitionLines(
       await tx.requisitionTimeline.create({
         data: {
           requisitionId: line.requisition.id, step: "loading", changedBy: actedBy,
-          comment: "On a loading order", toQuantity: input.quantity,
+          comment: "On a loading order", toQuantity: input.quantity, ...when,
         },
       });
     }

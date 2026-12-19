@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { PlanStatus, Prisma } from "../../../prisma/generated/prisma/client.js";
 import type { AppConfig } from "../../config/env.js";
 import { generateOrderCode } from "../../utils/randomCodegen.js";
@@ -19,16 +20,17 @@ export class OrderService {
 
   find(id: string) { return this.repo.find(id); }
 
-  async create(input: CreateOrderSchema, userId: string) {
+  async create({ createdAt, ...input }: CreateOrderSchema, userId: string) {
     const data: Prisma.OrderUncheckedCreateInput = {
       createdByUserId: userId,
       ...input,
+      ...stamped(backdatedAt(createdAt)),
       orderCode: generateOrderCode()
     }
     return this.repo.create(data);
   }
 
-  async update(id: string, input: CreateOrderSchema) {
+  async update(id: string, { createdAt: _day, ...input }: CreateOrderSchema) {
     return await this.repo.update(id, input);
   }
 

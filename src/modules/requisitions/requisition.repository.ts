@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -111,15 +112,18 @@ export class RequisitionRepository {
       const requisitionNo = await nextDocumentNumber(tx, {
         name: "requisition", period: currentPeriod(), prefix: "REQ",
       });
+      // A requisition dated back is created on that day too, with its first step.
+      const at = backdatedAt(input.requisitionDate);
       const requisition = await tx.requisition.create({
         data: {
+          ...stamped(at),
           requisitionNo,
           siteId: input.siteId,
           requestedBy: input.requestedBy,
           reason: input.reason ?? null,
           requisitionDate: new Date(`${input.requisitionDate ?? kigaliToday()}T00:00:00.000Z`),
           step: "submitted",
-          lines: { create: input.lines.map((line) => ({ itemId: line.itemId, quantity: line.quantity })) },
+          lines: { create: input.lines.map((line) => ({ itemId: line.itemId, quantity: line.quantity, ...stamped(at) })) },
         },
         select: requisitionSelect,
       });
@@ -128,6 +132,7 @@ export class RequisitionRepository {
           requisitionId: requisition.id, step: "submitted", changedBy: input.requestedBy,
           comment: input.reason ?? null,
           toQuantity: input.lines.reduce((sum, line) => sum + line.quantity, 0),
+          ...stamped(at),
         },
       });
       return requisition;

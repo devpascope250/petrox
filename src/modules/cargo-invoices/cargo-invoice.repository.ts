@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import type { CreateCargoInvoiceInput, UpdateCargoInvoiceInput } from "./cargo-invoice.schema.js";
 
@@ -23,8 +24,8 @@ export class CargoInvoiceRepository {
     });
   }
 
-  create(data: CreateCargoInvoiceInput) {
-    return this.db.cargoInvoice.create({ data, include: cargoInvoiceInclude });
+  create({ createdAt, ...data }: CreateCargoInvoiceInput) {
+    return this.db.cargoInvoice.create({ data: { ...data, ...stamped(backdatedAt(createdAt)) }, include: cargoInvoiceInclude });
   }
 
   update(id: string, data: UpdateCargoInvoiceInput) {

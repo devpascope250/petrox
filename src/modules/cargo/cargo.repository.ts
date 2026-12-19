@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { CargoStatus, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { generatePfiCode } from "../../utils/randomCodegen.js";
@@ -141,8 +142,10 @@ export class CargoRepository {
     await this.assertWithinOrder(data.orderId, data.quantityInLitre);
 
     const { pfi } = data;
+    const at = stamped(backdatedAt(data.createdAt));
     return await this.db.cargo.create({
       data: {
+        ...at,
         deportId: data.deportId,
         orderId: data.orderId,
         expirationDate: data.expirationDate,
@@ -169,6 +172,7 @@ export class CargoRepository {
                   unitPrice: pfi.unitPrice,
                   amount: pfi.amount,
                   supportingDocUrl: pfi.supportingDocUrl,
+                  ...at,
                 },
               },
             }
@@ -381,6 +385,7 @@ export class CargoRepository {
     return this.db.$transaction(async (tx) => {
       const replacement = await tx.cargo.create({
         data: {
+          ...stamped(backdatedAt(data.createdAt)),
           deportId: data.deportId,
           orderId: data.orderId,
           expirationDate: data.expirationDate,

@@ -1,3 +1,4 @@
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import { pagedDatesQuerySchema, paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { CentralOrderStatus, CentralStockOrderType } from "../../../prisma/generated/prisma/enums.js";
@@ -26,6 +27,8 @@ export const createCentralStockOrderSchema = z
     totalPrice: z.coerce.number().nonnegative().optional(),
     createdBy: z.uuid(),
     approvedBy: z.uuid().optional(),
+    /** The day it belongs to, when keyed in late. */
+    createdAt: backdateSchema,
 
     status: z
       .enum(["pending", "approved", "rejected", "cancelled"])
@@ -66,6 +69,8 @@ export const createLoadingOrderSchema = z.object({
     requisitionLineId: uuidSchema,
     quantity: z.coerce.number().positive(),
   })).default([]),
+  /** The day the load was built, when keyed in late. */
+  createdAt: backdateSchema,
 }).refine(
   ({ orders }) => new Set(orders.map((order) => order.orderId)).size === orders.length,
   { message: "An order can only appear once per loading request", path: ["orders"] },
@@ -119,7 +124,9 @@ export const receptionOrdersQuerySchema = paginationQuerySchema.extend({
 export const receiveLoadingOrderSchema = z.object({
   cuveId: uuidSchema,
   receivedQty: z.coerce.number().positive(),
-  comment: z.string().optional()
+  comment: z.string().optional(),
+  /** The day it was received, when keyed in late. */
+  createdAt: backdateSchema,
 }).strict();
 
 

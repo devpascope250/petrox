@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { settleStockStatus } from "../central-stock/stock-status.js";
 import type { CreateCentralStockOrderSchema } from "./order.schema.js";
@@ -47,7 +48,7 @@ export async function drawStock(tx: Prisma.TransactionClient, input: DrawInput) 
       const quantity = Math.min(available, requested);
       if (quantity > 0) {
         const clearance = await tx.stockClearance.create({ data: {
-          centralStockId: stock.id, quantity, status: "uncleared" } });
+          centralStockId: stock.id, quantity, status: "uncleared", ...stamped(backdatedAt(input.createdAt)) } });
         allocations.push({ centralStockId: stock.id, clearanceId: clearance.id, quantity });
       }
       requested -= quantity;
@@ -187,7 +188,7 @@ export async function drawFromChosenBatches(
     }
     if (pick.clearance === "uncleared") {
       const clearance = await tx.stockClearance.create({ data: {
-        centralStockId: stock.id, quantity: pick.quantity, status: "uncleared" } });
+        centralStockId: stock.id, quantity: pick.quantity, status: "uncleared", ...stamped(backdatedAt(input.createdAt)) } });
       allocations.push({ centralStockId: stock.id, clearanceId: clearance.id, quantity: pick.quantity });
       continue;
     }
@@ -211,20 +212,22 @@ async function recordDraws(
   allocations: Array<{ centralStockId: string; clearanceId: string; quantity: number }>,
   input: Omit<DrawInput, "quantity" | "itemId">,
 ) {
+  const at = backdatedAt(input.createdAt);
   const orders = [];
   for (const allocation of allocations) {
     const order = await tx.centralStockOrder.create({ data: {
+      ...stamped(at),
       ...allocation, orderType: input.orderType, siteId: input.siteId,
       unitPrice: input.unitPrice, totalPrice: allocation.quantity * input.unitPrice,
       createdBy: input.createdBy, approvedBy: input.approvedBy, status: input.status,
-      ...(input.status === "approved" && input.approvedBy ? { approvedAt: new Date() } : {}),
+      ...(input.status === "approved" && input.approvedBy ? { approvedAt: at ?? new Date() } : {}),
       b2bOrderLineId: input.b2bOrderLineId ?? null } });
     // `drawId` is what makes this movement findable later. Without it the
     // only handle was `centralStockId` + `type`, which matches every other
     // withdrawal from the same batch.
     await tx.stockTransaction.create({ data: { centralStockId: allocation.centralStockId,
       quantity: allocation.quantity, type: "saleOut", drawId: order.id,
-      createdBy: input.createdBy } });
+      createdBy: input.createdBy, ...stamped(at) } });
     // A batch drawn down to nothing is closed here rather than left
     // offering itself to the next allocation. Per allocation, because one
     // request may empty several batches.
@@ -232,7 +235,7 @@ async function recordDraws(
     // Where the trail starts, so the history reads from the request down.
     await tx.centralStockOrderEvent.create({ data: {
       orderId: order.id, action: "requested",
-      toQuantity: allocation.quantity, actedBy: input.createdBy } });
+      toQuantity: allocation.quantity, actedBy: input.createdBy, ...stamped(at) } });
     orders.push(order);
   }
   return orders;

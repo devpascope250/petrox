@@ -1,3 +1,4 @@
+import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { currentPeriod, nextDocumentNumber, nextSequenceValue } from "../../shared/numbering/index.js";
@@ -219,15 +220,17 @@ export class B2BOrderRepository {
 
       const orderNo = await nextDocumentNumber(tx, { name: "b2bOrder", period: currentPeriod(), prefix: "B2B" });
       const documentNo = await printedReference(tx, input.type);
+      const at = stamped(backdatedAt(input.createdAt));
       return tx.b2BOrder.create({
         data: {
+          ...at,
           orderNo, documentNo, type: input.type, clientId: quotation.clientId, quotationId: input.quotationId,
           currencyCode: quotation.currencyCode, createdBy,
           truckPlate: input.truckPlate ?? null, trailerPlate: input.trailerPlate ?? null,
           driverName: input.driverName ?? null, driverPhone: input.driverPhone ?? null, sealsCount: input.sealsCount ?? null,
           destinationCountry: input.destinationCountry ?? null, customsDocumentNo: input.customsDocumentNo ?? null,
           note: input.note ?? null,
-          lines: { create: lines },
+          lines: { create: lines.map((line) => ({ ...line, ...at })) },
         },
         select: orderSelect,
       });
@@ -274,10 +277,12 @@ export class B2BOrderRepository {
         throw new BusinessError("LINE_REPEATED", "Each product may appear only once");
       }
       const orderNo = await nextDocumentNumber(tx, { name: "b2bOrder", period: currentPeriod(), prefix: "B2B" });
+      const at = stamped(backdatedAt(input.createdAt));
       return tx.b2BOrder.create({
         data: {
+          ...at,
           orderNo, type: input.type, supplierId: input.supplierId, createdBy,
-          note: input.note ?? null, lines: { create: lines },
+          note: input.note ?? null, lines: { create: lines.map((line) => ({ ...line, ...at })) },
         },
         select: orderSelect,
       });

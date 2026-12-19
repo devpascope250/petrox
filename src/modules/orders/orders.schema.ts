@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { nonEmptyNameSchema, pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 
 /**
@@ -27,6 +28,8 @@ export const createOrderSchema = z.object({
     itemId:  uuidSchema,
     orderPlanId:  uuidSchema,
     quantity:   z.coerce.number(),
+    /** The day it belongs to, when keyed in late. Creating only. */
+    createdAt: backdateSchema,
   });
 
 export const createOrderPlanSchema = z.object({

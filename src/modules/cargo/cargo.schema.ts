@@ -1,3 +1,4 @@
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import { nonEmptyNameSchema, pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { CargoStatus } from "../../../prisma/generated/prisma/enums.js";
@@ -57,6 +58,8 @@ export const createCargoSchema = z.object({
       return value;
     }
   }, cargoPfiSchema.optional()),
+  /** The day it belongs to, when keyed in late. Creating only. */
+  createdAt: backdateSchema,
 });
 
 /**

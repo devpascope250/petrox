@@ -1,3 +1,4 @@
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import { uuidSchema } from "../../shared/validation/index.js";
 
@@ -56,6 +57,8 @@ export const createStockClearanceSchema = z.object({
       .transform((value) => value || null),
     assessmentDocUrl: z.string().optional(),
     supportingDocUrl: z.string().optional(),
+    /** The day it belongs to, when keyed in late. */
+    createdAt: backdateSchema,
   }).refine((data) => {
     // id type == "manual" requires centralStockId to be present
     if (data.type === "manual" && !data.centralStockId) {

@@ -1,3 +1,4 @@
+import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import { uuidSchema } from "../../shared/validation/index.js";
 import { CentralStockReceiptType, CentralStockStatus, StockStateStatus, StockTransactionType } from "../../../prisma/generated/prisma/enums.js";
@@ -243,8 +244,9 @@ export const createCentralStockSchema = z.object({
   // the figure a transporter is answerable for cannot be the one typed by
   // whoever received the load. Anything sent under those names is ignored.
   /** What it cost to land this receipt. Left out when there is nothing to charge. */
-  fees: feesField
-
+  fees: feesField,
+  /** The day it belongs to, when keyed in late. Creating only. */
+  createdAt: backdateSchema,
 })
   /*
    * The two kinds of receipt, kept from blurring into each other.
@@ -383,7 +385,9 @@ export const createCentralStockSchema = z.object({
 export const stockTransactionSchema = z.object({
   centralStockId: uuidSchema,
   quantity: z.coerce.number().positive(),
-  type: z.enum(StockTransactionType)
+  type: z.enum(StockTransactionType),
+  /** The day it belongs to, when keyed in late. */
+  createdAt: backdateSchema,
 })
 
 export const stockReconciliationsBodySchema = z.object({
@@ -393,7 +397,9 @@ export const stockReconciliationsBodySchema = z.object({
   state: z.enum(StockStateStatus),
   createdBy: uuidSchema,
   note: z.string().optional(),
-  supportingDocUrl: z.string().optional().nullable()
+  supportingDocUrl: z.string().optional().nullable(),
+  /** The day it belongs to, when keyed in late. */
+  createdAt: backdateSchema,
 })
 
 export type CreateCentralStockSchema = z.infer<typeof createCentralStockSchema>;
