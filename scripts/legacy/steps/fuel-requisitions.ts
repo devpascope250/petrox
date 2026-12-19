@@ -80,6 +80,8 @@ export async function migrateFuelRequisitions(tx: Tx, ids: IdMap, report: Report
     const req = await tx.requisition.create({
       data: {
         requisitionNo: code, siteId, requestedBy: actor.id, step: status, approvalStep,
+        // The old req_date is a plain day; without one, the Kigali day it was typed.
+        requisitionDate: head.req_date ? new Date(`${head.req_date.toISOString().slice(0, 10)}T00:00:00.000Z`) : new Date(`${new Date(createdAt.getTime() + 2 * 3_600_000).toISOString().slice(0, 10)}T00:00:00.000Z`),
         reason: `Raised in the old system for ${head.req_date ? head.req_date.toISOString().slice(0, 10) : "—"}; it did not record who asked.`,
         decidedBy: status === "delivered" ? final?.userId ?? actor.id : status === "rejected" ? rejectedBy ?? actor.id : null,
         decidedAt, createdAt,

@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 
+/** Today in Kigali (UTC+2), as `2026-12-19`. */
+export const kigaliToday = (now = new Date()) => new Date(now.getTime() + 2 * 3_600_000).toISOString().slice(0, 10);
+
+/** The day the station asks on: any day up to today, never one still to come. */
+const requisitionDateSchema = z.iso.date("Must be a date like 2026-12-19")
+  .refine((day) => day <= kigaliToday(), "The requisition date cannot be after today");
+
 /**
  * A new requisition. The site is **not** here: a station manager raises one for
  * their own station and the service fills it in, so a request cannot be made in
@@ -8,6 +15,8 @@ import { paginationQuerySchema, uuidSchema } from "../../shared/validation/index
  */
 export const createRequisitionSchema = z.object({
   siteId: uuidSchema.optional(),
+  /** Today when left out. */
+  requisitionDate: requisitionDateSchema.optional(),
   reason: z.string().trim().max(1000).optional(),
   lines: z.array(z.object({
     itemId: uuidSchema,
@@ -22,6 +31,7 @@ export const createRequisitionSchema = z.object({
 
 /** The station's own correction, allowed only while it was handed back. */
 export const editRequisitionSchema = z.object({
+  requisitionDate: requisitionDateSchema.optional(),
   reason: z.string().trim().max(1000).optional(),
   comment: z.string().trim().max(1000).optional(),
   lines: z.array(z.object({

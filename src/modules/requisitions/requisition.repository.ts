@@ -4,6 +4,7 @@ import { paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { itemAvailability } from "./stock-availability.js";
+import { kigaliToday } from "./requisition.schema.js";
 import { recordDecision, stepCount } from "../approvals/approvals.js";
 
 const TYPE = "FUEL_REQUISITION" as const;
@@ -24,6 +25,7 @@ const requisitionSelect = {
   requestedBy: true,
   requester: { select: { id: true, firstName: true, lastName: true } },
   reason: true,
+  requisitionDate: true,
   step: true,
   approvalStep: true,
   decidedBy: true,
@@ -115,6 +117,7 @@ export class RequisitionRepository {
           siteId: input.siteId,
           requestedBy: input.requestedBy,
           reason: input.reason ?? null,
+          requisitionDate: new Date(`${input.requisitionDate ?? kigaliToday()}T00:00:00.000Z`),
           step: "submitted",
           lines: { create: input.lines.map((line) => ({ itemId: line.itemId, quantity: line.quantity })) },
         },
@@ -255,7 +258,9 @@ export class RequisitionRepository {
         where: { requisitionId: id }, select: { quantity: true },
       });
       const becomes = now.reduce((sum, line) => sum + Number(line.quantity), 0);
-      if (becomes === was) throw new BusinessError("REQUISITION_UNCHANGED", "The quantities are unchanged");
+      const day = input.requisitionDate ? new Date(`${input.requisitionDate}T00:00:00.000Z`) : undefined;
+      const dayChanged = !!day && day.getTime() !== current.requisitionDate.getTime();
+      if (becomes === was && !dayChanged) throw new BusinessError("REQUISITION_UNCHANGED", "The quantities and the date are unchanged");
       await tx.requisitionTimeline.create({
         data: {
           requisitionId: id, step: "submitted", changedBy: actedBy,
@@ -264,7 +269,11 @@ export class RequisitionRepository {
       });
       return tx.requisition.update({
         where: { id },
-        data: { step: "submitted", approvalStep: 0, ...(input.reason === undefined ? {} : { reason: input.reason }) },
+        data: {
+          step: "submitted", approvalStep: 0,
+          ...(input.reason === undefined ? {} : { reason: input.reason }),
+          ...(dayChanged ? { requisitionDate: day } : {}),
+        },
         select: requisitionSelect,
       });
     });
@@ -379,7 +388,7 @@ export class RequisitionRepository {
   ) {
     const current = await tx.requisition.findUnique({
       where: { id },
-      select: { id: true, step: true, approvalStep: true, lines: {
+      select: { id: true, step: true, approvalStep: true, requisitionDate: true, lines: {
         select: { id: true, itemId: true, quantity: true, item: { select: { name: true } } } } },
     });
     if (!current) throw new NotFoundError("Requisition");

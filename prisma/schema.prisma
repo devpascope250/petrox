@@ -3098,6 +3098,9 @@ model Requisition {
   requester     User                  @relation("RequisitionRequestedBy", fields: [requestedBy], references: [id])
   /// Why the station needs it. Read by whoever decides, so it is kept.
   reason        String?               @db.Text
+  /// The day the station says it asks on, typed by them (today by default):
+  /// a request written up late keeps its own day. `createdAt` is only when it was typed.
+  requisitionDate DateTime            @db.Date
   step          RequisitionStepName   @default(submitted)
   /// How many of the approval steps (Review, Verify, Approve, Finalize) have signed while submitted.
   approvalStep  Int                   @default(0)

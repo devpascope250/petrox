@@ -168,7 +168,7 @@ export class RequisitionService {
           title: `Requisition ${r.requisitionNo}`, link: `/requisitions?open=${r.id}`,
           waitingStep: r.step === "submitted" ? r.approvalStep + 1 : null,
           facts: [
-            ["Station", r.site.name], ["Asked by", `${r.requester.firstName} ${r.requester.lastName}`],
+            ["Station", r.site.name], ["Requisition date", r.requisitionDate.toISOString().slice(0, 10)], ["Asked by", `${r.requester.firstName} ${r.requester.lastName}`],
             ...r.lines.map((line) => [line.item.name, `${Number(line.quantity).toLocaleString("en-US")} L`] as [string, string]),
             ...(r.reason ? [["Reason", r.reason] as [string, string]] : []),
           ],
