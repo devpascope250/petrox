@@ -6,6 +6,9 @@ import { DAY, accountLabel, baySales, dayCash, dayExpenses, dayStock, familyOf, 
 type Fuel = "ESSENCE" | "DIESEL" | "KEROSENE";
 const FUELS: Fuel[] = ["ESSENCE", "DIESEL", "KEROSENE"];
 /** The column a product is read in, from its name or the Item it sits under. */
+/** The note on the migration's book entries that set each tank to its last old dip (scripts/legacy/steps/tanks.ts). */
+export const OPENING_LEVEL = "Opening level: last old dip";
+
 export const fuelOf = (item: { name: string; itemClass?: { name: string } | null }): Fuel => {
   const name = `${item.name} ${item.itemClass?.name ?? ""}`;
   return /\b(ago|diesel|gas ?oil)\b/i.test(name) ? "DIESEL" : /\b(kero\w*|jet\w*|ik)\b/i.test(name) ? "KEROSENE" : "ESSENCE";
@@ -53,10 +56,21 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
     }),
     db.tblCuve.findMany({ where: { siteId: site.id }, select: { id: true, name: true, status: true, item: fuelItem, nozzles: { select: { id: true } } } }),
     db.tankDip.findMany({ where: { cuve: { siteId: site.id }, day: { gte: new Date(from.getTime() - 7 * DAY), lte: date } }, select: { cuveId: true, day: true, level: true }, orderBy: [{ day: "asc" }, { createdAt: "asc" }] }),
-    // Fuel put in or moved out other than by a sale.
+    // Fuel put in or moved out other than by a sale. A reception counts on the
+    // day the fuel arrived (deliveredOn), however late it was typed; the
+    // migration's "Opening level" entries only set the books to the last old
+    // dip and are no fuel moving, so they never show here.
     db.cuveTransaction.findMany({
-      where: { cuve: { siteId: site.id }, type: { in: ["received", "adjusted"] }, createdAt: { gte: local(from), lt: local(next) } },
-      select: { cuveId: true, quantity: true, type: true, direction: true, createdAt: true },
+      where: {
+        cuve: { siteId: site.id }, type: { in: ["received", "adjusted"] },
+        NOT: { note: { startsWith: OPENING_LEVEL } },
+        OR: [
+          { orderReception: { deliveredOn: { gte: from, lte: date } } },
+          { orderReception: { is: null }, createdAt: { gte: local(from), lt: local(next) } },
+          { orderReception: { deliveredOn: null }, createdAt: { gte: local(from), lt: local(next) } },
+        ],
+      },
+      select: { cuveId: true, quantity: true, type: true, direction: true, createdAt: true, orderReception: { select: { deliveredOn: true } } },
     }),
     // Read past midnight: the night shift's last sales come in the next morning.
     db.generalTransaction.findMany({
@@ -116,7 +130,10 @@ export async function pisteSheetData(db: PrismaClient, query: { date: Date; site
     if (a) a.amount -= Number(t.amount);
   }
   const inward = new Map<string, number>(), outward = new Map<string, number>();
-  for (const t of receptions) add(t.direction === "IN" ? inward : outward, `${t.cuveId}|${key(new Date(t.createdAt.getTime() + KIGALI))}`, Number(t.quantity));
+  for (const t of receptions) {
+    const day = t.orderReception?.deliveredOn ?? new Date(t.createdAt.getTime() + KIGALI);
+    add(t.direction === "IN" ? inward : outward, `${t.cuveId}|${key(day)}`, Number(t.quantity));
+  }
   const level = new Map(dips.map((d) => [`${d.cuveId}|${key(d.day)}`, Number(d.level)])); // the day's last dip
   const tankDay = (cuveId: string, day: Date) => {
     const opening = dips.findLast((d) => d.cuveId === cuveId && d.day < day);

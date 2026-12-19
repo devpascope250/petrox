@@ -196,6 +196,8 @@ export const MODULE_TREE: ModuleNode[] = [
       // site records it on the shift's reading, `pump.tests.manage` decides.
       { code: "PUMP_TESTS", name: "Pump Tests", icon: "FlaskConical", prefix: "pump.tests" },
       { code: "POS_TRANSACTIONS", name: "POS Transactions", icon: "ReceiptText", prefix: "pos.transactions" },
+      // The old "PSS Report" menu: a forecourt's day sheets and reports.
+      { code: "PSS_REPORTS", name: "PSS Reports", icon: "FileSpreadsheet", prefix: "pss.reports" },
     ] },
     { id: "5ad8d068-de07-42f9-bbf9-73142395eead", code: "PSS_STOCK_MANAGEMENT", name: "PSS Stock Management", icon: "ClipboardCheck", children: [
       // A station asking head office for stock. `approve` is held apart from
