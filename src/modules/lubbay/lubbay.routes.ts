@@ -55,7 +55,7 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
 
   // Opening / In / Out / Sold / Closing / Valuation for a period, off the ledger.
   app.get("/stock/status", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.manage")] }, async (request) =>
-    success(await status.report(parseInput(stockStatusQuerySchema, request.query), request.contextUser!)));
+    success(await status.report(parseInput(stockStatusQuerySchema, request.query), request.contextUser!, { inPacks: true })));
   app.get("/options", {
     preHandler: [app.authenticate, app.authorize("lubbay.receipts.create", "lubbay.receipts.edit", "lubbay.receipts.manage", "lubbay.transfers.create", "lubbay.transfers.edit", "lubbay.transfers.manage")],
   }, async () => success(await stock.options()));

@@ -25,7 +25,7 @@ const saleSelect = {
     select: {
       id: true, quantity: true, factor: true, unitPrice: true, priceFrom: true, total: true, isService: true, washerShare: true,
       item: itemRef, itemUnit: unitRef, washers: { select: { user: userName } },
-      picks: { select: { id: true, quantity: true, batch: { select: { id: true, reference: true, expirationDate: true, origin: true } } } },
+      picks: { select: { id: true, quantity: true, batch: { select: { id: true, reference: true, expirationDate: true, origin: true, itemUnit: { select: { factorialValue: true, unit: { select: { code: true } } } } } } } },
     },
   },
   payments: { orderBy: { id: "asc" }, select: { id: true, amount: true, reference: true, account: accountRef } },
@@ -47,7 +47,12 @@ export function presentSale({ lines, payments, saleDate, discount, total, ...row
     lines: lines.map(({ item, quantity, unitPrice, total: lineTotal, picks, washers, washerShare, ...line }) => ({
       ...line, item: presentItem(item), quantity: Number(quantity), unitPrice: Number(unitPrice), total: Number(lineTotal),
       washers: washers.map((w) => w.user), washerShare: washerShare === null ? null : Number(washerShare),
-      picks: picks.map(({ quantity: q, batch, ...pick }) => ({ ...pick, quantity: Number(q), batch: { ...batch, expirationDate: day(batch.expirationDate) } })),
+      picks: picks.map(({ quantity: q, batch: { itemUnit, ...batch }, ...pick }) => ({
+        ...pick, quantity: Number(q),
+        // The same, in the pack the batch is held in (a sale may draw on a sister pack).
+        packs: Math.round((Number(q) / (itemUnit.factorialValue || 1)) * 100) / 100, packCode: itemUnit.unit.code,
+        batch: { ...batch, expirationDate: day(batch.expirationDate) },
+      })),
     })),
     payments: payments.map(({ amount, ...p }) => ({ ...p, amount: Number(amount) })),
   };

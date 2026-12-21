@@ -46,7 +46,13 @@ const round = (n: number) => Math.round(n * 100) / 100;
 export class LubBayStockStatus {
   constructor(private db: PrismaClient) {}
 
-  async report(query: StockStatusQuery, actor: AuthUser) {
+  /**
+   * `inPacks` (the Stock status page): every quantity in the pack it is held
+   * in, as documents are typed — 180 L on 3X5L reads 12 — and a batch's cost
+   * per pack; prices are per pack as Order Pricing stores them anyway. Without
+   * it (the printed day sheets), quantities stay in the base measure.
+   */
+  async report(query: StockStatusQuery, actor: AuthUser, { inPacks = false }: { inPacks?: boolean } = {}) {
     const siteId = isSiteBound(actor) ? actor.siteId : query.siteId;
     if (isSiteBound(actor) && !siteId) throw new NotFoundError("Your site");
     const site = siteId ? await this.db.tblSite.findUnique({ where: { id: siteId }, select: { id: true, name: true } }) : null;
@@ -151,11 +157,20 @@ export class LubBayStockStatus {
         ? sellingPricesOf(this.db, siteId, unitIds).then((map) => new Map([...map].map(([id, row]) => [id, Number(row.price)])))
         : orderSellingPricesOf(this.db, unitIds),
     ]);
-    const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...row }) => {
+    const pack = (n: number, size: number) => (inPacks ? round(n / (size || 1)) : n);
+    const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...base }) => {
+      const size = base.size || 1;
+      // Valuation is worked out in the base measure below; only what is shown changes.
+      const row = !inPacks ? base : {
+        ...base,
+        opening: pack(base.opening, size), in: pack(base.in, size), out: pack(base.out, size), sold: pack(base.sold, size),
+        adjust: pack(base.adjust, size), returned: pack(base.returned, size), closing: pack(base.closing, size),
+        batches: base.batches.map((b) => ({ ...b, closing: pack(b.closing, size), unitCost: b.unitCost === null ? null : Math.round(b.unitCost * size * 10000) / 10000 })),
+      };
       const purchasePrice = purchase.get(itemUnitId) ?? null;
       // Valued at the P.Price (Order Pricing, or the site's own), per litre / piece as the balance is held;
       // the batches' own cost only where no P.Price is set (old batches carried a placeholder cost).
-      const valuation = purchasePrice === null ? row.valuation : round(Math.max(row.closing, 0) * (purchasePrice / (row.size || 1)));
+      const valuation = purchasePrice === null ? base.valuation : round(Math.max(base.closing, 0) * (purchasePrice / size));
       return {
         ...row, unit, valuation, hasCost: purchasePrice !== null || row.hasCost,
         purchasePrice,
