@@ -5,9 +5,12 @@ import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../..
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { testedAmounts } from "../pump-tests/pump-tests.js";
-import { assertSignsStep, recordDecision, stepName } from "../approvals/approvals.js";
+import { announceStep, assertSignsStep, emailStepApprovers, recordDecision, stepName } from "../approvals/approvals.js";
+import { notify } from "../notices/notices.js";
 
 const TYPE = "CASH_REPORT" as const;
+const link = (id: string) => `/cash-reports?open=${id}`;
+const money = (value: Prisma.Decimal | number) => Number(value).toLocaleString("en-US");
 
 /**
  * Cash reports, as the old system kept them (tbl_cash_report): a station
@@ -157,11 +160,20 @@ export class CashReports {
     this.scope(actor, input.siteId);
     if (input.bankId && !(await this.db.bank.findFirst({ where: { id: input.bankId, status: "active" }, select: { id: true } }))) throw new BusinessError("CASH_BANK", "Choose an active bank");
     if (input.shiftId && !(await this.db.tblShiftSite.findFirst({ where: { id: input.shiftId, siteId: input.siteId }, select: { id: true } }))) throw new BusinessError("CASH_SHIFT", "That shift is not one of this station's");
-    const row = await this.db.cashReport.create({
-      data: { siteId: input.siteId, salesDate: day(input.salesDate), depositDate: day(input.depositDate), amount: D(input.amount), bankId: input.bankId ?? null,
-        reference: input.reference, documentUrl: input.documentUrl, shiftId: input.shiftId ?? null, reportedBy: actor.userId },
-      select: { id: true },
+    const { row, call } = await this.db.$transaction(async (tx) => {
+      const row = await tx.cashReport.create({
+        data: { siteId: input.siteId, salesDate: day(input.salesDate), depositDate: day(input.depositDate), amount: D(input.amount), bankId: input.bankId ?? null,
+          reference: input.reference, documentUrl: input.documentUrl, shiftId: input.shiftId ?? null, reportedBy: actor.userId },
+        select: { id: true, amount: true, salesDate: true, site: { select: { name: true } } },
+      });
+      const call = await announceStep(tx, {
+        type: TYPE, documentId: row.id, step: 1, link: link(row.id), createdBy: actor.userId,
+        title: `Cash report from ${row.site.name} waits for you`,
+        description: `${money(row.amount)} banked for ${row.salesDate.toISOString().slice(0, 10)}.`,
+      });
+      return { row, call };
     });
+    void emailStepApprovers(this.db, call);
     return this.find(row.id, actor);
   }
 
@@ -173,6 +185,12 @@ export class CashReports {
         data: { status: decision, decidedBy: actor.userId, decidedAt: new Date(), decisionNote: note } });
       if (done.count !== 1) throw new BusinessError("CASH_DECIDED", "Only a report waiting for a decision can be approved or rejected");
       await recordDecision(tx, { type: TYPE, documentId: id, step: 1, userId: actor.userId, decision, comment: note });
+      const report = await tx.cashReport.findUniqueOrThrow({ where: { id }, select: { reportedBy: true, salesDate: true, site: { select: { name: true } } } });
+      await notify(tx, {
+        type: TYPE, title: `Cash report of ${report.site.name}, ${report.salesDate.toISOString().slice(0, 10)}, ${decision}`,
+        description: note ?? (decision === "approved" ? "Approved." : "Rejected."), link: link(id), createdBy: actor.userId,
+        userIds: [report.reportedBy],
+      });
     });
     return this.find(id, actor);
   }
@@ -185,7 +203,7 @@ export class CashReports {
     await assertSignsStep(this.db, actor.userId, TYPE, 1);
     const unique = [...new Set(ids)];
     return this.db.$transaction(async (tx) => {
-      const waiting = await tx.cashReport.findMany({ where: { id: { in: unique }, status: "pending", ...this.scope(actor) }, select: { id: true } });
+      const waiting = await tx.cashReport.findMany({ where: { id: { in: unique }, status: "pending", ...this.scope(actor) }, select: { id: true, reportedBy: true } });
       const chosen = waiting.map((r) => r.id);
       const at = new Date();
       const done = await tx.cashReport.updateMany({ where: { id: { in: chosen }, status: "pending" },
@@ -194,6 +212,16 @@ export class CashReports {
       await tx.approvalDecision.createMany({ data: chosen.map((documentId) => ({
         type: TYPE, documentId, step: 1, stepName: stepName(TYPE, 1), userId: actor.userId, decision, comment: note, createdAt: at,
       })) });
+      // One notice to each person whose reports were decided, not one a report.
+      const byReporter = new Map<string, string[]>();
+      for (const r of waiting) byReporter.set(r.reportedBy, [...(byReporter.get(r.reportedBy) ?? []), r.id]);
+      for (const [reporter, ids] of byReporter) {
+        await notify(tx, {
+          type: TYPE, title: ids.length === 1 ? `Your cash report was ${decision}` : `${ids.length} of your cash reports were ${decision}`,
+          description: note ?? (decision === "approved" ? "Approved." : "Rejected."),
+          link: ids.length === 1 ? link(ids[0]!) : "/cash-reports", createdBy: actor.userId, userIds: [reporter],
+        });
+      }
       return { decided: chosen.length, skipped: unique.length - chosen.length, decision };
     }, { timeout: 30_000 });
   }

@@ -72,6 +72,19 @@ export async function usersWithPermission(db: Db, codes: string[]) {
   return users.map((user) => user.id);
 }
 
+/** Of those, the people who work at this site: their home site, or one they are assigned to. */
+export async function siteUsersWithPermission(db: Db, siteId: string, codes: string[]) {
+  const users = await db.user.findMany({
+    where: {
+      isActive: true,
+      role: { isActive: true, permissions: { some: { permission: { code: { in: codes } } } } },
+      OR: [{ siteId }, { sites: { some: { siteId, status: "active" } } }],
+    },
+    select: { id: true },
+  });
+  return users.map((user) => user.id);
+}
+
 /**
  * The same notice by email to the active approvers of `type` who asked for
  * emails (`ModuleApprover.receiveEmail`). Called after the transaction has

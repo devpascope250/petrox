@@ -5,9 +5,12 @@ import { paginatedData, paginationArgs } from "../../shared/pagination/index.js"
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
 import { siteSells } from "../sites/site-items.js";
-import { assertApprover, D, day, itemRef, presentItem, resolveLines, unitRef, userName, type Db } from "./lubbay-shared.js";
+import { assertApprover, D, day, tellApprovers, itemRef, presentItem, resolveLines, unitRef, userName, type Db } from "./lubbay-shared.js";
 import type { ListQuery, ReceiveBody, TransferBody } from "./lubbay.schema.js";
 import { claimForTransfer } from "./lubbay-requisitions.js";
+import { notify, siteUsersWithPermission } from "../notices/notices.js";
+
+const link = (id: string) => `/lubbay/transfers?open=${id}`;
 
 const transferSelect = {
   id: true, transferNo: true, note: true, status: true, approvedAt: true, receivedAt: true,
@@ -148,7 +151,12 @@ export class LubBayTransfers {
       const transferNo = await nextDocumentNumber(tx, { name: "lubbay-transfer", period: currentPeriod(), prefix: "TO" });
       const row = await tx.lubBayTransfer.create({
         data: { transferNo, siteId: body.siteId, note: body.note ?? null, requisitionId: body.requisitionId ?? null, createdBy: userId, lines: { create: lines } },
-        select: { id: true },
+        select: { id: true, site: { select: { name: true } } },
+      });
+      await tellApprovers(tx, "LUBBAY_TRANSFER", {
+        title: `${transferNo} to ${row.site.name} waits for approval`,
+        description: `${lines.length} line${lines.length === 1 ? "" : "s"} to send from central${body.note ? ` — ${body.note}` : ""}.`,
+        link: link(row.id), createdBy: userId,
       });
       return row.id;
     });
@@ -184,6 +192,18 @@ export class LubBayTransfers {
         where: { id, status: "pending" }, data: { status: "approved", approvedBy: userId, approvedAt: new Date() },
       });
       if (!claimed.count) throw new BusinessError("LUBBAY_TRANSFER_NOT_PENDING", "Only a pending transfer can be approved");
+      const transfer = await tx.lubBayTransfer.findUniqueOrThrow({
+        where: { id }, select: { transferNo: true, siteId: true, createdBy: true, site: { select: { name: true } }, requisition: { select: { createdBy: true } } },
+      });
+      await notify(tx, {
+        type: "LUBBAY_TRANSFER", title: `${transfer.transferNo} is on its way to ${transfer.site.name}`,
+        description: "Approved at central: receive it when it arrives, saying what came.", link: link(id), createdBy: userId,
+        // The site that receives it, who asked for it, and who wrote it.
+        userIds: [
+          ...(await siteUsersWithPermission(tx, transfer.siteId, ["lubbay.transfers.receive", "lubbay.transfers.manage"])),
+          ...(transfer.requisition ? [transfer.requisition.createdBy] : []), transfer.createdBy,
+        ],
+      });
       const lines = await tx.lubBayTransferLine.findMany({
         where: { transferId: id }, include: { item: { select: { name: true } }, itemUnit: { select: { unit: { select: { code: true } } } } },
       });
@@ -263,6 +283,12 @@ export class LubBayTransfers {
           }
         }
       }
+      const short = body.lines.some((row) => row.receivedQuantity < transfer.lines.find((line) => line.id === row.lineId)!.quantity);
+      await notify(tx, {
+        type: "LUBBAY_TRANSFER", title: `${transfer.transferNo} received at ${transfer.site.name}`,
+        description: short ? "Less arrived than was sent: see the lines." : "Everything sent arrived.", link: link(id), createdBy: actor.userId,
+        userIds: [transfer.creator.id, ...(transfer.approver ? [transfer.approver.id] : [])],
+      });
     });
     return this.find(id);
   }

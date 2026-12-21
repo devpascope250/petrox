@@ -4,12 +4,30 @@ import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
 import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
-import { assertApprover, assignedTo, D, day, itemRef, presentItem, unitRef, userName, type Db } from "./lubbay-shared.js";
+import { assertApprover, assignedTo, D, day, tellApprovers, itemRef, presentItem, unitRef, userName, type Db } from "./lubbay-shared.js";
 import { tradedUnder } from "../items/items-catalogue.js";
 import { heldAt, levelOf, putOn, takeUnit, type Place } from "./lubbay-place-stock.js";
 import { orderPricesOf } from "./lubbay-order-prices.js";
 import { dayStatusOf } from "./lubbay-days.js";
 import type { CountBody, CountListQuery, CountSheetQuery } from "./lubbay.schema.js";
+import { notify } from "../notices/notices.js";
+
+const link = (id: string) => `/lubbay/stock-evaluation?open=${id}`;
+
+/** Where a count was made, as a notice names it. */
+async function placeName(db: Db, siteId: string | null) {
+  if (!siteId) return "central";
+  return (await db.tblSite.findUnique({ where: { id: siteId }, select: { name: true } }))?.name ?? "a site";
+}
+
+/** The approvers are told a count waits for them. */
+async function askApproval(db: Db, count: { id: string; countNo: string; siteId: string | null }, again: boolean, userId: string) {
+  await tellApprovers(db, "LUBBAY_COUNT", {
+    title: `${count.countNo} waits for approval`,
+    description: `Stock evaluation at ${await placeName(db, count.siteId)}${again ? ", corrected" : ""}: approve it to adjust stock.`,
+    link: link(count.id), createdBy: userId,
+  });
+}
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -212,8 +230,9 @@ export class LubBayCounts {
       const countNo = await nextDocumentNumber(tx, { name: "lubbay-count", period: currentPeriod(), prefix: "SE" });
       const row = await tx.lubBayCount.create({
         data: { countNo, ...levelOf(place), countDate: body.countDate, note: body.note ?? null, createdBy: actor.userId, lines: { create: lines } },
-        select: { id: true },
+        select: { id: true, countNo: true, siteId: true },
       });
+      await askApproval(tx, row, false, actor.userId);
       return row.id;
     });
     return this.find(id);
@@ -248,6 +267,7 @@ export class LubBayCounts {
       if (!claimed.count) throw new BusinessError("LUBBAY_COUNT_LOCKED", `${current.countNo} changed a moment ago: reload it`);
       await tx.lubBayCountLine.deleteMany({ where: { countId: id } });
       await tx.lubBayCountLine.createMany({ data: lines.map((line) => ({ ...line, countId: id })) });
+      if (reopening) await askApproval(tx, { id, countNo: current.countNo, siteId: current.site?.id ?? null }, true, actor.userId);
     });
     return this.find(id);
   }
@@ -288,7 +308,11 @@ export class LubBayCounts {
     await this.db.$transaction(async (tx) => {
       const claimed = await tx.lubBayCount.updateMany({ where: { id, status: "draft" }, data: { status: "approved", approvedBy: userId, approvedAt: new Date() } });
       if (!claimed.count) throw new BusinessError("LUBBAY_COUNT_NOT_DRAFT", "Only a count waiting for approval can be approved");
-      const count = await tx.lubBayCount.findUniqueOrThrow({ where: { id }, select: { countNo: true, siteId: true, lines: true } });
+      const count = await tx.lubBayCount.findUniqueOrThrow({ where: { id }, select: { countNo: true, siteId: true, createdBy: true, lines: true } });
+      await notify(tx, {
+        type: "LUBBAY_COUNT", title: `${count.countNo} approved`, description: `Stock at ${await placeName(tx, count.siteId)} now follows the count.`,
+        link: link(id), createdBy: userId, userIds: [count.createdBy],
+      });
       const place: Place = { siteId: count.siteId };
       const costs = await unitCosts(tx, count.lines.map((line) => line.itemUnitId));
       for (const line of count.lines) {

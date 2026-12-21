@@ -9,7 +9,8 @@ import { paginationArgs } from "../../shared/pagination/index.js";
 import { nonEmptyNameSchema, paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, ConflictError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { storeUpload } from "../../utils/upload-store.js";
-import { signsStep } from "../approvals/approvals.js";
+import { signsStep, stepApprovers } from "../approvals/approvals.js";
+import { notify } from "../notices/notices.js";
 
 /**
  * Paying a quotation, between sending it and making the order.
@@ -219,6 +220,13 @@ export function recordPayment(
       mode = found;
     }
 
+    if (input.kind === "credit") {
+      await notify(tx, {
+        type: "B2B_CREDIT", title: `Credit on ${name} waits for you`, link: `/quotations?open=${quotationId}`, createdBy: actedBy,
+        description: `${input.amount.toLocaleString("en-US")} ${quotation.currencyCode ?? ""} on credit, due ${input.dueDate.toISOString().slice(0, 10)}.`.replace("  ", " "),
+        userIds: (await stepApprovers(tx, "B2B_CREDIT", 1)).map((a) => a.id),
+      });
+    }
     return tx.quotationPayment.create({
       data: {
         quotationId, kind: input.kind,
@@ -249,13 +257,18 @@ export function decideCredit(
   return db.$transaction(async (tx) => {
     await assertCreditApprover(tx, actor.userId);
     const row = await tx.quotationPayment.findUnique({
-      where: { id: paymentId }, select: { kind: true, status: true, createdBy: true, quotation: { select: { status: true } } },
+      where: { id: paymentId }, select: { kind: true, status: true, createdBy: true, quotation: { select: { id: true, quotationNo: true, status: true } } },
     });
     if (!row || row.kind !== "credit") throw new NotFoundError("Credit");
     if (row.status !== "pendingApproval") throw new BusinessError("CREDIT_DECIDED", `This credit is already ${row.status}`);
     if (row.createdBy === actor.userId) throw forbidden("Someone else must approve a credit you asked for");
     if (!OPEN.includes(row.quotation.status)) throw new BusinessError("QUOTATION_CLOSED", `The quotation is already ${row.quotation.status}`);
     if (!approve && !comment) throw new BusinessError("REASON_REQUIRED", "Say why the credit is refused");
+    await notify(tx, {
+      type: "B2B_CREDIT", title: `Credit on ${row.quotation.quotationNo} ${approve ? "approved" : "refused"}`,
+      description: comment ?? (approve ? "The credit counts towards the total." : "Refused."),
+      link: `/quotations?open=${row.quotation.id}`, createdBy: actor.userId, userIds: [row.createdBy],
+    });
     return tx.quotationPayment.update({
       where: { id: paymentId },
       data: { status: approve ? "approved" : "rejected", decidedBy: actor.userId, decidedAt: new Date(), decisionComment: comment ?? null },

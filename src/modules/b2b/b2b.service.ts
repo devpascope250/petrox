@@ -5,7 +5,7 @@ import type { B2BClientRepository } from "./b2b-client.repository.js";
 import type { B2BOrderRepository } from "./b2b-order.repository.js";
 import type { QuotationRepository } from "./quotation.repository.js";
 import { loanBalances, openBorrows, openLends } from "./fuel-loans.js";
-import { pendingForSigner, signOrder } from "./b2b-authorization.js";
+import { announceSigning, pendingForSigner, signOrder } from "./b2b-authorization.js";
 import type {
   ApproveB2BOrderInput,
   B2BClientInput,
@@ -79,9 +79,14 @@ export class B2BService {
     return { ...paginatedData(items, total, query), counts };
   }
   findOrder(id: string, actor: AuthUser) { assertHeadOffice(actor); return this.orders.find(id); }
-  createOrder(input: CreateB2BOrderInput, actor: AuthUser) {
+  async createOrder(input: CreateB2BOrderInput, actor: AuthUser) {
     assertHeadOffice(actor);
-    return this.orders.create(input, actor.userId);
+    const order = await this.orders.create(input, actor.userId);
+    // Its first signers are told; a failed notice never undoes the order.
+    await announceSigning(this.orders.db, order.id, actor.userId).catch((error) => {
+      console.error(`Could not tell the signers of B2B order ${order.orderNo}:`, error);
+    });
+    return order;
   }
   /** A LEND or REPAY with a supplier — no quotation. */
   createLoanOrder(input: CreateLoanOrderInput, actor: AuthUser) {

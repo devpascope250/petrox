@@ -287,6 +287,9 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
     success(await returns.list(parseInput(listQuerySchema, request.query), request.contextUser!)));
   app.get("/transfer-returns/:id", { preHandler: [app.authenticate, returnRead] }, async (request) =>
     success(await returns.find(id(request), request.contextUser!)));
+  // Received transfers at the caller's sites, to start a return from.
+  app.get("/transfer-returns/transfers", { preHandler: [app.authenticate, returnWrite] }, async (request) =>
+    success(await returns.startable(request.contextUser!, parseInput(z.object({ search: z.string().trim().max(100).optional().transform((v) => v || undefined) }), request.query).search)));
   // What each line of a received transfer can still go back.
   app.get("/transfers/:id/returnable", { preHandler: [app.authenticate, returnWrite] }, async (request) =>
     success(await returns.options(id(request), request.contextUser!)));

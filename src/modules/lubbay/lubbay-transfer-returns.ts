@@ -99,6 +99,31 @@ export class LubBayTransferReturns {
   }
 
   /**
+   * The received transfers someone may start a return from: at their own site
+   * or a site they are assigned to, newest first — for "New return".
+   */
+  async startable(actor: AuthUser, search?: string) {
+    const assigned = await this.db.userSites.findMany({ where: { userId: actor.userId, status: "active" }, select: { siteId: true } });
+    const siteIds = [...new Set([...(actor.siteId ? [actor.siteId] : []), ...(isSiteBound(actor) ? [] : assigned.map((a) => a.siteId))])];
+    if (!siteIds.length) return [];
+    const rows = await this.db.lubBayTransfer.findMany({
+      where: {
+        status: "received", siteId: { in: siteIds },
+        ...(search ? { OR: [{ transferNo: { contains: search } }, { lines: { some: { item: { name: { contains: search } } } } }] } : {}),
+      },
+      orderBy: { receivedAt: "desc" }, take: 200,
+      select: {
+        id: true, transferNo: true, receivedAt: true, site: { select: { id: true, name: true } },
+        lines: { orderBy: { id: "asc" }, select: { quantity: true, receivedQuantity: true, item: { select: { name: true } }, itemUnit: unitRef } },
+      },
+    });
+    return rows.map((row) => ({
+      id: row.id, transferNo: row.transferNo, receivedAt: row.receivedAt, site: row.site,
+      lines: row.lines.map((line) => ({ item: line.item.name, unit: line.itemUnit.unit.code, received: Number(line.receivedQuantity ?? line.quantity) })),
+    }));
+  }
+
+  /**
    * What each line of a received transfer can still go back, in packs — for
    * the Return form: received, less what live returns already took.
    */

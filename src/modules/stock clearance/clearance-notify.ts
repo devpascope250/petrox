@@ -1,5 +1,6 @@
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { emailService } from "../../utils/emailService.js";
+import { notify } from "../notices/notices.js";
 
 const money = (value: unknown) =>
   Number(value ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -20,7 +21,7 @@ export async function notifyClearanceAuthorizers(db: PrismaClient, requestId: st
       id: true, quantity: true, fees: true, amount: true, paymentDocUrl: true,
       item: { select: { name: true } },
       agent: { select: { names: true } },
-      user: { select: { firstName: true, lastName: true } },
+      user: { select: { id: true, firstName: true, lastName: true } },
       taxes: { orderBy: { createdAt: "asc" }, select: { code: true, amount: true } },
       approvals: { select: { authorizerId: true, status: true } },
     },
@@ -31,18 +32,24 @@ export async function notifyClearanceAuthorizers(db: PrismaClient, requestId: st
     where: { status: "active" },
     orderBy: [{ level: "asc" }, { createdAt: "asc" }],
     select: {
-      id: true, position: true,
+      id: true, position: true, authorizerId: true,
       authoriser: { select: { firstName: true, email: true, isActive: true } },
     },
   });
   const decided = new Set(request.approvals
     .filter((approval) => approval.status === "approved")
     .map((approval) => approval.authorizerId));
-  const waiting = members.filter((member) =>
-    !decided.has(member.id) && member.authoriser.isActive && member.authoriser.email);
+  const undecided = members.filter((member) => !decided.has(member.id) && member.authoriser.isActive);
+  const reference = request.id.slice(0, 8).toUpperCase();
+  // The bell, for everyone still to decide; email only reaches those with an address.
+  await notify(db, {
+    type: "clearance", title: `Stock clearance ${reference} needs your approval`,
+    description: `${Number(request.quantity).toLocaleString("en-US")} L of ${request.item.name}, raised by ${`${request.user.firstName} ${request.user.lastName}`.trim()}.`,
+    link: `/clearance-approvals/${request.id}`, createdBy: request.user.id, userIds: undecided.map((member) => member.authorizerId),
+  });
+  const waiting = undecided.filter((member) => member.authoriser.email);
   if (waiting.length === 0) return [];
 
-  const reference = request.id.slice(0, 8).toUpperCase();
   const facts = {
     reference,
     item: request.item.name,

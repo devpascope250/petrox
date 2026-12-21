@@ -1,7 +1,8 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, ConflictError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { pathOf } from "../items/items-catalogue.js";
-import { assertSignsStep, signsStep } from "../approvals/approvals.js";
+import { assertSignsStep, signsStep, stepApprovers } from "../approvals/approvals.js";
+import { notify } from "../notices/notices.js";
 import type { ApprovalTypeName } from "./lubbay.schema.js";
 
 export type Db = PrismaClient | Prisma.TransactionClient;
@@ -28,6 +29,15 @@ export async function isApprover(db: Db, userId: string, type: ApprovalTypeName)
 
 export async function assertApprover(db: Db, userId: string, type: ApprovalTypeName) {
   await assertSignsStep(db, userId, type, 1);
+}
+
+/**
+ * Rings the bell of the people who approve this kind of document (LubBay
+ * kinds have one step), inside the transaction that made it wait.
+ */
+export async function tellApprovers(db: Db, type: ApprovalTypeName, notice: { title: string; description: string; link: string; createdBy: string }) {
+  const approvers = await stepApprovers(db, type, 1);
+  return notify(db, { ...notice, type, userIds: approvers.map((a) => a.id) });
 }
 
 /** Whether this person works at the site: their home site, or one they are assigned to. */

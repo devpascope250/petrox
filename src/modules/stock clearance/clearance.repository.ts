@@ -3,6 +3,7 @@ import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { CreateStockClearanceSchema } from "./clearance.schema.js";
 import type { ClearanceDecisionSchema } from "./authorizers/clearance-authorizer.schema.js";
+import { notify } from "../notices/notices.js";
 
 const requestSelect = {
   id: true, quantity: true, fees: true, amount: true, clearanceStatus: true,
@@ -316,7 +317,7 @@ export class StockClearanceRepository {
       if (member.status !== "active") throw forbidden("You are no longer an active clearance authorizer");
 
       const request = await tx.clearanceRequest.findUnique({
-        where: { id: requestId }, select: { id: true, paymentDocUrl: true },
+        where: { id: requestId }, select: { id: true, paymentDocUrl: true, createdBy: true, clearanceStatus: true },
       });
       if (!request) throw new NotFoundError("Clearance not found");
       if (request.paymentDocUrl) {
@@ -331,7 +332,17 @@ export class StockClearanceRepository {
         update: { status: input.decision, ...(input.reason ? { reason: input.reason } : {}) },
       });
 
-      await this.settle(tx, requestId);
+      const status = await this.settle(tx, requestId);
+      // The person who raised it hears of a refusal, and of the last approval.
+      const reference = requestId.slice(0, 8).toUpperCase();
+      if (input.decision === "rejected" || (status === "approved" && request.clearanceStatus !== "approved")) {
+        await notify(tx, {
+          type: "clearance", link: `/clearance-approvals/${requestId}`, createdBy: userId, userIds: [request.createdBy],
+          ...(input.decision === "rejected"
+            ? { title: `Stock clearance ${reference} rejected`, description: input.reason ?? "An authorizer rejected it." }
+            : { title: `Stock clearance ${reference} approved`, description: "Every authorizer approved: the payment can be confirmed." }),
+        });
+      }
       return (await tx.clearanceRequest.findUnique({ where: { id: requestId }, select: requestSelect }))!;
     }, { isolationLevel: "Serializable" });
   }

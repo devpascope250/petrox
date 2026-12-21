@@ -122,7 +122,7 @@ export class LubBayDays {
   async approve(body: z.infer<typeof dayBodySchema>, actor: AuthUser) {
     await assertApprover(this.db, actor.userId, "LUBBAY_SALE");
     const site = await this.siteCheck(body.siteId, actor);
-    const current = await this.db.lubBayDay.findUnique({ where: { siteId_day: { siteId: site.id, day: body.date } }, select: { id: true, status: true } });
+    const current = await this.db.lubBayDay.findUnique({ where: { siteId_day: { siteId: site.id, day: body.date } }, select: { id: true, status: true, publishedBy: true } });
     if (current?.status !== "published") throw new BusinessError("LUBBAY_DAY_NOT_PUBLISHED", `${site.name}'s ${day(body.date)} is ${current?.status ?? "not published"}: only a published day is approved`);
     const drafts = await this.db.lubBaySale.findMany({ where: { siteId: site.id, saleDate: body.date, status: "draft" }, select: { id: true, saleNo: true }, orderBy: { createdAt: "asc" } });
     const failed: string[] = [];
@@ -136,6 +136,11 @@ export class LubBayDays {
       const claimed = await tx.lubBayDay.updateMany({ where: { id: current.id, status: "published" }, data: { status: "approved", decidedBy: actor.userId, decidedAt: new Date() } });
       if (!claimed.count) throw new BusinessError("LUBBAY_DAY_CHANGED", "This day changed a moment ago: reload");
       await tx.lubBayDayEvent.create({ data: { dayId: current.id, action: "approved", userId: actor.userId } });
+      await notify(tx, {
+        type: "lubbay.day.approved", title: `${site.name}: ${day(body.date)} approved`,
+        description: `${drafts.length} sale${drafts.length === 1 ? "" : "s"} approved with the day.`, link: `${LINK}?date=${day(body.date)}`,
+        createdBy: actor.userId, userIds: current.publishedBy ? [current.publishedBy] : [],
+      });
     });
     return { approvedSales: drafts.length, ...(await this.one(site.id, body.date, actor)) };
   }

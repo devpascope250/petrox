@@ -3,9 +3,12 @@ import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/clie
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
-import { assertApprover, D, day, itemRef, presentItem, resolveLines, unitRef, userName, type Db } from "./lubbay-shared.js";
+import { assertApprover, D, day, tellApprovers, itemRef, presentItem, resolveLines, unitRef, userName, type Db } from "./lubbay-shared.js";
+import { notify, usersWithPermission } from "../notices/notices.js";
 import { orderPricesOf } from "./lubbay-order-prices.js";
 import type { DeliverBody, ListQuery, ReceiptBody } from "./lubbay.schema.js";
+
+const link = (id: string) => `/lubbay/orders?open=${id}`;
 
 const receiptSelect = {
   id: true, receiptNo: true, type: true, reference: true, receivedDate: true, note: true, status: true,
@@ -169,6 +172,11 @@ export class LubBayReceipts {
         data: { receiptNo, type: body.type, ...this.header(body), createdBy: userId, lines: { create: lines } },
         select: { id: true },
       });
+      await tellApprovers(tx, "LUBBAY_RECEIPT", {
+        title: `${receiptNo} waits for approval`,
+        description: `${body.type === "supplier" ? "A P.O" : "Opening stock"} of ${lines.length} line${lines.length === 1 ? "" : "s"} to approve.`,
+        link: link(receipt.id), createdBy: userId,
+      });
       return receipt.id;
     });
     return this.find(id);
@@ -193,7 +201,7 @@ export class LubBayReceipts {
   async approve(id: string, userId: string) {
     await assertApprover(this.db, userId, "LUBBAY_RECEIPT");
     await this.db.$transaction(async (tx) => {
-      const receipt = await tx.lubBayReceipt.findUnique({ where: { id }, select: { type: true } });
+      const receipt = await tx.lubBayReceipt.findUnique({ where: { id }, select: { type: true, receiptNo: true, createdBy: true } });
       if (!receipt) throw new NotFoundError("Order");
       const now = new Date();
       const opening = receipt.type === "opening";
@@ -206,6 +214,13 @@ export class LubBayReceipts {
       });
       if (!claimed.count) throw new BusinessError("LUBBAY_RECEIPT_NOT_DRAFT", "Only a draft can be approved");
       if (opening) await putInStock(tx, id, userId);
+      await notify(tx, {
+        type: "LUBBAY_RECEIPT", title: `${receipt.receiptNo} approved`,
+        description: opening ? "The opening stock is in stock." : "The P.O awaits delivery: say what arrived when it comes.",
+        link: link(id), createdBy: userId,
+        // Who wrote it, and for a P.O who takes deliveries.
+        userIds: [receipt.createdBy, ...(opening ? [] : await usersWithPermission(tx, ["lubbay.receipts.receive", "lubbay.receipts.manage"]))],
+      });
     });
     return this.find(id);
   }

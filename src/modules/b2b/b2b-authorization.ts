@@ -1,6 +1,7 @@
 import type { ApprovalType, B2BOrderType, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
-import { APPROVAL_LABEL, signsStep, stepCount, stepName } from "../approvals/approvals.js";
+import { APPROVAL_LABEL, signsStep, stepApprovers, stepCount, stepName } from "../approvals/approvals.js";
+import { notify, usersWithPermission } from "../notices/notices.js";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -112,8 +113,40 @@ export function signOrder(db: PrismaClient, orderId: string, userId: string) {
         signatureUrl: signer.signatureUrl, signedName: `${signer.firstName} ${signer.lastName}`.trim(),
       },
     });
+    await announceSigning(tx, orderId, userId);
     return authorizationState(tx, order);
   }, { isolationLevel: "Serializable" });
+}
+
+/**
+ * Rings the bell of whoever the order now waits for: the people named for its
+ * next step, or — every step signed — whoever approves B2B orders, and the
+ * person who made it. Nothing for an order with no steps to sign.
+ */
+export async function announceSigning(db: Db, orderId: string, actorId: string) {
+  const order = await db.b2BOrder.findUnique({
+    where: { id: orderId }, select: { id: true, type: true, status: true, orderNo: true, createdBy: true, client: { select: { name: true } } },
+  });
+  const kind = order && kindOf(order.type);
+  if (!order || !kind || order.status !== "pending") return;
+  const state = await authorizationState(db, order);
+  if (!state.requiredCount) return;
+  const link = `/b2b-orders?open=${order.id}`;
+  const who = order.client ? ` for ${order.client.name}` : "";
+  const next = state.slots.find((slot) => !slot.signature);
+  if (next) {
+    await notify(db, {
+      type: kind, title: `${order.orderNo} waits for your signature`, link, createdBy: actorId,
+      description: `${APPROVAL_LABEL[kind]}${who}: "${next.roleName}", step ${next.step} of ${state.requiredCount}.`,
+      userIds: (await stepApprovers(db, kind, next.step)).map((a) => a.id),
+    });
+    return;
+  }
+  await notify(db, {
+    type: kind, title: `${order.orderNo} is signed: ready to approve`, link, createdBy: actorId,
+    description: `${APPROVAL_LABEL[kind]}${who}: every step has signed.`,
+    userIds: [order.createdBy, ...(await usersWithPermission(db, ["b2b.orders.approve", "b2b.orders.manage"]))],
+  });
 }
 
 /**
