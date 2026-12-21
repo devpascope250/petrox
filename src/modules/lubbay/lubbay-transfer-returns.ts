@@ -3,9 +3,14 @@ import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/clie
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
 import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/document-number.js";
-import { isSiteBound, type AuthUser } from "../../shared/auth/context-user.js";
+import { isSiteBound, seesEverySite, type AuthUser } from "../../shared/auth/context-user.js";
 import { assignedTo, D, day, itemRef, presentItem, unitRef, userName, type Db } from "./lubbay-shared.js";
 import type { ListQuery, ReturnBody } from "./lubbay.schema.js";
+
+/** Raising and sending a return: head office for any site, otherwise someone assigned to it. */
+async function worksFor(db: Db, actor: AuthUser, siteId: string) {
+  return seesEverySite(actor) || assignedTo(db, actor, siteId);
+}
 
 const returnSelect = {
   id: true, returnNo: true, reason: true, status: true, sentAt: true, receivedAt: true,
@@ -103,12 +108,13 @@ export class LubBayTransferReturns {
    * or a site they are assigned to, newest first — for "New return".
    */
   async startable(actor: AuthUser, search?: string) {
+    // Head office: every site. Others: their own site, and those they are assigned to.
     const assigned = await this.db.userSites.findMany({ where: { userId: actor.userId, status: "active" }, select: { siteId: true } });
     const siteIds = [...new Set([...(actor.siteId ? [actor.siteId] : []), ...(isSiteBound(actor) ? [] : assigned.map((a) => a.siteId))])];
-    if (!siteIds.length) return [];
+    if (!seesEverySite(actor) && !siteIds.length) return [];
     const rows = await this.db.lubBayTransfer.findMany({
       where: {
-        status: "received", siteId: { in: siteIds },
+        status: "received", ...(seesEverySite(actor) ? {} : { siteId: { in: siteIds } }),
         ...(search ? { OR: [{ transferNo: { contains: search } }, { lines: { some: { item: { name: { contains: search } } } } }] } : {}),
       },
       orderBy: { receivedAt: "desc" }, take: 200,
@@ -171,8 +177,8 @@ export class LubBayTransferReturns {
     if (transfer.status !== "received") {
       throw new BusinessError("LUBBAY_RETURN_NOT_RECEIVED", `${transfer.transferNo} is ${transfer.status}: only a received transfer can be returned`);
     }
-    if (!(await assignedTo(db, actor, transfer.siteId))) {
-      throw forbidden(`Only someone assigned to ${transfer.site.name} can return its transfers`);
+    if (!(await worksFor(db, actor, transfer.siteId))) {
+      throw forbidden(`Only head office or someone assigned to ${transfer.site.name} can return its transfers`);
     }
     const seen = new Set<string>();
     return {
@@ -225,7 +231,7 @@ export class LubBayTransferReturns {
   /** The site sends it: the goods leave the site and are in transit to central. */
   async send(id: string, actor: AuthUser) {
     const current = await this.find(id, actor);
-    if (!(await assignedTo(this.db, actor, current.site.id))) throw forbidden(`Only someone assigned to ${current.site.name} can send this return`);
+    if (!(await worksFor(this.db, actor, current.site.id))) throw forbidden(`Only head office or someone assigned to ${current.site.name} can send this return`);
     await this.db.$transaction(async (tx) => {
       const claimed = await tx.lubBayTransferReturn.updateMany({
         where: { id, status: "pending" }, data: { status: "sent", sentBy: actor.userId, sentAt: new Date() },
