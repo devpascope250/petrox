@@ -233,6 +233,7 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   const transferEdit = app.authorize("lubbay.transfers.edit", "lubbay.transfers.manage");
   app.get("/transfers", { preHandler: [app.authenticate, transferRead] }, async (request) =>
     success(await transfers.list(parseInput(listQuerySchema, request.query), request.contextUser!)));
+  app.get("/transfers/sites", { preHandler: [app.authenticate, transferRead] }, async () => success(await sitePrices.sites()));
   app.get("/transfers/:id", { preHandler: [app.authenticate, transferRead] }, async (request) =>
     success(await transfers.find(id(request), request.contextUser!)));
   app.post("/transfers", { preHandler: [app.authenticate, transferWrite] }, async (request, reply) =>

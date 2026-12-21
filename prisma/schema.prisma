@@ -825,8 +825,12 @@ model LoadingOrderAuthorizer {
   loadingOrder   LoadingOrder @relation(fields: [loadingOrderId], references: [id])
   userId         String
   user           User         @relation(fields: [userId], references: [id], map: "fk_loading_order_authorizer_user")
-  authorizerId   String
-  authorizer     Authorizers  @relation(fields: [authorizerId], references: [id])
+  /// The old role-based authorizer, for signatures given before approvers were named per step. Null since.
+  authorizerId   String?
+  authorizer     Authorizers? @relation(fields: [authorizerId], references: [id])
+  /// The step signed (Approvals page, Loading orders) and its name then.
+  step           Int?
+  stepName       String?      @db.VarChar(64)
   /// The signature as it was when this approval was given, and the name it was
   /// given under. Copies on purpose: a document already signed must not change
   /// because someone later replaced their signature or married.
@@ -836,6 +840,7 @@ model LoadingOrderAuthorizer {
 
   @@unique([loadingOrderId, userId])
   @@unique([loadingOrderId, authorizerId])
+  @@unique([loadingOrderId, step])
   @@index([loadingOrderId])
   @@index([userId])
   @@index([authorizerId])
@@ -3462,21 +3467,25 @@ model B2BOrderLine {
 /// signed: a document already signed must not change because someone later
 /// replaced their signature, changed their name, or the levels were reordered.
 model B2BOrderAuthorizer {
-  id           String      @id @default(uuid())
+  id           String       @id @default(uuid())
   orderId      String
-  order        B2BOrder    @relation(fields: [orderId], references: [id])
+  order        B2BOrder     @relation(fields: [orderId], references: [id])
   userId       String
-  user         User        @relation(fields: [userId], references: [id])
-  authorizerId String
-  authorizer   Authorizers @relation(fields: [authorizerId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+  /// The old role-based authorizer; null for signatures given by a named approver of a step.
+  authorizerId String?
+  authorizer   Authorizers? @relation(fields: [authorizerId], references: [id])
+  /// The step signed (was the authorizer's level).
   level        Int
+  /// The step's name when signed (was the authorizer's role).
   roleName     String
   signatureUrl String
   signedName   String
-  createdAt    DateTime    @default(now())
+  createdAt    DateTime     @default(now())
 
   @@unique([orderId, userId])
   @@unique([orderId, authorizerId])
+  @@unique([orderId, level])
   @@index([orderId])
   @@index([userId])
   @@index([authorizerId])
@@ -3585,6 +3594,29 @@ enum ApprovalType {
   CLIENT_INVOICE
   /// Station expenses: Verify → Approve, as in the old system; paid afterwards.
   EXPENSE
+  /// Cash reports: one step, Approve (or reject), one by one or many at once.
+  CASH_REPORT
+  /// Loading orders: signed step by step; how many steps, and their names, are set on the Approvals page (ApprovalStep).
+  LOADING_ORDER
+  /// B2B Transfer orders: signed step by step like loading orders; no steps set = no signature needed.
+  B2B_TRANSFER
+  /// B2B Re-Export orders: as B2B_TRANSFER.
+  B2B_RE_EXPORT
+  /// Credit on a B2B quotation: one step, Approve.
+  B2B_CREDIT
+}
+
+/// The steps of a kind whose steps are set on the Approvals page (loading
+/// orders, B2B Transfer and Re-Export) rather than fixed in code: one row a
+/// step, numbered from 1. A kind with no rows keeps its default.
+model ApprovalStep {
+  type      ApprovalType
+  step      Int
+  name      String       @db.VarChar(64)
+  updatedBy String?
+  updatedAt DateTime     @updatedAt
+
+  @@id([type, step])
 }
 
 enum ApprovalDecisionKind {

@@ -333,7 +333,7 @@ function renderTransfer(doc: Doc, order: B2BOrderDocumentData, company: Document
   doc.font("Times-Bold").fontSize(12.5).text("CONSIGNEE", left + width * 0.6, y);
   y += 26;
   if (auth.slots.length === 0) {
-    doc.font("Helvetica-Oblique").fontSize(8.5).fillColor("#777777").text("No authorizers are set up for Transfer orders.", left, y);
+    doc.font("Helvetica-Oblique").fontSize(8.5).fillColor("#777777").text("No steps are set for Transfer orders on the Approvals page.", left, y);
   }
   const slotW = Math.min(150, (width * 0.58) / Math.max(1, Math.min(auth.slots.length, 3)));
   let slotY = y;
@@ -422,7 +422,7 @@ function renderReExport(doc: Doc, order: B2BOrderDocumentData, company: Document
   doc.font("Times-Bold").fontSize(13).text("AUTHORIZED SIGNATURES", left + 8, y);
   y += 34;
   if (auth.slots.length === 0) {
-    doc.font("Helvetica-Oblique").fontSize(8.5).fillColor("#777777").text("No authorizers are set up for Re-Export orders.", left + 8, y);
+    doc.font("Helvetica-Oblique").fontSize(8.5).fillColor("#777777").text("No steps are set for Re-Export orders on the Approvals page.", left + 8, y);
     y += 20;
   }
   const half = width / 2;

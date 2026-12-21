@@ -127,6 +127,7 @@ export async function loadingOrderForDocument(db: PrismaClient, id: string) {
           signatureUrl: true,
           signedName: true,
           user: { select: { firstName: true, lastName: true } },
+          stepName: true,
           authorizer: { select: { levels: true, role: { select: { name: true } } } },
         },
       },
@@ -285,7 +286,7 @@ function drawLoadingOrderPdf(
     doc.font("Helvetica-Oblique").fontSize(9).fillColor("#b45309");
     doc.text(
       `Not yet authorized — ${order.authorizers.length} of ${order.authoriserCount} approvals given. ` +
-        "Signatures appear once every authorizer has approved.",
+        "Signatures appear once every step has signed.",
       left,
       y + 10,
       { width },
@@ -312,7 +313,7 @@ function drawLoadingOrderPdf(
         { width: boxWidth - 10 },
       );
       doc.font("Helvetica").fontSize(8).fillColor("#666666");
-      doc.text(approval.authorizer.role.name, signatureX, y + 70, { width: boxWidth - 10 });
+      doc.text(approval.stepName ?? approval.authorizer?.role.name ?? "", signatureX, y + 70, { width: boxWidth - 10 });
       doc.text(day(approval.createdAt), signatureX, y + 81, { width: boxWidth - 10 });
       signatureX += boxWidth;
     }

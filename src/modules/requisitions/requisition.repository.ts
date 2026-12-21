@@ -6,7 +6,7 @@ import { currentPeriod, nextDocumentNumber } from "../../shared/numbering/index.
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { itemAvailability } from "./stock-availability.js";
 import { kigaliToday } from "./requisition.schema.js";
-import { recordDecision, stepCount } from "../approvals/approvals.js";
+import { recordDecision, stepCount, stepName } from "../approvals/approvals.js";
 
 const TYPE = "FUEL_REQUISITION" as const;
 /** Review → Verify → Approve → Finalize; Finalize is the accept, with its quantities. */
@@ -311,9 +311,9 @@ export class RequisitionRepository {
   /**
    * The loads carrying this requisition, with their authorization standing.
    *
-   * A load is authorized by a ladder of roles — the same `Authorizers` a
-   * loading order has always used — and it cannot be received until every
-   * active one has signed. Shown here so the station watching its requisition
+   * A load is signed step by step by the people named for each step of
+   * "Loading orders" on the Approvals page, and it cannot be received until
+   * every step has signed. Shown here so the station watching its requisition
    * can see what it is waiting for, and whoever may sign can sign from the
    * same screen.
    */
@@ -329,7 +329,7 @@ export class RequisitionRepository {
           driver: { select: { names: true, phone: true } },
         } },
         authorizers: { orderBy: { createdAt: "asc" }, select: {
-          id: true, signedName: true, createdAt: true,
+          id: true, signedName: true, createdAt: true, step: true, stepName: true,
           authorizer: { select: { levels: true, role: { select: { id: true, name: true } } } },
         } },
         loadedOrders: {
@@ -344,16 +344,15 @@ export class RequisitionRepository {
     });
     // How many signatures a load still needs, from the live configuration
     // rather than the count stored when it was raised.
-    const required = await this.db.authorizers.count({
-      where: { type: "LOADING_ORDER", status: "active" },
-    });
+    const required = stepCount("LOADING_ORDER");
     return loads.map((load) => ({
       ...load,
       approval: {
         approved: load.authorizers.length,
         required,
-        /** The roles that have not signed yet, so the wait has a name. */
         outstanding: Math.max(0, required - load.authorizers.length),
+        /** The step it waits for, so the wait has a name. */
+        nextStep: load.authorizationStatus === "pending" && load.authorizers.length < required ? stepName("LOADING_ORDER", load.authorizers.length + 1) : null,
       },
     }));
   }

@@ -7,11 +7,10 @@ import { CentralStockOrderParamaSchema, centralStockOrderReportQuerySchema, crea
 import { shareLoadingOrderSchema } from "./loading-order-share.js";
 import { editOrderQuantitySchema, requestOrderEditSchema } from "./order.schema.js";
 import { AuthorizerRepository } from "./authorizer.repository.js";
-import { AuthorizerService } from "./authorizer.service.js";
-import { authorizerSchema } from "./authorizer.schema.js";
+import { notifyLoadingOrderAuthorizers } from "./loading-order-notify.js";
 const routes: FastifyPluginAsync = async (app) => {
   const service = new CentralStockOrderService(new CentralStockOrderRepository(app.prisma), app.config);
-  const authorizerService = new AuthorizerService(new AuthorizerRepository(app.prisma));
+  const signing = new AuthorizerRepository(app.prisma);
   app.get("/", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage")] }, async (request) =>
     success(await service.list(parseInput(centralStockOrderReportQuerySchema, request.query), request.contextUser!)));
   /**
@@ -20,7 +19,8 @@ const routes: FastifyPluginAsync = async (app) => {
    * page, over the whole window rather than the page.
    */
   // The Loading orders page has its own loading.orders.* permissions; they open these routes too.
-  app.get("/loading-orders", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] }, async (request) =>
+  // Its approvers (Approvals page, "Loading orders") read what they sign.
+  app.get("/loading-orders", { preHandler: [app.authenticate, app.authorizeOrApprover("LOADING_ORDER", "stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] }, async (request) =>
     success(await service.listLoadingOrders(
       parseInput(loadingOrderListQuerySchema, request.query), request.contextUser!)));
   app.post("/loading-orders", { preHandler: [app.authenticate, app.authorize("stockout.orders.create", "stockout.orders.manage", "loading.orders.create", "loading.orders.manage")] }, async (request, reply) =>
@@ -31,7 +31,7 @@ const routes: FastifyPluginAsync = async (app) => {
    * has approved — a half-signed order is a working paper, not an instruction
    * to load.
    */
-  app.get("/loading-orders/:id/document", { preHandler: [app.authenticate, app.authorize("stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] },
+  app.get("/loading-orders/:id/document", { preHandler: [app.authenticate, app.authorizeOrApprover("LOADING_ORDER", "stockout.orders.read", "stockout.orders.manage", "loading.orders.read", "loading.orders.manage")] },
     async (request, reply) => {
       const { pdf, fileName } = await service.loadingOrderDocument(
         parseInput(idParamsSchema, request.params).id,
@@ -76,33 +76,19 @@ const routes: FastifyPluginAsync = async (app) => {
       parseInput(receiveLoadingOrderSchema, request.body),
       request.contextUser!,
     )));
+  // Who signs which step is set on the Approvals page ("Loading orders").
   app.get("/loading-order-authorizations/pending", { preHandler: [app.authenticate] }, async (request) =>
-    success(await authorizerService.pendingForRole(
-      request.contextUser!.roleId,
-      request.contextUser!.userId,
-    )));
-  app.post("/loading-order-authorizations/:id/approve", { preHandler: [app.authenticate] }, async (request) =>
-    success(await authorizerService.approveLoadingOrder(
-      parseInput(idParamsSchema, request.params).id,
-      request.contextUser!.roleId,
-      request.contextUser!.userId,
-    )));
+    success(await signing.pendingFor(request.contextUser!.userId)));
+  app.post("/loading-order-authorizations/:id/approve", { preHandler: [app.authenticate] }, async (request) => {
+    const loadingOrderId = parseInput(idParamsSchema, request.params).id;
+    const result = await signing.approveLoadingOrder(loadingOrderId, request.contextUser!.userId);
+    // The next step's people, after commit; a mail problem never fails the signature.
+    notifyLoadingOrderAuthorizers(app.prisma, loadingOrderId, request.contextUser!.userId).catch((error) => {
+      console.error(`Could not notify the next step of loading order ${loadingOrderId}:`, error);
+    });
+    return success(result);
+  });
 
-  app.get("/authorizers", { preHandler: [app.authenticate, app.authorize("authorizers.read", "authorizers.manage")] }, async () =>
-    success(await authorizerService.list()));
-  app.get("/authorizers/:id", { preHandler: [app.authenticate, app.authorize("authorizers.read", "authorizers.manage")] }, async (request) =>
-    success(await authorizerService.find(parseInput(idParamsSchema, request.params).id)));
-  app.post("/authorizers", { preHandler: [app.authenticate, app.authorize("stockout.orders.create", "authorizers.manage")] }, async (request, reply) =>
-    created(reply, await authorizerService.create(parseInput(authorizerSchema, request.body))));
-  app.put("/authorizers/:id", { preHandler: [app.authenticate, app.authorize("authorizers.edit", "authorizers.manage")] }, async (request) =>
-    success(await authorizerService.update(
-      parseInput(idParamsSchema, request.params).id,
-      parseInput(authorizerSchema, request.body),
-    )));
-  app.patch("/authorizers/:id/status", { preHandler: [app.authenticate, app.authorize("authorizers.edit", "authorizers.manage")] }, async (request) =>
-    success(await authorizerService.changeStatus(parseInput(idParamsSchema, request.params).id)));
-  app.delete("/authorizers/:id", { preHandler: [app.authenticate, app.authorize("authorizers.delete", "authorizers.manage")] }, async (request) =>
-    success(await authorizerService.delete(parseInput(idParamsSchema, request.params).id)));
   app.get("/:id", { preHandler: [app.authenticate, app.authorize("authorizers.read", "authorizers.manage")] }, async (request) =>
     success(await service.find(parseInput(idParamsSchema, request.params).id)));
   app.post("/", { preHandler: [app.authenticate, app.authorize("stockout.orders.create", "authorizers.manage")] }, async (request, reply) => {

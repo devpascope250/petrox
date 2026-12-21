@@ -80,22 +80,6 @@ describe("approving a B2B order", () => {
   });
 });
 
-describe("B2B authorizers", () => {
-  const ROLE = "8d2e1f75-6254-4a17-ad5f-9bf77a98a6ab";
-  it("signs Transfer, Re-Export or both — never neither", async () => {
-    const { authorizerSchema } = await import("../src/modules/central stock Orders/authorizer.schema.js");
-    expect(authorizerSchema.safeParse({ type: "B2B_ORDER", roleId: ROLE, levels: 1 }).success).toBe(false);
-    expect(authorizerSchema.parse({ type: "B2B_ORDER", roleId: ROLE, levels: 2, forReExport: true }))
-      .toMatchObject({ forTransfer: false, forReExport: true, levels: 2 });
-  });
-
-  it("leaves a loading-order authorizer as it was", async () => {
-    const { authorizerSchema } = await import("../src/modules/central stock Orders/authorizer.schema.js");
-    expect(authorizerSchema.parse({ roleId: ROLE, forTransfer: true }))
-      .toMatchObject({ type: "LOADING_ORDER", forTransfer: false, forReExport: false });
-  });
-});
-
 describe("paying a quotation", () => {
   const load = () => import("../src/modules/b2b/quotation-payments.js");
   const line = (total: number | null) => ({ totalPrice: total === null ? null : new Prisma.Decimal(total) });

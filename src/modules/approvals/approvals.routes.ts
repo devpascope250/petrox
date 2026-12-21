@@ -5,7 +5,8 @@ import { created, success } from "../../shared/http/index.js";
 import { idParamsSchema, parseInput, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
 import {
-  APPROVAL_LABEL, approvalHandler, approvalKinds, hashToken, signsStep, stepCount, stepName, stepsSignedBy,
+  APPROVAL_LABEL, MAX_STEPS, approvalHandler, approvalKinds, hashToken, loadApprovalSteps, saveApprovalSteps, signsStep, stepCount, stepName,
+  stepsSignedBy,
 } from "./approvals.js";
 
 const approvalTypes = Object.values(ApprovalType) as [ApprovalType, ...ApprovalType[]];
@@ -18,6 +19,12 @@ export const approverBodySchema = z.object({
   /** Also emailed when something waits for them. */
   receiveEmail: z.boolean().default(false),
 });
+/** A configurable kind's steps, in order, by name. */
+const stepsBodySchema = z.object({
+  steps: z.array(z.string().trim().min(2, "Name each step").max(64)).max(MAX_STEPS)
+    .refine((names) => new Set(names.map((n) => n.toLowerCase())).size === names.length, "Two steps have the same name"),
+});
+const typeParams = z.object({ type: z.enum(approvalTypes) });
 const approverEmailSchema = z.object({ receiveEmail: z.boolean() });
 const typeQuery = z.object({ type: z.enum(approvalTypes).optional() });
 const tokenParams = z.object({ token: z.string().min(20).max(100) });
@@ -82,6 +89,10 @@ const APPROVAL_STEPS_NAME = (type: ApprovalType, step: number) => {
 /** `/api/v1/module-approvers` — who signs what. */
 export const moduleApproverRoutes: FastifyPluginAsync = async (app) => {
   const approvers = new ModuleApprovers(app.prisma);
+  // The configured steps, once the app is up; until then (or if the read fails) the defaults.
+  app.addHook("onReady", async () => {
+    await loadApprovalSteps(app.prisma).catch((error) => app.log.error({ error }, "Could not load the approval steps"));
+  });
   const read = app.authorize("module.approvers.read", "module.approvers.manage");
   const edit = app.authorize("module.approvers.edit", "module.approvers.manage");
   app.get("/", { preHandler: [app.authenticate, read] }, async (request) =>
@@ -94,6 +105,10 @@ export const moduleApproverRoutes: FastifyPluginAsync = async (app) => {
     const body = parseInput(approverBodySchema, request.body);
     return created(reply, await approvers.add(body.userId, body.type, body.step, request.contextUser!.userId, body.receiveEmail));
   });
+  /** Sets how many steps a configurable kind (loading orders, B2B Transfer/Re-Export) has, and their names. */
+  app.put("/steps/:type", { preHandler: [app.authenticate, edit] }, async (request) =>
+    success(await saveApprovalSteps(app.prisma, parseInput(typeParams, request.params).type,
+      parseInput(stepsBodySchema, request.body).steps, request.contextUser!.userId)));
   app.put("/:id/email", { preHandler: [app.authenticate, edit] }, async (request) =>
     success(await approvers.setEmail(parseInput(idParamsSchema, request.params).id, parseInput(approverEmailSchema, request.body).receiveEmail)));
   app.put("/status/:id", { preHandler: [app.authenticate, edit] }, async (request) =>

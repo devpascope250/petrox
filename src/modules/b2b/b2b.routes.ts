@@ -159,13 +159,13 @@ export const b2bOrderRoutes: FastifyPluginAsync = async (app) => {
   app.get("/loans/open-borrows", { preHandler: can("read") }, async (request) =>
     success(await service.openBorrows(parseInput(loanFilterSchema, request.query), request.contextUser!)));
   /**
-   * What is waiting for the caller's role to sign now. Gated on being signed
-   * in only, like loading-order authorizations: who may sign is decided by the
-   * Authorizers set-up, not by a permission.
+   * What is waiting for the caller to sign now. Gated on being signed in only,
+   * like loading-order authorizations: who signs which step is set on the
+   * Approvals page, not by a permission.
    */
   app.get("/authorizations/pending", { preHandler: [app.authenticate] }, async (request) =>
     success(await service.pendingSignatures(request.contextUser!)));
-  /** Signs it as the caller's role, with the signature on their profile. */
+  /** Signs the step it waits for, with the signature on the caller's profile. */
   app.patch("/:id/sign", { preHandler: [app.authenticate] }, async (request) =>
     success(await service.signOrder(parseInput(idParamsSchema, request.params).id, request.contextUser!)));
   /** The Transfer or Re-Export order as a PDF, signatures included once all have signed. */

@@ -104,15 +104,15 @@ export class B2BService {
     return openBorrows(this.orders.db, filter);
   }
 
-  /** Signs it as the actor's role, with the signature on their profile. */
+  /** Signs the step it waits for, with the signature on the actor's profile. */
   signOrder(id: string, actor: AuthUser) {
     assertHeadOffice(actor);
-    return signOrder(this.orders.db, id, actor.roleId, actor.userId);
+    return signOrder(this.orders.db, id, actor.userId);
   }
-  /** What is waiting for the actor's role to sign now. */
+  /** What is waiting for the actor to sign now. */
   pendingSignatures(actor: AuthUser) {
     assertHeadOffice(actor);
-    return pendingForSigner(this.orders.db, actor.roleId, actor.userId);
+    return pendingForSigner(this.orders.db, actor.userId);
   }
 
   /** The receipts each line can be taken from, with their uncleared balances. */

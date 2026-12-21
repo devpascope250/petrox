@@ -66,7 +66,7 @@ export async function shareLoadingOrder(
     throw new BusinessError(
       "NOT_AUTHORIZED_YET",
       `This loading order has ${order.authorizers.length} of ${order.authoriserCount} approvals. ` +
-        "It can be shared once every authorizer has approved.",
+        "It can be shared once every step has signed.",
     );
   }
 

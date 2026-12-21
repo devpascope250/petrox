@@ -5,6 +5,9 @@ import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../..
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { testedAmounts } from "../pump-tests/pump-tests.js";
+import { assertSignsStep, recordDecision, stepName } from "../approvals/approvals.js";
+
+const TYPE = "CASH_REPORT" as const;
 
 /**
  * Cash reports, as the old system kept them (tbl_cash_report): a station
@@ -33,6 +36,11 @@ export const cashBodySchema = z.object({
 }).refine((b) => b.depositDate >= b.salesDate, { path: ["depositDate"], message: "Money is banked on or after the sales day" });
 export const decideSchema = z.object({ decision: z.enum(["approved", "rejected"]), note: text(2000) })
   .refine((b) => b.decision === "approved" || (b.note && b.note.length >= 3), { path: ["note"], message: "Say why it is rejected" });
+/** Many at once: the same decision, and for a rejection the same reason, on each. */
+export const decideManySchema = z.object({
+  ids: z.array(uuidSchema).min(1, "Choose at least one report").max(500, "At most 500 at once"),
+  decision: z.enum(["approved", "rejected"]), note: text(2000),
+}).refine((b) => b.decision === "approved" || (b.note && b.note.length >= 3), { path: ["note"], message: "Say why they are rejected" });
 export const skipSchema = z.object({ siteId: uuidSchema, from: dateSchema, to: dateSchema, comment: text(2000) })
   .refine((b) => b.to >= b.from, { path: ["to"], message: "The last day comes after the first" });
 export const missingSchema = z.object({ siteId: uuidSchema.optional(), from: dateSchema, to: dateSchema });
@@ -157,11 +165,37 @@ export class CashReports {
     return this.find(row.id, actor);
   }
 
+  /** One report, by its approver (Approvals page, "Cash reports"). */
   async decide(id: string, decision: "approved" | "rejected", note: string | null, actor: AuthUser) {
-    const done = await this.db.cashReport.updateMany({ where: { id, status: "pending", ...this.scope(actor) },
-      data: { status: decision, decidedBy: actor.userId, decidedAt: new Date(), decisionNote: note } });
-    if (done.count !== 1) throw new BusinessError("CASH_DECIDED", "Only a report waiting for a decision can be approved or rejected");
+    await assertSignsStep(this.db, actor.userId, TYPE, 1);
+    await this.db.$transaction(async (tx) => {
+      const done = await tx.cashReport.updateMany({ where: { id, status: "pending", ...this.scope(actor) },
+        data: { status: decision, decidedBy: actor.userId, decidedAt: new Date(), decisionNote: note } });
+      if (done.count !== 1) throw new BusinessError("CASH_DECIDED", "Only a report waiting for a decision can be approved or rejected");
+      await recordDecision(tx, { type: TYPE, documentId: id, step: 1, userId: actor.userId, decision, comment: note });
+    });
     return this.find(id, actor);
+  }
+
+  /**
+   * Many reports at once, all the same way. Those no longer waiting (decided
+   * by someone else meanwhile) are skipped and counted, not an error.
+   */
+  async decideMany(ids: string[], decision: "approved" | "rejected", note: string | null, actor: AuthUser) {
+    await assertSignsStep(this.db, actor.userId, TYPE, 1);
+    const unique = [...new Set(ids)];
+    return this.db.$transaction(async (tx) => {
+      const waiting = await tx.cashReport.findMany({ where: { id: { in: unique }, status: "pending", ...this.scope(actor) }, select: { id: true } });
+      const chosen = waiting.map((r) => r.id);
+      const at = new Date();
+      const done = await tx.cashReport.updateMany({ where: { id: { in: chosen }, status: "pending" },
+        data: { status: decision, decidedBy: actor.userId, decidedAt: at, decisionNote: note } });
+      if (done.count !== chosen.length) throw new BusinessError("CASH_MOVED", "Someone decided some of these a moment ago: try again");
+      await tx.approvalDecision.createMany({ data: chosen.map((documentId) => ({
+        type: TYPE, documentId, step: 1, stepName: stepName(TYPE, 1), userId: actor.userId, decision, comment: note, createdAt: at,
+      })) });
+      return { decided: chosen.length, skipped: unique.length - chosen.length, decision };
+    }, { timeout: 30_000 });
   }
 
   /** Days with cash sales and no report (pending or approved), skip dates left out. */

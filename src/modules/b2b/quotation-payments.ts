@@ -9,6 +9,7 @@ import { paginationArgs } from "../../shared/pagination/index.js";
 import { nonEmptyNameSchema, paginationQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, ConflictError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { storeUpload } from "../../utils/upload-store.js";
+import { signsStep } from "../approvals/approvals.js";
 
 /**
  * Paying a quotation, between sending it and making the order.
@@ -18,7 +19,8 @@ import { storeUpload } from "../../utils/upload-store.js";
  *   owed      = credit approved − repayments  (what the client still owes us)
  *
  * A payment needs a payment mode and its proof. Credit needs a due date and
- * the approval of someone whose role is an active B2B authorizer — never the
+ * the approval of someone named for it on the Approvals page ("B2B quotation
+ * credit") — never the
  * person who asked for it — and counts towards the total only once approved.
  * A repayment settles credit, so it is held to what is owed and never counts
  * towards the total twice. Rows are never edited: a mistake is cancelled with
@@ -233,13 +235,10 @@ export function recordPayment(
   }, { isolationLevel: "Serializable" });
 }
 
-/** Whether the actor's role is an active B2B authorizer — who may decide credit. */
-async function assertCreditApprover(db: Db, roleId: string) {
-  const authorizer = await db.authorizers.findUnique({
-    where: { type_roleId: { type: "B2B_ORDER", roleId } }, select: { status: true },
-  });
-  if (!authorizer || authorizer.status !== "active") {
-    throw forbidden("Credit is approved by a B2B authorizer, and your role is not one");
+/** Whether the actor is named on the Approvals page to decide credit ("B2B quotation credit"). */
+async function assertCreditApprover(db: Db, userId: string) {
+  if (!(await signsStep(db, userId, "B2B_CREDIT", 1))) {
+    throw forbidden("Credit is approved by the people named for \"B2B quotation credit\" on the Approvals page, and you are not one");
   }
 }
 
@@ -248,7 +247,7 @@ export function decideCredit(
   db: PrismaClient, paymentId: string, approve: boolean, comment: string | undefined, actor: { userId: string; roleId: string },
 ) {
   return db.$transaction(async (tx) => {
-    await assertCreditApprover(tx, actor.roleId);
+    await assertCreditApprover(tx, actor.userId);
     const row = await tx.quotationPayment.findUnique({
       where: { id: paymentId }, select: { kind: true, status: true, createdBy: true, quotation: { select: { status: true } } },
     });
@@ -295,7 +294,7 @@ export function confirmPayment(db: PrismaClient, quotationId: string, actedBy: s
     if (!OPEN.includes(status)) throw new BusinessError("QUOTATION_CLOSED", `A ${status} quotation cannot be confirmed`);
     if (summary.total === null) throw new BusinessError("QUOTATION_UNPRICED", `Price every line of ${quotationNo} first`);
     if (summary.creditPending > 0) {
-      throw new BusinessError("CREDIT_PENDING", "A credit is still waiting for a B2B authorizer");
+      throw new BusinessError("CREDIT_PENDING", "A credit is still waiting for its approver");
     }
     if (summary.remaining !== 0) {
       throw new BusinessError("NOT_COVERED", `${summary.remaining!.toLocaleString()} is still to be paid or credited on ${quotationNo}`);
@@ -308,12 +307,9 @@ export function confirmPayment(db: PrismaClient, quotationId: string, actedBy: s
   }, { isolationLevel: "Serializable" });
 }
 
-/** Credits waiting for a B2B authorizer, for the approver's queue. Not their own. */
+/** Credits waiting for an approver, for the approver's queue. Not their own. */
 export async function pendingCredits(db: PrismaClient, actor: { userId: string; roleId: string }) {
-  const authorizer = await db.authorizers.findUnique({
-    where: { type_roleId: { type: "B2B_ORDER", roleId: actor.roleId } }, select: { status: true },
-  });
-  if (!authorizer || authorizer.status !== "active") return [];
+  if (!(await signsStep(db, actor.userId, "B2B_CREDIT", 1))) return [];
   return db.quotationPayment.findMany({
     where: { kind: "credit", status: "pendingApproval", createdBy: { not: actor.userId }, quotation: { status: { in: ["draft", "sent"] } } },
     orderBy: { createdAt: "asc" },

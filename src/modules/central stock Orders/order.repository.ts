@@ -7,6 +7,7 @@ import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { settleStockStatus } from "../central-stock/stock-status.js";
 import { drawForRequisitionLines } from "../requisitions/requisition-load.js";
 import { drawStock } from "./stock-draw.js";
+import { assertLoadingOrderSigners } from "./authorizer.repository.js";
 import { CentralStockOrderReportQuerySchema, CreateCentralStockOrderSchema, CreateLoadingOrderSchema, LoadingOrderListQuery, LoadingOrderStage, LoadingOrderStatusSchema, ReceptionOrdersQuerySchema, ReceiveLoadingOrderSchema } from "./order.schema.js";
 
 /** Who asked for an order — shown so a site manager can spot their own requests. */
@@ -131,7 +132,7 @@ export class CentralStockOrderRepository {
               vechile: { select: { id: true, platNumber: true, truckNumber: true, trailerNumber: true,
                 model: true, tankCapacity: true, status: true } },
             } },
-            authorizers: { select: { id: true, createdAt: true,
+            authorizers: { select: { id: true, createdAt: true, step: true, stepName: true,
               user: { select: { id: true, firstName: true, lastName: true, email: true } } } },
             // To work out how much of this order has been received — see below.
             orderReceptions: { select: { receivedQty: true, cuve: { select: { siteId: true } } } },
@@ -625,12 +626,7 @@ export class CentralStockOrderRepository {
   createLoadingOrders(input: CreateLoadingOrderSchema, createdBy: string) {
     const at = backdatedAt(input.createdAt);
     return this.db.$transaction(async (tx) => {
-      const authoriserCount = await tx.authorizers.count({
-        where: { type: "LOADING_ORDER", status: "active" },
-      });
-      if (authoriserCount === 0) {
-        throw new BusinessError("400", "Configure at least one active loading-order authorizer first");
-      }
+      const authoriserCount = await assertLoadingOrderSigners(tx);
       const driverVehicle = await tx.driverVehicles.findUnique({
         where: { id: input.driverVehicleId },
         include: { driver: true, vechile: true,

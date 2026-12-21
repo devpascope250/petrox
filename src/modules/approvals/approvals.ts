@@ -26,7 +26,68 @@ export const APPROVAL_STEPS: Record<ApprovalType, readonly string[]> = {
   FUEL_REQUISITION: ["Review", "Verify", "Approve", "Finalize"],
   CLIENT_INVOICE: ["Verify", "Approve"],
   EXPENSE: ["Verify", "Approve"],
+  CASH_REPORT: ["Approve"],
+  // Defaults only: their steps are set on the Approvals page (CONFIGURABLE).
+  LOADING_ORDER: ["Approve"],
+  B2B_TRANSFER: [],
+  B2B_RE_EXPORT: [],
+  B2B_CREDIT: ["Approve"],
 };
+
+/**
+ * Kinds whose steps — how many, and their names — are set on the Approvals
+ * page (ApprovalStep) instead of fixed here. A loading order needs one step at
+ * least; a B2B order type with none needs no signature.
+ */
+export const CONFIGURABLE: Partial<Record<ApprovalType, { min: number }>> = {
+  LOADING_ORDER: { min: 1 },
+  B2B_TRANSFER: { min: 0 },
+  B2B_RE_EXPORT: { min: 0 },
+};
+export const MAX_STEPS = 6;
+
+/**
+ * The configured steps, read once when the app starts and again on every
+ * change, so the step names stay a plain lookup. One API process: a change is
+ * seen at once.
+ */
+const configured = new Map<ApprovalType, string[]>();
+
+export async function loadApprovalSteps(db: Db) {
+  const rows = await db.approvalStep.findMany({ orderBy: [{ type: "asc" }, { step: "asc" }] });
+  configured.clear();
+  for (const type of Object.keys(CONFIGURABLE) as ApprovalType[]) {
+    const own = rows.filter((row) => row.type === type);
+    if (own.length) configured.set(type, own.filter((row) => row.step > 0).map((row) => row.name));
+  }
+}
+
+/** A kind's steps, in order: as set on the Approvals page, else the default. */
+export const stepsOf = (type: ApprovalType): readonly string[] => configured.get(type) ?? APPROVAL_STEPS[type];
+
+/**
+ * Sets a configurable kind's steps. Removing steps switches off whoever was
+ * named for them (kept, not deleted); documents part-signed keep the
+ * signatures they have and wait for the steps left.
+ */
+export async function saveApprovalSteps(db: PrismaClient, type: ApprovalType, names: string[], userId: string) {
+  const rule = CONFIGURABLE[type];
+  if (!rule) throw new BusinessError("APPROVAL_FIXED", `${APPROVAL_LABEL[type]} have fixed steps`);
+  if (names.length < rule.min) throw new BusinessError("APPROVAL_STEPS_MIN", `${APPROVAL_LABEL[type]} need at least ${rule.min} step`);
+  if (names.length > MAX_STEPS) throw new BusinessError("APPROVAL_STEPS_MAX", `At most ${MAX_STEPS} steps`);
+  await db.$transaction(async (tx) => {
+    await tx.approvalStep.deleteMany({ where: { type } });
+    if (names.length) {
+      await tx.approvalStep.createMany({ data: names.map((name, i) => ({ type, step: i + 1, name, updatedBy: userId })) });
+    } else {
+      // No steps at all must still read as "none", not fall back to a default.
+      await tx.approvalStep.create({ data: { type, step: 0, name: "", updatedBy: userId } });
+    }
+    await tx.moduleApprover.updateMany({ where: { type, step: { gt: names.length }, status: "active" }, data: { status: "inactive" } });
+  });
+  await loadApprovalSteps(db);
+  return stepsOf(type);
+}
 
 export const APPROVAL_LABEL: Record<ApprovalType, string> = {
   LUBBAY_RECEIPT: "LubBay orders (P.Os and opening stock)",
@@ -38,17 +99,23 @@ export const APPROVAL_LABEL: Record<ApprovalType, string> = {
   FUEL_REQUISITION: "Fuel requisitions",
   CLIENT_INVOICE: "Client invoices",
   EXPENSE: "Station expenses",
+  CASH_REPORT: "Cash reports",
+  LOADING_ORDER: "Loading orders",
+  B2B_TRANSFER: "B2B Transfer orders",
+  B2B_RE_EXPORT: "B2B Re-Export orders",
+  B2B_CREDIT: "B2B quotation credit",
 };
 
 export const approvalKinds = () =>
   (Object.keys(APPROVAL_STEPS) as ApprovalType[]).map((type) => ({
-    type, label: APPROVAL_LABEL[type], steps: APPROVAL_STEPS[type].map((name, i) => ({ step: i + 1, name })),
+    type, label: APPROVAL_LABEL[type], steps: stepsOf(type).map((name, i) => ({ step: i + 1, name })),
+    configurable: CONFIGURABLE[type] ?? null,
   }));
 
-export const stepCount = (type: ApprovalType) => APPROVAL_STEPS[type].length;
+export const stepCount = (type: ApprovalType) => stepsOf(type).length;
 
 export function stepName(type: ApprovalType, step: number) {
-  const name = APPROVAL_STEPS[type][step - 1];
+  const name = stepsOf(type)[step - 1];
   if (!name) throw new BusinessError("APPROVAL_STEP", `${APPROVAL_LABEL[type]} have no step ${step}`);
   return name;
 }

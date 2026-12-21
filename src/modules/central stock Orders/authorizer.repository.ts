@@ -1,94 +1,54 @@
-import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
-import type { AuthorizerSchema } from "./authorizer.schema.js";
+import { APPROVAL_LABEL, signsStep, stepCount, stepName } from "../approvals/approvals.js";
 
+type Db = PrismaClient | Prisma.TransactionClient;
+const TYPE = "LOADING_ORDER" as const;
+
+/**
+ * Signing loading orders.
+ *
+ * Its steps (how many, and their names) are set on the Approvals page, and so
+ * are the people who sign each step. Steps are signed in order, one signature
+ * a step, never two steps by the same person: each signature is a different
+ * name on the document. Once every step has signed, the order is authorized
+ * and may be loaded.
+ *
+ * The signature is copied from the signer's profile as it is given, with the
+ * name and the step's name then, so a document printed later is the one signed.
+ */
 export class AuthorizerRepository {
   constructor(private db: PrismaClient) {}
 
-  list() {
-    return this.db.authorizers.findMany({ orderBy: [{ type: "asc" }, { levels: "asc" }], include: { role: true } });
-  }
-
-  find(id: string) {
-    return this.db.authorizers.findUnique({ where: { id }, include: { role: true } });
-  }
-
-  async create(data: AuthorizerSchema) {
-    await this.validateRole(data.roleId);
-    const existing = await this.db.authorizers.findUnique({
-      where: { type_roleId: { type: data.type, roleId: data.roleId } },
+  /** The orders waiting for the caller now: the next step to sign is one they sign. */
+  async pendingFor(userId: string) {
+    const mine = await this.db.moduleApprover.findMany({
+      where: { userId, type: TYPE, status: "active", user: { isActive: true } }, select: { step: true },
     });
-    if (existing) throw new BusinessError("400", "This role is already an authorizer for this type");
-    return this.db.authorizers.create({ data, include: { role: true } });
-  }
-
-  async update(id: string, data: AuthorizerSchema) {
-    const current = await this.db.authorizers.findUnique({
-      where: { id }, select: { type: true, roleId: true, _count: { select: { approvals: true, b2bApprovals: true } } },
-    });
-    if (!current) throw new NotFoundError("Authorizer");
-    const signed = current._count.approvals + current._count.b2bApprovals;
-    if (signed > 0 && (current.roleId !== data.roleId || current.type !== data.type)) {
-      throw new BusinessError("400", "Role and type cannot change after this authorizer has approvals");
-    }
-    await this.validateRole(data.roleId);
-    return this.db.authorizers.update({ where: { id }, data, include: { role: true } });
-  }
-
-  async changeStatus(id: string) {
-    const authorizer = await this.find(id);
-    if (!authorizer) throw new NotFoundError("Authorizer");
-    return this.db.authorizers.update({
-      where: { id }, data: { status: authorizer.status === "active" ? "inactive" : "active" },
-      include: { role: true },
-    });
-  }
-
-  async delete(id: string) {
-    const authorizer = await this.db.authorizers.findUnique({
-      where: { id }, select: { _count: { select: { approvals: true, b2bApprovals: true } } },
-    });
-    if (!authorizer) throw new NotFoundError("Authorizer");
-    if (authorizer._count.approvals + authorizer._count.b2bApprovals > 0) {
-      throw new BusinessError("400", "An authorizer with approval history cannot be deleted; deactivate it instead");
-    }
-    return this.db.authorizers.delete({ where: { id } });
-  }
-
-  async pendingForRole(roleId: string, userId: string) {
-    const configuration = await this.db.authorizers.findUnique({
-      where: { type_roleId: { type: "LOADING_ORDER", roleId } }, include: { role: true },
-    });
-    if (!configuration || configuration.status !== "active") return { configuration: null, orders: [] };
-    const lowerAuthorizers = await this.db.authorizers.findMany({
-      where: { type: "LOADING_ORDER", status: "active", levels: { lt: configuration.levels } },
-      select: { id: true },
-    });
+    const steps = mine.map((row) => row.step).filter((step) => step <= stepCount(TYPE));
+    if (!steps.length) return { steps: [], orders: [] };
     const candidates = await this.db.loadingOrder.findMany({
-      where: {
-        status: "pending", authorizationStatus: "pending",
-        authorizers: { none: { OR: [{ userId }, { authorizerId: configuration.id }] } },
-      },
+      where: { status: "pending", authorizationStatus: "pending", authorizers: { none: { userId } } },
       orderBy: { createdAt: "asc" },
       include: {
         loadedOrders: { include: { order: {
           include: { site: true, centralStock: { include: { item: true, deport: true } } },
         } } },
         dVehicle: { include: { driver: true, vechile: true } },
-        authorizers: { include: { authorizer: { include: { role: true } },
-          user: { select: { id: true, firstName: true, lastName: true } } } },
+        authorizers: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
       },
     });
-    const lowerIds = lowerAuthorizers.map((authorizer) => authorizer.id);
-    const orders = candidates.filter((loadingOrder) =>
-      lowerIds.every((id) => loadingOrder.authorizers.some((approval) => approval.authorizerId === id)))
+    const required = stepCount(TYPE);
+    const orders = candidates
+      .filter((loadingOrder) => steps.includes(loadingOrder.authorizers.length + 1))
       .map((loadingOrder) => ({
         ...loadingOrder,
         totalQuantity: Number(loadingOrder.totalQuantity),
         approvalProgress: {
           approved: loadingOrder.authorizers.length,
-          required: loadingOrder.authoriserCount,
-          currentLevel: configuration.levels,
+          required,
+          currentStep: loadingOrder.authorizers.length + 1,
+          stepName: stepName(TYPE, loadingOrder.authorizers.length + 1),
         },
         dVehicle: { ...loadingOrder.dVehicle,
           vechile: { ...loadingOrder.dVehicle.vechile,
@@ -97,23 +57,17 @@ export class AuthorizerRepository {
           ...loadedOrder,
           quantity: Number(loadedOrder.quantity),
           order: { ...loadedOrder.order, quantity: Number(loadedOrder.order.quantity),
-            unitPrice: Number(loadedOrder.order.unitPrice), 
+            unitPrice: Number(loadedOrder.order.unitPrice),
             totalPrice: Number(loadedOrder.order.totalPrice),
             centralStock: { ...loadedOrder.order.centralStock,
               quantity: Number(loadedOrder.order.centralStock.quantityAt20C) } },
         })),
       }));
-    return { configuration, orders };
+    return { steps: steps.map((step) => ({ step, name: stepName(TYPE, step) })), orders };
   }
 
-  approveLoadingOrder(loadingOrderId: string, roleId: string, userId: string) {
+  approveLoadingOrder(loadingOrderId: string, userId: string) {
     return this.db.$transaction(async (tx) => {
-      const configuration = await tx.authorizers.findUnique({
-        where: { type_roleId: { type: "LOADING_ORDER", roleId } },
-      });
-      if (!configuration || configuration.status !== "active") {
-        throw forbidden("Your role is not configured to authorize loading orders");
-      }
       const loadingOrder = await tx.loadingOrder.findUnique({
         where: { id: loadingOrderId },
         include: { authorizers: true },
@@ -125,17 +79,12 @@ export class AuthorizerRepository {
       if (loadingOrder.authorizers.some((approval) => approval.userId === userId)) {
         throw new BusinessError("400", "You have already authorized this loading order");
       }
-      if (loadingOrder.authorizers.some((approval) => approval.authorizerId === configuration.id)) {
-        throw new BusinessError("400", "This authorizer role has already approved the loading order");
+      const required = stepCount(TYPE);
+      const step = loadingOrder.authorizers.length + 1;
+      if (step > required) throw new BusinessError("400", "Every step has already signed this loading order");
+      if (!(await signsStep(tx, userId, TYPE, step))) {
+        throw forbidden(`It waits for "${stepName(TYPE, step)}", which you do not sign for ${APPROVAL_LABEL[TYPE]}`);
       }
-      const lowerAuthorizers = await tx.authorizers.findMany({
-        where: { type: "LOADING_ORDER", status: "active", levels: { lt: configuration.levels } },
-        select: { id: true },
-      });
-      const missingLowerLevel = lowerAuthorizers.some((required) =>
-        !loadingOrder.authorizers.some((approval) => approval.authorizerId === required.id));
-      if (missingLowerLevel) throw new BusinessError("400", "A lower authorization level must approve first");
-
       /*
        * The signature is copied onto the approval, with the name it was given
        * under. A document already signed must not change because someone later
@@ -153,35 +102,35 @@ export class AuthorizerRepository {
           "Add your signature to your profile before authorizing a loading order",
         );
       }
-
       const approval = await tx.loadingOrderAuthorizer.create({
         data: {
           loadingOrderId,
           userId,
-          authorizerId: configuration.id,
+          step,
+          stepName: stepName(TYPE, step),
           signatureUrl: signer.signatureUrl,
           signedName: `${signer.firstName} ${signer.lastName}`.trim(),
         },
-        include: { user: { select: { id: true, firstName: true, lastName: true } },
-          authorizer: { include: { role: true } } },
+        include: { user: { select: { id: true, firstName: true, lastName: true } } },
       });
-      const approvedCount = loadingOrder.authorizers.length + 1;
-      const requiredCount = await tx.authorizers.count({
-        where: { type: "LOADING_ORDER", status: "active" },
+      const updated = await tx.loadingOrder.update({
+        where: { id: loadingOrderId },
+        data: { authoriserCount: required, ...(step >= required ? { authorizationStatus: "approved" as const } : {}) },
       });
-      const updated = approvedCount >= requiredCount
-        ? await tx.loadingOrder.update({ where: { id: loadingOrderId },
-            data: { authorizationStatus: "approved", authoriserCount: requiredCount } })
-        : await tx.loadingOrder.update({ where: { id: loadingOrderId },
-            data: { authoriserCount: requiredCount } });
       return { approval, authorizationStatus: updated.authorizationStatus,
-        approvalProgress: { approved: approvedCount, required: requiredCount } };
+        approvalProgress: { approved: step, required } };
     }, { isolationLevel: "Serializable" });
   }
+}
 
-  private async validateRole(roleId: string) {
-    const role = await this.db.role.findUnique({ where: { id: roleId } });
-    if (!role) throw new NotFoundError("Role");
-    if (!role.isActive) throw new BusinessError("400", "Inactive roles cannot be authorizers");
+/** Refuses a new loading order while some step has nobody to sign it. */
+export async function assertLoadingOrderSigners(db: Db) {
+  const required = stepCount(TYPE);
+  for (let step = 1; step <= required; step++) {
+    const named = await db.moduleApprover.count({ where: { type: TYPE, step, status: "active", user: { isActive: true } } });
+    if (!named) {
+      throw new BusinessError("400", `Name who signs "${stepName(TYPE, step)}" for loading orders on the Approvals page first`);
+    }
   }
+  return required;
 }
