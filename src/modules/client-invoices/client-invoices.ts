@@ -585,14 +585,14 @@ export class ClientInvoices {
     const rows = await this.db.clientInvoice.findMany({
       where: { clientId, status: "approved", paidAt: null },
       orderBy: [{ issuedOn: "asc" }, { createdAt: "asc" }],
-      select: { id: true, invoiceNo: true, issuedOn: true, total: true, discount: true, subsidy: true, amountDue: true, paidAmount: true },
+      select: { id: true, invoiceNo: true, issuedOn: true, periodFrom: true, periodTo: true, total: true, discount: true, subsidy: true, amountDue: true, paidAmount: true },
     });
     const wallet = await advanceWallet(this.db, clientId);
     const advances = wallet ? (await advancesOf(this.db, wallet.id)).filter((a) => a.remaining.gt(0)) : [];
     return {
       client,
       invoices: rows.filter((r) => D(r.amountDue).gt(r.paidAmount)).map((r) => ({
-        id: r.id, invoiceNo: r.invoiceNo, issuedOn: iso(r.issuedOn), gross: Number(r.total), discount: Number(D(r.discount).add(r.subsidy)),
+        id: r.id, invoiceNo: r.invoiceNo, issuedOn: iso(r.issuedOn), periodFrom: iso(r.periodFrom), periodTo: iso(r.periodTo), gross: Number(r.total), discount: Number(D(r.discount).add(r.subsidy)),
         net: Number(r.amountDue), paid: Number(r.paidAmount), remaining: Number(D(r.amountDue).sub(r.paidAmount)),
       })),
       advance: {

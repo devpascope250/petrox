@@ -48,9 +48,14 @@ export async function renderInvoice(t: Invoice, company: ReportCompany, phone: s
   pdf.box(MARGIN, 144.57, 255.12, 73.7);
   pdf.text("Bill To", 314.65, 156.07, { font: "bold", size: 10, color: MAROON });
   pdf.line(311.81, right, 161.57);
-  pdf.text(pdf.cut(t.client.name ?? t.client.clientCode, 249, { font: "bold", size: 10 }), 314.65, 178.75, { font: "bold", size: 10 });
-  if (phone) pdf.text(`Phone: ${phone}`, 314.65, 194.04);
-  pdf.box(311.81, 144.57, 255.12, 53.86);
+  pdf.text(pdf.cut(t.client.name ?? t.client.clientCode, 249, { font: "bold", size: 10 }), 314.65, 174.5, { font: "bold", size: 10 });
+  // The period it bills, both ends.
+  const billTo: Array<[string, string]> = [...(phone ? [["Phone:", phone] as [string, string]] : []), ["Date From:", longDay(t.periodFrom)], ["Date To:", longDay(t.periodTo)]];
+  billTo.forEach(([label, value], i) => {
+    pdf.text(label, 314.65, 187 + i * 12, { font: "bold" });
+    pdf.text(value, 375, 187 + i * 12);
+  });
+  pdf.box(311.81, 144.57, 255.12, 73.7);
 
   pdf.text("Amount Summary", 45.35, 254.17, { font: "bold", size: 11, color: MAROON });
   pdf.line(42.52, 552.76, 260.79);
