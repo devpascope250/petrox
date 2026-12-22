@@ -4208,9 +4208,14 @@ model LubBaySale {
   lines        LubBaySaleLine[]
   payments     LubBaySalePayment[]
   moves        LubBayStockMove[]
+  /// The client invoice that bills what was left on credit; null while not invoiced.
+  invoiceId    String?
+  invoice      ClientInvoice?      @relation(fields: [invoiceId], references: [id])
+  invoiceLines ClientInvoiceLine[]
 
   @@index([siteId, saleDate, status])
   @@index([clientId])
+  @@index([invoiceId])
   @@index([ebmSlipNo])
   @@index([status, createdAt])
 }
@@ -4573,8 +4578,10 @@ enum ClientInvoiceLineKind {
   card
   /// No card and no payment: on the client's account.
   credit
-  /// A service (car wash…) — old invoices only, until services move over.
+  /// A LubBay service (car wash, alignment…) left on credit.
   service
+  /// LubBay products (lubricants, tyres…) left on credit.
+  bay
 }
 
 /// A post-paid client's bill for a period: their invoiced cards' sales and
@@ -4612,6 +4619,8 @@ model ClientInvoice {
   updatedAt    DateTime                  @updatedAt
   lines        ClientInvoiceLine[]
   sales        GeneralTransaction[]
+  /// LubBay sales (products and services) whose credit it bills.
+  baySales     LubBaySale[]
   allocations  ClientInvoiceAllocation[]
 
   @@index([clientId, status])
@@ -4628,6 +4637,9 @@ model ClientInvoiceLine {
   transactionId String?
   /// An old service, until services move over.
   oldServiceId  Int?
+  /// The LubBay sale it bills (kind bay or service).
+  baySaleId     String?
+  baySale       LubBaySale?           @relation(fields: [baySaleId], references: [id])
   saleDate      DateTime
   siteName      String?               @db.VarChar(191)
   plate         String?               @db.VarChar(64)
@@ -4647,6 +4659,7 @@ model ClientInvoiceLine {
 
   @@index([invoiceId])
   @@index([transactionId])
+  @@index([baySaleId])
 }
 
 enum ClientInvoicePaymentSource {

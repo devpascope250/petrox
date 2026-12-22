@@ -18,6 +18,8 @@ const groupOf = (path: string[]) => (path.length > 2 ? path[1] : path[0]) ?? "â€
 const saleReportSelect = {
   id: true, saleNo: true, saleDate: true, customerName: true, plate: true, discount: true, discountNote: true,
   total: true, ebmSlipNo: true, note: true, status: true, approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
+  /** The client invoice that bills its credit, once invoiced. */
+  invoice: { select: { id: true, invoiceNo: true, status: true, paidAt: true } },
   site: { select: { id: true, name: true } },
   client: { select: { id: true, clientCode: true, name: true } },
   creator: { select: { id: true, firstName: true, lastName: true } },
@@ -28,7 +30,7 @@ const saleReportSelect = {
     select: {
       id: true, quantity: true, factor: true, unitPrice: true, priceFrom: true, total: true, isService: true, washerShare: true, item: itemRef, itemUnit: unitRef,
       washers: { select: { user: { select: { id: true, firstName: true, lastName: true } } } },
-      picks: { select: { id: true, quantity: true, batch: { select: { id: true, reference: true, expirationDate: true, origin: true } } } },
+      picks: { select: { id: true, quantity: true, batch: { select: { id: true, reference: true, expirationDate: true, origin: true, itemUnit: { select: { factorialValue: true, unit: { select: { code: true } } } } } } } },
     },
   },
   payments: { orderBy: { id: "asc" }, select: { id: true, amount: true, reference: true, account: { select: { id: true, code: true, name: true, type: true } } } },
@@ -490,17 +492,28 @@ export class LubBayReports {
       select: saleReportSelect,
       orderBy: [{ saleDate: "asc" }, { createdAt: "asc" }],
     });
-    const owing = sales.map(presentSale).filter((sale) => sale.credit > 0);
-    const byClient = new Map<string, { client: { id: string; clientCode: string; name: string | null } | null; sales: number; credit: number }>();
+    // Credit given; once on a client invoice it is billed there, and settled when that invoice is paid.
+    const owing = sales.map(presentSale).filter((sale) => sale.credit > 0).map((sale) => {
+      const settled = sale.invoice?.status === "approved" && sale.invoice.paidAt !== null;
+      return { ...sale, invoiced: Boolean(sale.invoice), owed: settled ? 0 : sale.credit };
+    });
+    type Sum = { sales: number; credit: number; invoiced: number; owed: number };
+    const add = (row: Sum, sale: (typeof owing)[number]) => {
+      row.sales += 1; row.credit = round(row.credit + sale.credit); row.owed = round(row.owed + sale.owed);
+      if (sale.invoiced) row.invoiced = round(row.invoiced + sale.credit);
+    };
+    const byClient = new Map<string, { client: { id: string; clientCode: string; name: string | null } | null } & Sum>();
+    const totals: Sum = { sales: 0, credit: 0, invoiced: 0, owed: 0 };
     for (const sale of owing) {
       const key = sale.client?.id ?? "none";
-      const row = byClient.get(key) ?? { client: sale.client, sales: 0, credit: 0 };
-      row.sales += 1; row.credit = round(row.credit + sale.credit); byClient.set(key, row);
+      const row = byClient.get(key) ?? { client: sale.client, sales: 0, credit: 0, invoiced: 0, owed: 0 };
+      add(row, sale); add(totals, sale); byClient.set(key, row);
     }
     return {
       sales: owing,
       clients: [...byClient.values()].sort((a, b) => b.credit - a.credit),
-      totals: { sales: owing.length, credit: round(owing.reduce((s, x) => s + x.credit, 0)) },
+      /** credit: given; invoiced: of it, on a client invoice; owed: not yet paid (an invoice paid in full settles its sales). */
+      totals,
     };
   }
 }

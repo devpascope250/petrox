@@ -1,5 +1,6 @@
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { creditStanding } from "./credit-standing.js";
+import { bayCreditOf, bayCreditSales, bayLineOf } from "./bay-credit.js";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
@@ -25,7 +26,8 @@ import {
  * after that. Payments (money paid in, or taken from the wallet) settle the
  * oldest first unless told which; what is paid beyond them goes to the wallet,
  * for the next invoice. A line copies the sale's figures: an invoice never
- * changes when a sale or a price does.
+ * changes when a sale or a price does. LubBay sales left on credit go on it
+ * too, one line each (bay-credit.ts).
  */
 
 const TYPE = "CLIENT_INVOICE" as const;
@@ -223,7 +225,7 @@ export class ClientInvoices {
     const [lines, allocations, decisions] = await Promise.all([
       this.db.clientInvoiceLine.findMany({
         where: { invoiceId: id }, orderBy: [{ rejected: "asc" }, { saleDate: "asc" }, { id: "asc" }],
-        select: { id: true, kind: true, transactionId: true, oldServiceId: true, saleDate: true, siteName: true, plate: true, card: true, product: true,
+        select: { id: true, kind: true, transactionId: true, oldServiceId: true, baySaleId: true, saleDate: true, siteName: true, plate: true, card: true, product: true,
           quantity: true, unitPrice: true, amount: true, discount: true, subsidy: true, rejected: true, rejectComment: true, rejectedAt: true, rejecter: userName },
       }),
       this.db.clientInvoiceAllocation.findMany({
@@ -264,8 +266,9 @@ export class ClientInvoices {
       const s = invoiceState(i);
       if (s === "open" || s === "due" || s === "overdue") owed[s] += Number(D(i.amountDue).sub(i.paidAmount));
     }
-    const [uninvoiced, wallet, pending] = await Promise.all([
+    const [uninvoiced, bay, wallet, pending] = await Promise.all([
       this.db.generalTransaction.aggregate({ where: billable(clientId), _sum: { amount: true }, _count: true }),
+      bayCreditSales(this.db, clientId),
       this.db.clientWallet.findFirst({ where: { clientId, status: "active" }, orderBy: { createdAt: "asc" }, select: { id: true, amount: true } }),
       this.db.clientInvoice.aggregate({ where: { clientId, status: "pending" }, _sum: { amountDue: true }, _count: true }),
     ]);
@@ -273,7 +276,12 @@ export class ClientInvoices {
       client: { ...client, creditLimit: client.creditLimit === null ? null : Number(client.creditLimit) },
       owed: { ...owed, total: owed.open + owed.due + owed.overdue },
       waitingApproval: { count: pending._count, amount: Number(pending._sum.amountDue ?? 0) },
-      notInvoiced: { count: uninvoiced._count, amount: Number(uninvoiced._sum.amount ?? 0) },
+      notInvoiced: {
+        count: uninvoiced._count + bay.length,
+        amount: Number(uninvoiced._sum.amount ?? 0) + bay.reduce((t, s) => t + Number(bayCreditOf(s).credit), 0),
+        /** Of which LubBay credit (products and services). */
+        bay: { count: bay.length, amount: bay.reduce((t, s) => t + Number(bayCreditOf(s).credit), 0) },
+      },
       wallet: wallet ? Number(wallet.amount) : null,
       /** Whether its Postpay/Loyalty cards may buy now, and why not. */
       credit: await creditStanding(this.db, clientId),
@@ -286,10 +294,10 @@ export class ClientInvoices {
       where: billable(input.clientId, input.periodFrom, input.periodTo), select: saleSelect, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 20001,
     });
     if (sales.length > 20000) throw new BusinessError("INVOICE_TOO_BIG", "More than 20,000 sales in that period: choose a shorter one");
-    const lines = sales.map((s) => {
-      const l = lineOf(s);
-      return { ...l, saleDate: l.saleDate.toISOString(), quantity: Number(l.quantity), unitPrice: Number(l.unitPrice), amount: Number(l.amount), discount: Number(l.discount), subsidy: Number(l.subsidy) };
-    });
+    const bay = await bayCreditSales(this.db, input.clientId, input.periodFrom, input.periodTo);
+    const lines = [...sales.map((s) => ({ ...lineOf(s), baySaleId: null as string | null })), ...bay.map(bayLineOf)]
+      .sort((a, b) => a.saleDate.getTime() - b.saleDate.getTime())
+      .map((l) => ({ ...l, saleDate: l.saleDate.toISOString(), quantity: Number(l.quantity), unitPrice: Number(l.unitPrice), amount: Number(l.amount), discount: Number(l.discount), subsidy: Number(l.subsidy) }));
     const sum = (k: "amount" | "discount" | "subsidy") => lines.reduce((t, l) => t + l[k], 0);
     return { lines, total: sum("amount"), discount: sum("discount"), subsidy: sum("subsidy"), amountDue: sum("amount") - sum("discount") - sum("subsidy") };
   }
@@ -305,8 +313,9 @@ export class ClientInvoices {
       const sales = (await tx.generalTransaction.findMany({
         where: billable(input.clientId, input.periodFrom, input.periodTo), select: saleSelect, orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       })).filter((s) => !leave.has(s.id));
-      if (!sales.length) throw new BusinessError("INVOICE_EMPTY", "Nothing to invoice for this client in that period");
-      const lines = sales.map(lineOf);
+      const bay = (await bayCreditSales(tx, input.clientId, input.periodFrom, input.periodTo)).filter((s) => !leave.has(s.id));
+      if (!sales.length && !bay.length) throw new BusinessError("INVOICE_EMPTY", "Nothing to invoice for this client in that period");
+      const lines = [...sales.map((s) => ({ ...lineOf(s), baySaleId: null as string | null })), ...bay.map(bayLineOf)].sort((a, b) => a.saleDate.getTime() - b.saleDate.getTime());
       const sum = (k: "amount" | "discount" | "subsidy") => lines.reduce((t, l) => t.add(l[k]), ZERO);
       const invoiceNo = await nextDocumentNumber(tx, { name: "client-invoice", period: currentPeriod(), prefix: "INV" });
       const invoice = await tx.clientInvoice.create({
@@ -321,6 +330,11 @@ export class ClientInvoices {
         const ids = sales.slice(i, i + 1000).map((s) => s.id);
         const claimed = await tx.generalTransaction.updateMany({ where: { id: { in: ids }, invoiceId: null }, data: { invoiceId: invoice.id } });
         if (claimed.count !== ids.length) throw new BusinessError("INVOICE_MOVED", "Some of these sales went on another invoice a moment ago: start again");
+      }
+      for (let i = 0; i < bay.length; i += 1000) {
+        const ids = bay.slice(i, i + 1000).map((s) => s.id);
+        const claimed = await tx.lubBaySale.updateMany({ where: { id: { in: ids }, invoiceId: null, status: "approved" }, data: { invoiceId: invoice.id } });
+        if (claimed.count !== ids.length) throw new BusinessError("INVOICE_MOVED", "Some of these bay sales went on another invoice or were cancelled a moment ago: start again");
       }
       for (let i = 0; i < lines.length; i += 2000) {
         await tx.clientInvoiceLine.createMany({ data: lines.slice(i, i + 2000).map((l) => ({ ...l, invoiceId: invoice.id })) });
@@ -382,6 +396,7 @@ export class ClientInvoices {
       });
       if (claimed.count !== 1) throw new BusinessError("INVOICE_MOVED", "Someone acted on it a moment ago: open it again");
       await tx.generalTransaction.updateMany({ where: { invoiceId: id }, data: { invoiceId: null } });
+      await tx.lubBaySale.updateMany({ where: { invoiceId: id }, data: { invoiceId: null } });
       await recordDecision(tx, { type: TYPE, documentId: id, step, userId, decision: "rejected", comment, viaEmail });
       await notify(tx, {
         type: TYPE, title: `Invoice ${current.invoiceNo} rejected`, link: `/client-invoices?open=${id}`, createdBy: userId, userIds: [current.creator.id],
@@ -400,7 +415,7 @@ export class ClientInvoices {
       throw forbidden(`Only whoever signs "${stepName(TYPE, current.approvalStep + 1)}" may take a line off`);
     }
     await this.db.$transaction(async (tx) => {
-      const line = await tx.clientInvoiceLine.findFirst({ where: { id: lineId, invoiceId: id }, select: { rejected: true, transactionId: true, amount: true, discount: true, subsidy: true } });
+      const line = await tx.clientInvoiceLine.findFirst({ where: { id: lineId, invoiceId: id }, select: { rejected: true, transactionId: true, baySaleId: true, amount: true, discount: true, subsidy: true } });
       if (!line) throw new NotFoundError("Invoice line");
       if (line.rejected) throw new BusinessError("LINE_REJECTED", "This line is already off the invoice");
       const moved = await tx.clientInvoice.updateMany({
@@ -410,6 +425,7 @@ export class ClientInvoices {
       if (moved.count !== 1) throw new BusinessError("INVOICE_MOVED", "Someone acted on it a moment ago: open it again");
       await tx.clientInvoiceLine.update({ where: { id: lineId }, data: { rejected: true, rejectComment: comment, rejectedBy: userId, rejectedAt: new Date() } });
       if (line.transactionId) await tx.generalTransaction.updateMany({ where: { id: line.transactionId, invoiceId: id }, data: { invoiceId: null } });
+      if (line.baySaleId) await tx.lubBaySale.updateMany({ where: { id: line.baySaleId, invoiceId: id }, data: { invoiceId: null } });
     });
     return this.find(id);
   }
@@ -424,6 +440,7 @@ export class ClientInvoices {
       const done = await tx.clientInvoice.updateMany({ where: { id, status: "pending" }, data: { status: "cancelled", decidedAt: new Date(), closeReason: reason } });
       if (done.count !== 1) throw new BusinessError("INVOICE_MOVED", "It was decided a moment ago: open it again");
       await tx.generalTransaction.updateMany({ where: { invoiceId: id }, data: { invoiceId: null } });
+      await tx.lubBaySale.updateMany({ where: { invoiceId: id }, data: { invoiceId: null } });
     });
     return this.find(id);
   }

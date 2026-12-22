@@ -17,6 +17,8 @@ const accountRef = { select: { id: true, code: true, name: true, type: true } } 
 const saleSelect = {
   id: true, saleNo: true, saleDate: true, customerName: true, plate: true, discount: true, discountNote: true,
   total: true, note: true, ebmSlipNo: true, status: true, approvedAt: true, cancelledAt: true, cancelReason: true, createdAt: true,
+  /** The client invoice that bills its credit, once invoiced. */
+  invoice: { select: { id: true, invoiceNo: true, status: true, paidAt: true } },
   site: { select: { id: true, name: true } },
   client: { select: { id: true, clientCode: true, name: true } },
   creator: userName, approver: userName, canceller: userName,
@@ -388,11 +390,14 @@ export class LubBaySales {
    */
   async cancel(id: string, reason: string, actor: AuthUser) {
     const sale = await this.find(id, actor);
+    if (sale.invoice && sale.invoice.status !== "rejected" && sale.invoice.status !== "cancelled") {
+      throw new BusinessError("LUBBAY_SALE_INVOICED", `${sale.saleNo} is billed on invoice ${sale.invoice.invoiceNo}: take it off that invoice first`);
+    }
     if (sale.status === "approved") await assertApprover(this.db, actor.userId, "LUBBAY_SALE");
     else if (!(await isApprover(this.db, actor.userId, "LUBBAY_SALE"))) await assertDayOpen(this.db, sale.site.id, new Date(`${sale.saleDate}T00:00:00Z`));
     await this.db.$transaction(async (tx) => {
       const claimed = await tx.lubBaySale.updateMany({
-        where: { id, status: sale.status === "approved" ? "approved" : "draft" },
+        where: { id, status: sale.status === "approved" ? "approved" : "draft", invoiceId: null },
         data: { status: "cancelled", cancelledBy: actor.userId, cancelledAt: new Date(), cancelReason: reason },
       });
       if (!claimed.count) throw new BusinessError("LUBBAY_SALE_DONE", `${sale.saleNo} is ${sale.status} and can no longer be cancelled`);

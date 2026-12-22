@@ -1,5 +1,6 @@
 import { invoicePdf } from "./invoice-pdf.js";
 import { unblockCredit } from "./credit-standing.js";
+import { ClientLoans, loansQuerySchema, statementQuerySchema } from "./client-loans.js";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -21,6 +22,7 @@ import {
  */
 export const clientInvoiceRoutes: FastifyPluginAsync = async (app) => {
   const invoices = new ClientInvoices(app.prisma);
+  const loans = new ClientLoans(app.prisma);
   registerApprovalHandler("CLIENT_INVOICE", invoices.handler());
   // Its approvers (Approvals page) may read what they sign, as may anyone with a read permission.
   const read = app.authorizeOrApprover("CLIENT_INVOICE", "client.invoices.read", "client.invoices.create", "client.invoices.pay", "client.invoices.manage", "invoice.payment.read", "invoice.payment.create");
@@ -47,6 +49,12 @@ export const clientInvoiceRoutes: FastifyPluginAsync = async (app) => {
   });
   app.get("/preview", { preHandler: [app.authenticate, make] }, async (request) =>
     success(await invoices.preview(parseInput(periodSchema, request.query))));
+
+  // Loan Report (old All Credit Report(s)) and one client's credit statement (old Client uninvoiced statement).
+  app.get("/loans", { preHandler: [app.authenticate, read] }, async (request) =>
+    success(await loans.report(parseInput(loansQuerySchema, request.query))));
+  app.get("/loans/statement", { preHandler: [app.authenticate, read] }, async (request) =>
+    success(await loans.statement(parseInput(statementQuerySchema, request.query))));
 
   app.get("/payments", { preHandler: [app.authenticate, read] }, async (request) =>
     success(await invoices.payments(parseInput(paymentListSchema, request.query))));
