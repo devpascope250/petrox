@@ -17,6 +17,7 @@ import { LubBayReports } from "./lubbay-reports.js";
 import { baySheetData, renderBaySheet } from "./sheets/bay-sheet.js";
 import { pisteSheetData, renderPisteSheet } from "./sheets/piste-sheet.js";
 import { clientLoans, salesByDay } from "./sheets/monthly-days.js";
+import { LubBayAdjustments, adjustmentBodySchema, adjustmentListSchema, movementsQuerySchema } from "./lubbay-adjustments.js";
 import { LubBayTransferReturns } from "./lubbay-transfer-returns.js";
 import { LubBayRequisitions } from "./lubbay-requisitions.js";
 import { documentUrl } from "../../utils/static-url.js";
@@ -50,6 +51,7 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   const counts = new LubBayCounts(app.prisma);
   const sales = new LubBaySales(app.prisma);
   const reports = new LubBayReports(app.prisma);
+  const adjustments = new LubBayAdjustments(app.prisma);
   const user = (request: { contextUser?: { userId: string } | null }) => request.contextUser!.userId;
   const id = (request: { params: unknown }) => parseInput(idParamsSchema, request.params).id;
 
@@ -57,8 +59,20 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   app.get("/stock/status", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.manage")] }, async (request) =>
     success(await status.report(parseInput(stockStatusQuerySchema, request.query), request.contextUser!, { inPacks: true })));
   app.get("/options", {
-    preHandler: [app.authenticate, app.authorize("lubbay.receipts.create", "lubbay.receipts.edit", "lubbay.receipts.manage", "lubbay.transfers.create", "lubbay.transfers.edit", "lubbay.transfers.manage")],
+    preHandler: [app.authenticate, app.authorize("lubbay.receipts.create", "lubbay.receipts.edit", "lubbay.receipts.manage", "lubbay.transfers.create", "lubbay.transfers.edit", "lubbay.transfers.manage", "lubbay.stock.adjust")],
   }, async () => success(await stock.options()));
+
+  // One stock line's movements over a period (the Stock status drawer).
+  app.get("/stock/movements", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.manage", "lubbay.stock.adjust")] }, async (request) =>
+    success(await adjustments.movements(parseInput(movementsQuerySchema, request.query), request.contextUser!)));
+  // Adjustment IN/OUT: stock added or taken off by hand, with the reason. Only lubbay.stock.adjust (or manage).
+  const adjustRight = app.authorize("lubbay.stock.adjust", "lubbay.stock.manage");
+  app.get("/adjustments", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.adjust", "lubbay.stock.manage")] }, async (request) =>
+    success(await adjustments.list(parseInput(adjustmentListSchema, request.query), request.contextUser!)));
+  app.get("/adjustments/:id", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.adjust", "lubbay.stock.manage")] }, async (request) =>
+    success(await adjustments.find(id(request), request.contextUser!)));
+  app.post("/adjustments", { preHandler: [app.authenticate, adjustRight] }, async (request, reply) =>
+    created(reply, await adjustments.create(parseInput(adjustmentBodySchema, request.body), request.contextUser!)));
   // Which approvals the caller holds, so the pages show Approve only to them.
   app.get("/my-approvals", { preHandler: [app.authenticate] }, async (request) => success(await approvers.mine(user(request))));
 

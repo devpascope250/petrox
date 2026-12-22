@@ -9,7 +9,7 @@ import { orderSellingPricesOf } from "./lubbay-order-prices.js";
 import type { StockStatusQuery } from "./lubbay.schema.js";
 
 type Kind = "receipt" | "transferOut" | "transferIn" | "transferShort" | "transferReturn" | "sale" | "saleReturn"
-  | "countAdjust" | "packOpenOut" | "packOpenIn" | "returnOut" | "returnIn" | "returnShort";
+  | "countAdjust" | "packOpenOut" | "packOpenIn" | "returnOut" | "returnIn" | "returnShort" | "adjustIn" | "adjustOut";
 /**
  * Which column each ledger kind feeds. A shortfall is a record, not a
  * movement. In / Out / Sold are amounts; Adjust is signed — a count's
@@ -22,6 +22,8 @@ const COLUMN: Record<Kind, "in" | "out" | "sold" | "adjust" | "returned" | null>
   receipt: "in", transferReturn: "in", transferIn: "in", transferOut: "out", sale: "sold", saleReturn: "sold",
   countAdjust: "adjust", packOpenOut: "adjust", packOpenIn: "adjust", transferShort: null,
   returnOut: "returned", returnIn: "returned", returnShort: null,
+  // Adjustment IN/OUT: signed, with the counts.
+  adjustIn: "adjust", adjustOut: "adjust",
 };
 const NOTES = ["transferShort", "returnShort"] as const;
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -172,7 +174,8 @@ export class LubBayStockStatus {
       // the batches' own cost only where no P.Price is set (old batches carried a placeholder cost).
       const valuation = purchasePrice === null ? base.valuation : round(Math.max(base.closing, 0) * (purchasePrice / size));
       return {
-        ...row, unit, valuation, hasCost: purchasePrice !== null || row.hasCost,
+        // The pack's own id goes with it: the drawer asks for its movements by it.
+        ...row, unit: { ...unit, itemUnitId }, valuation, hasCost: purchasePrice !== null || row.hasCost,
         purchasePrice,
         sellingPrice: selling.get(itemUnitId) ?? null,
         // Every movement in two columns, so a row reads Opening + In − Out = Balance: returns go

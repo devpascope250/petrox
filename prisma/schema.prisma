@@ -150,6 +150,7 @@ model User {
   lubBayTransfersReceived    LubBayTransfer[]         @relation("LubBayTransferReceiver")
   lubBayTransfersCancelled   LubBayTransfer[]         @relation("LubBayTransferCanceller")
   lubBayStockMoves           LubBayStockMove[]        @relation("LubBayStockMoveUser")
+  lubBayAdjustments          LubBayAdjustment[]       @relation("LubBayAdjustmentCreator")
   lubBayReceiptsDelivered    LubBayReceipt[]          @relation("LubBayReceiptDeliverer")
   lubBayOrderPrices          LubBayOrderPrice[]       @relation("LubBayOrderPriceCreator")
   siteItemPrices             SiteItemPrice[]          @relation("SiteItemPriceCreator")
@@ -426,6 +427,7 @@ model Item {
   lubBaySiteStocks       LubBaySiteStock[]          @relation("LubBaySiteStockItem")
   lubBayTransferLines    LubBayTransferLine[]       @relation("LubBayTransferLineItem")
   lubBayStockMoves       LubBayStockMove[]          @relation("LubBayStockMoveItem")
+  lubBayAdjustments      LubBayAdjustment[]         @relation("LubBayAdjustmentItem")
   lubBayCountLines       LubBayCountLine[]          @relation("LubBayCountLineItem")
   lubBaySaleLines        LubBaySaleLine[]           @relation("LubBaySaleLineItem")
   lubBayReturnLines      LubBayTransferReturnLine[] @relation("LubBayReturnLineItem")
@@ -475,6 +477,7 @@ model ItemUnit {
   lubBayOrderPrices      LubBayOrderPrice[]         @relation("LubBayOrderPriceUnit")
   siteItemPrices         SiteItemPrice[]            @relation("SiteItemPriceUnit")
   lubBayBatches          LubBayBatch[]              @relation("LubBayBatchUnit")
+  lubBayAdjustments      LubBayAdjustment[]         @relation("LubBayAdjustmentUnit")
   lubBayCountLines       LubBayCountLine[]          @relation("LubBayCountLineUnit")
   lubBaySaleLines        LubBaySaleLine[]           @relation("LubBaySaleLineUnit")
   lubBayReturnLines      LubBayTransferReturnLine[] @relation("LubBayReturnLineUnit")
@@ -1560,6 +1563,7 @@ model TblSite {
   lubBaySiteStocks      LubBaySiteStock[]
   lubBayTransfers       LubBayTransfer[]
   lubBayStockMoves      LubBayStockMove[]
+  lubBayAdjustments     LubBayAdjustment[]
   siteItemPrices        SiteItemPrice[]
   lubBayCounts          LubBayCount[]
   lubBaySales           LubBaySale[]
@@ -3988,6 +3992,10 @@ enum LubBayMoveKind {
   returnIn
   /// Sent back but did not reach central: recorded, moves no balance.
   returnShort
+  /// A stock adjustment: added by hand (positive)…
+  adjustIn
+  /// …or taken off by hand (negative), with the reason on the adjustment.
+  adjustOut
 }
 
 /// The ledger: every change to a batch at central or at a site. Balances on
@@ -4019,6 +4027,8 @@ model LubBayStockMove {
   /// A transfer return: out at the site when sent, in at central when received.
   transferReturnId String?
   transferReturn   LubBayTransferReturn? @relation(fields: [transferReturnId], references: [id])
+  adjustmentId     String?
+  adjustment       LubBayAdjustment?     @relation(fields: [adjustmentId], references: [id])
 
   @@index([level, itemId, createdAt])
   @@index([siteId, itemId, createdAt])
@@ -4073,6 +4083,50 @@ enum LubBayBatchOrigin {
   receipt
   packOpen
   count
+  adjustment
+}
+
+enum LubBayAdjustDirection {
+  in
+  out
+}
+
+/// Adjustment IN/OUT: stock added or taken off by hand at central or a LubBay
+/// site, by whoever holds `lubbay.stock.adjust`, with the reason why. It moves
+/// stock at once — IN onto a batch of its own (its cost and expiry), OUT off
+/// the batches soonest expiry first — and is never edited: a mistake is put
+/// right by an adjustment the other way.
+model LubBayAdjustment {
+  id             String                @id @default(uuid())
+  /// `ADJ-2026-0001`.
+  adjustmentNo   String                @unique
+  /// Null: central stock.
+  siteId         String?
+  site           TblSite?              @relation(fields: [siteId], references: [id])
+  itemId         String
+  item           Item                  @relation("LubBayAdjustmentItem", fields: [itemId], references: [id])
+  /// The pack it is in, as typed (3 cartons of 12X1L).
+  itemUnitId     String
+  itemUnit       ItemUnit              @relation("LubBayAdjustmentUnit", fields: [itemUnitId], references: [id])
+  direction      LubBayAdjustDirection
+  /// In packs, as typed.
+  quantity       Decimal               @db.Decimal(18, 2)
+  factor         Int
+  /// quantity × factor: the base measure the ledger holds.
+  baseQuantity   Decimal               @db.Decimal(18, 2)
+  /// IN: cost per pack (the U.P), for the valuation. OUT: what it was worth on the batches taken.
+  unitCost       Decimal?              @db.Decimal(18, 2)
+  /// IN only.
+  expirationDate DateTime?             @db.Date
+  lotNumber      String?
+  reason         String                @db.Text
+  createdBy      String
+  creator        User                  @relation("LubBayAdjustmentCreator", fields: [createdBy], references: [id])
+  createdAt      DateTime              @default(now())
+  moves          LubBayStockMove[]
+
+  @@index([siteId, createdAt])
+  @@index([itemId])
 }
 
 /// Pay PO: a payment to the supplier against a P.O. A P.O may be paid in
