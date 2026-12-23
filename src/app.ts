@@ -46,6 +46,7 @@ import CargoInvoiceRoutes from "./modules/cargo-invoices/cargo-invoice.routes.js
 import PfiRoutes from "./modules/pfi/pfi.routes.js";
 import T1ValidationRoutes from "./modules/t1 validation/t1-validation.routes.js";
 import CentralStockRoutes from "./modules/central-stock/central-stock.routes.js";
+import CentralStockSalesRoutes from "./modules/central-stock/central-stock-sales.routes.js";
 import StockClearanceRoutes from "./modules/stock clearance/clearance.routes.js";
 import ClearanceAgentRoutes from "./modules/stock clearance/agents/agent.routes.js";
 import ClearanceTaxRoutes from "./modules/stock clearance/taxes/tax.routes.js";
@@ -184,6 +185,7 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   await app.register(PfiRoutes, { prefix: "/api/v1/pfi" });
   await app.register(T1ValidationRoutes, { prefix: "/api/v1/t1-validation" });
   await app.register(CentralStockRoutes, { prefix: "/api/v1/central-stock" });
+  await app.register(CentralStockSalesRoutes, { prefix: "/api/v1/central-stock-sales" });
   await app.register(StockClearanceRoutes, { prefix: "/api/v1/stock-clearances" });
   await app.register(ClearanceAgentRoutes, { prefix: "/api/v1/clearing-agents" });
   await app.register(ClearanceTaxRoutes, { prefix: "/api/v1/clearance-taxes" });

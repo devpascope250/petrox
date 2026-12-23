@@ -147,6 +147,8 @@ export const MODULE_TREE: ModuleNode[] = [
       { id: "50528f20-becc-4071-9e60-8f08ed7c215b", code: "PFI", name: "PFI", icon: "ReceiptText", prefix: "pfi" },
       { id: "cb4686eb-ecc7-4109-95d0-00122a02d12a", code: "T1_VALIDATION", name: "T1 Validation", icon: "BadgeCheck", prefix: "t1.validation" },
       { id: "ebeb5c15-2f47-4f81-8d5c-f89f4339259b", code: "CENTRAL_STOCK", name: "Central Stock", icon: "PackageOpen", prefix: "central.stock" },
+      // Everything that left central stock: stock out to sites, B2B movements, reconciliations out.
+      { code: "CENTRAL_STOCK_SALES", name: "Central Stock Sales", icon: "ArrowUpFromLine", prefix: "central.stock.sales" },
       { id: "76b0d611-e1d4-4d1f-a09e-de2b7ebda1b0", code: "STOCK_MANAGEMENT", name: "Stock Management", icon: "PackageSearch", children: [
         { code: "PSS_STOCK", name: "PSS Stock", icon: "PackagePlus", children: [
           { code: "LOADING_ORDERS", name: "Loading Orders", icon: "Forklift", prefix: "loading.orders" },
