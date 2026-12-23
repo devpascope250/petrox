@@ -78,7 +78,8 @@ describe("every growing list asks the database for one page", () => {
 
     const findMany = model.findMany.mock.calls[0][0] as any;
     expect(findMany).toMatchObject({ skip: 20, take: 10 });
-    expect(findMany.where.nominationVessels).toEqual({ some: { stock: { itemId: query.itemId } } });
+    // The product is one of the trip filters, ANDed together.
+    expect(findMany.where.AND).toContainEqual({ nominationVessels: { some: { stock: { itemId: query.itemId } } } });
     expect(findMany.where.createdAt).toEqual({ gte: window.startDate, lte: window.endDate });
     expect((model.count.mock.calls[0][0] as any).where).toEqual(findMany.where);
   });

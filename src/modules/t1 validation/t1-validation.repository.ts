@@ -1,3 +1,4 @@
+import { tripWhere } from "../nominations/trip-filters.js";
 import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { ExtraT1ValidationStatus, Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -89,8 +90,20 @@ export class T1ValidationRepository {
   /** One page of the T1 validations in the window, with the total behind it. */
   async list(query: T1ListQuery & { startDate: Date; endDate: Date }) {
     const term = query.search?.trim();
+    const window = { gte: query.startDate, lte: query.endDate };
+    // The vessel is the T1's own origin, or the batches its trip drew on.
+    const { cargoId, ...trip } = query;
+    const and: Prisma.T1ValidationWhereInput[] = [
+      ...tripWhere(trip).map((nomination) => ({ nomination })),
+      ...(cargoId ? [{ OR: [{ cargoId }, { nomination: { nominationVessels: { some: { stock: { cargoId } } } } }] }] : []),
+      ...(query.status ? [{ extraValidations: { some: { status: query.status } } }] : []),
+      ...(query.customOffice ? [{ extraValidations: { some: { customOffice: query.customOffice } } }] : []),
+      ...(query.exportingCountry ? [{ exportingCountry: query.exportingCountry }] : []),
+    ];
     const where: Prisma.T1ValidationWhereInput = {
-      createdAt: { gte: query.startDate, lte: query.endDate },
+      AND: and,
+      // On the day entered, or on the day the truck was loaded.
+      ...(query.dateBy === "loading" ? { loadingDate: window } : { createdAt: window }),
       /*
        * Received into central stock, or still owed. Judged by whether a
        * receipt exists against the T1 — the same test `listByCompleted` makes

@@ -1,3 +1,4 @@
+import { tripFilterSchema } from "./trip-filters.js";
 import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import { nonEmptyNameSchema, pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
@@ -68,7 +69,9 @@ export const addNominationVesselSchema = z.union([
  * and the filters below. A window alone would still return everything in it.
  */
 export const nominationListQuerySchema = pagedDatesQuerySchema.extend({
-  itemId: uuidSchema.optional(),
+  ...tripFilterSchema.shape,
+  /** Has a T1 validation raised on it, or not yet. */
+  hasT1: z.enum(["yes", "no"]).optional(),
   /**
    * The stage a trip must have **reached**, as its furthest one — `inTransit`
    * returns exactly the trips whose vehicle may be sent to a parking.

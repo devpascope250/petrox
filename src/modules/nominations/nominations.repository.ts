@@ -1,3 +1,4 @@
+import { tripWhere } from "./trip-filters.js";
 import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -152,10 +153,12 @@ export class NominationRepository {
 
   /** One page of the nominations in the window, with the total behind it. */
   async list(query: NominationListQuerySchema & { startDate: Date; endDate: Date }) {
-    const { startDate, endDate, itemId, stage } = query;
+    const { startDate, endDate, stage } = query;
     const term = query.search?.trim();
+    const window = { gte: startDate, lte: endDate };
     const where: Prisma.NominationWhereInput = {
-      ...(itemId ? { nominationVessels: { some: { stock: { itemId } } } } : {}),
+      // Product, vessel, depot, transporter, truck, driver, destination; T1 raised or not.
+      ...(query.hasT1 === "yes" ? { t1Validations: { some: {} } } : query.hasT1 === "no" ? { t1Validations: { none: {} } } : {}),
       /*
        * `AND`, not loose keys: the item filter and the search both narrow
        * `nominationVessels`, and two of those in one object would leave only
@@ -163,7 +166,7 @@ export class NominationRepository {
        */
       ...(term
         ? {
-            AND: [{
+            AND: [...tripWhere(query), {
               OR: [
                 { destination: { contains: term } },
                 { driverVehicle: { driver: { names: { contains: term } } } },
@@ -176,7 +179,7 @@ export class NominationRepository {
               ],
             }],
           }
-        : {}),
+        : { AND: tripWhere(query) }),
       // The trips whose furthest stage is this one: they have reached it and
       // nothing above it has been recorded.
       ...(stage
@@ -198,10 +201,8 @@ export class NominationRepository {
             },
           }
         : {}),
-      createdAt: {
-        gte: startDate,
-        lte: endDate
-      }
+      // The window is on the day entered, or on the expected loading day.
+      ...(query.dateBy === "loading" ? { expectedLoadingDate: window } : { createdAt: window }),
     };
     const [rows, total] = await this.db.$transaction([
       this.db.nomination.findMany({

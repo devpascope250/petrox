@@ -1,3 +1,4 @@
+import { tripFilterOptions } from "./trip-filters.js";
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
 import { unauthorized } from "../../utils/errors.js";
@@ -27,6 +28,12 @@ const routes: FastifyPluginAsync = async (app) => {
     },
     async (request) =>
       success(await service.list(parseInput(nominationListQuerySchema, request.query))),
+  );
+  // The filter choices: products, vessels, depots, transporters, trucks, drivers, destinations on trips.
+  app.get(
+    "/filters",
+    { preHandler: [app.authenticate, app.authorize("nominations.read", "nominations.manage")] },
+    async () => success(await tripFilterOptions(app.prisma)),
   );
 
   app.get(

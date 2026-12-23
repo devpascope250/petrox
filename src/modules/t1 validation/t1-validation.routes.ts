@@ -1,3 +1,4 @@
+import { tripFilterOptions } from "../nominations/trip-filters.js";
 import { BusinessError } from "../../utils/errors.js";
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
@@ -54,6 +55,23 @@ const routes: FastifyPluginAsync = async (app) => {
       ],
     },
     async (request) => success(await service.list(parseInput(t1ListQuerySchema, request.query))),
+  );
+  // The filter choices: the trips' own, plus customs offices and exporting countries in use.
+  app.get(
+    "/filters",
+    { preHandler: [app.authenticate, app.authorize("t1.validation.read", "t1.validation.manage")] },
+    async () => {
+      const [trip, offices, countries] = await Promise.all([
+        tripFilterOptions(app.prisma),
+        app.prisma.extraT1Validation.findMany({ distinct: ["customOffice"], select: { customOffice: true }, orderBy: { customOffice: "asc" } }),
+        app.prisma.t1Validation.findMany({ distinct: ["exportingCountry"], select: { exportingCountry: true }, orderBy: { exportingCountry: "asc" } }),
+      ]);
+      return success({
+        ...trip,
+        customOffices: offices.map((o: { customOffice: string }) => o.customOffice).filter(Boolean),
+        exportingCountries: countries.map((c: { exportingCountry: string }) => c.exportingCountry).filter(Boolean),
+      });
+    },
   );
 
     app.get(

@@ -1,3 +1,4 @@
+import { tripFilterSchema } from "../nominations/trip-filters.js";
 import { backdateSchema } from "../../shared/dates/backdate.js";
 import { z } from "zod";
 import {
@@ -14,6 +15,11 @@ import {
  * reaches two relations down to find it.
  */
 export const t1ListQuerySchema = pagedDatesQuerySchema.extend({
+  ...tripFilterSchema.shape,
+  /** The customs status of its validation entry. */
+  status: z.enum(["pending", "confirmed", "cancelled"]).optional(),
+  customOffice: z.string().trim().max(120).transform((v) => v || undefined).optional(),
+  exportingCountry: z.string().trim().max(120).transform((v) => v || undefined).optional(),
   search: z.string().trim().max(100).optional(),
   /**
    * Whether the T1's fuel has been **received into central stock**.
