@@ -1,3 +1,4 @@
+import { BusinessError } from "../../utils/errors.js";
 import type { FastifyPluginAsync } from "fastify";
 import { created, success } from "../../shared/http/index.js";
 import {
@@ -138,9 +139,14 @@ const routes: FastifyPluginAsync = async (app) => {
 
       const input = parseInput(createT1ValidationsSchema, {...fields, createdBy: request?.contextUser?.userId });
 
-      if (uploadedFile) {
-        input.supportingDocUrl = uploadedFile.url;
+      // A new T1 needs both (user, 2026-12-23); rows already on record and edits are not held to it.
+      if (!input.sdReference) {
+        throw new BusinessError("T1_SD_REFERENCE_REQUIRED", "Type the declaration reference this T1 was cleared under");
       }
+      if (!uploadedFile) {
+        throw new BusinessError("T1_DOCUMENT_REQUIRED", "Attach the supporting document (the T1)");
+      }
+      input.supportingDocUrl = uploadedFile.url;
 
       const cargo = await service.create(input);
 
