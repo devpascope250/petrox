@@ -60,7 +60,8 @@ async function unitCosts(db: Db, itemUnitIds: string[]) {
     orderPricesOf(db, ids),
     db.itemUnit.findMany({ where: { id: { in: ids } }, select: { id: true, factorialValue: true } }),
   ]);
-  const factor = new Map(units.map((unit) => [unit.id, unit.factorialValue || 1]));
+  // Since 2026-12-23 quantities and prices are recorded as typed (litres, pieces, kg); the pack (12X1L) is only a label: no factor.
+  const factor = new Map(units.map((unit) => [unit.id, 1]));
   const costs = new Map<string, Prisma.Decimal>();
   for (const batch of [...batches].reverse()) costs.set(batch.itemUnitId, batch.unitCost!);
   for (const [id, price] of prices) costs.set(id, price.div(factor.get(id) ?? 1).toDecimalPlaces(4));

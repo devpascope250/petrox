@@ -8,6 +8,9 @@ import { assignedTo, D, day, itemRef, presentItem, unitRef, userName, type Db } 
 import type { ListQuery, ReturnBody } from "./lubbay.schema.js";
 
 /** Raising and sending a return: head office for any site, otherwise someone assigned to it. */
+/** A pack count in litres (pieces), to 2 decimals. */
+const litres = (packs: Prisma.Decimal | number, factor: number) => Math.round(Number(packs) * factor * 100) / 100;
+
 async function worksFor(db: Db, actor: AuthUser, siteId: string) {
   return seesEverySite(actor) || assignedTo(db, actor, siteId);
 }
@@ -120,12 +123,16 @@ export class LubBayTransferReturns {
       orderBy: { receivedAt: "desc" }, take: 200,
       select: {
         id: true, transferNo: true, receivedAt: true, site: { select: { id: true, name: true } },
-        lines: { orderBy: { id: "asc" }, select: { quantity: true, receivedQuantity: true, item: { select: { name: true } }, itemUnit: unitRef } },
+        lines: { orderBy: { id: "asc" }, select: { quantity: true, factor: true, baseQuantity: true, receivedQuantity: true, item: { select: { name: true, baseUnit: { select: { code: true } } } }, itemUnit: unitRef } },
       },
     });
     return rows.map((row) => ({
       id: row.id, transferNo: row.transferNo, receivedAt: row.receivedAt, site: row.site,
-      lines: row.lines.map((line) => ({ item: line.item.name, unit: line.itemUnit.unit.code, received: Number(line.receivedQuantity ?? line.quantity) })),
+      // In litres (pieces): all of the line when all of it arrived.
+      lines: row.lines.map((line) => ({
+        item: line.item.name, unit: line.itemUnit.unit.code, baseCode: line.item.baseUnit?.code ?? "L",
+        received: line.receivedQuantity === null || line.receivedQuantity.equals(line.quantity) ? Number(line.baseQuantity) : litres(line.receivedQuantity, line.factor),
+      })),
     }));
   }
 
@@ -166,8 +173,9 @@ export class LubBayTransferReturns {
     return {
       transfer: { id: transfer.id, transferNo: transfer.transferNo, status: transfer.status, site: { id: transfer.siteId, name: transfer.site.name } },
       lines: lines.map((line) => ({
-        transferLineId: line.id, item: presentItem(line.item), itemUnit: line.itemUnit,
-        sent: Number(line.quantity), received: Number(line.received), returned: Number(line.returned), returnable: Number(line.left),
+        // In litres (pieces), as typed and shown since 2026-12-23.
+        transferLineId: line.id, item: presentItem(line.item), itemUnit: line.itemUnit, factor: line.factor,
+        sent: litres(line.quantity, line.factor), received: litres(line.received, line.factor), returned: litres(line.returned, line.factor), returnable: litres(line.left, line.factor),
       })),
     };
   }
@@ -188,14 +196,17 @@ export class LubBayTransferReturns {
         if (!line) throw new BusinessError("LUBBAY_RETURN_LINE", `Line ${index + 1} is not on ${transfer.transferNo}`);
         if (seen.has(line.id)) throw new BusinessError("LUBBAY_RETURN_LINE", `${line.item.name} (${line.itemUnit.unit.code}) is listed twice`);
         seen.add(line.id);
-        const quantity = D(typed.quantity);
-        if (quantity.greaterThan(line.left)) {
+        // Typed in litres, sent as litres ÷ factor: compared in litres; all that is left is exactly the rest.
+        const wanted = litres(D(typed.quantity), line.factor), left = litres(line.left, line.factor);
+        if (wanted > left) {
+          const code = line.item.baseUnit?.code ?? "L";
           throw new BusinessError("LUBBAY_RETURN_TOO_MUCH",
-            `${line.item.name} (${line.itemUnit.unit.code}): ${line.received.toString()} arrived, ${line.returned.toString()} already returned — at most ${line.left.toString()} can go back`);
+            `${line.item.name} (${line.itemUnit.unit.code}): ${litres(line.received, line.factor)} ${code} arrived, ${litres(line.returned, line.factor)} ${code} already returned — at most ${left} ${code} can go back`);
         }
+        const quantity = wanted === left ? line.left : D(typed.quantity).toDecimalPlaces(6);
         return {
           transferLineId: line.id, itemId: line.itemId, itemUnitId: line.itemUnitId, quantity, factor: line.factor,
-          baseQuantity: quantity.mul(line.factor), reason: typed.reason ?? null,
+          baseQuantity: quantity.mul(line.factor).toDecimalPlaces(2), reason: typed.reason ?? null,
         };
       }),
     };
@@ -271,7 +282,7 @@ export class LubBayTransferReturns {
         }
         if (left.greaterThan(0)) {
           throw new BusinessError("LUBBAY_SHORT",
-            `${current.site.name} no longer holds enough ${line.item.name} (${line.itemUnit.unit.code}) to send back: ${left.div(line.factor).toDecimalPlaces(2).toString()} short. Change the return first.`);
+            `${current.site.name} no longer holds enough ${line.item.name} (${line.itemUnit.unit.code}) to send back: ${left.toDecimalPlaces(2).toString()} ${line.item.baseUnit?.code ?? "L"} short. Change the return first.`);
         }
       }
     });
@@ -290,11 +301,12 @@ export class LubBayTransferReturns {
       for (const line of current.lines) {
         const typed = body.lines.find((row) => row.lineId === line.id);
         if (!typed) throw new BusinessError("LUBBAY_RECEIVE_INCOMPLETE", `Say what arrived of ${line.item.name}`);
-        if (typed.receivedQuantity > line.quantity) {
-          throw new BusinessError("LUBBAY_RECEIVE_TOO_MUCH", `${line.item.name}: ${line.quantity} were sent back, so no more than that can arrive`);
+        const got = D(typed.receivedQuantity).mul(line.factor).toDecimalPlaces(2);
+        if (got.greaterThan(line.baseQuantity)) {
+          throw new BusinessError("LUBBAY_RECEIVE_TOO_MUCH", `${line.item.name}: ${line.baseQuantity.toString()} ${line.item.baseUnit?.code ?? "L"} were sent back, so no more than that can arrive`);
         }
-        await tx.lubBayTransferReturnLine.update({ where: { id: line.id }, data: { receivedQuantity: D(typed.receivedQuantity) } });
-        let left = D(typed.receivedQuantity).mul(line.factor);
+        await tx.lubBayTransferReturnLine.update({ where: { id: line.id }, data: { receivedQuantity: got.equals(line.baseQuantity) ? line.quantity : D(typed.receivedQuantity).toDecimalPlaces(6) } });
+        let left = got;
         for (const pick of line.picks) {
           const got = minOf(left, D(pick.quantity));
           left = left.sub(got);

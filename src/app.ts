@@ -132,8 +132,12 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   // Helmet sends `Cross-Origin-Resource-Policy: same-origin`, which stops the
   // frontend (app.ikwim.com) from showing these files in <img> tags. Loosen it
   // for uploads only; API responses keep the strict default.
+  // The app's own pages may also show a PDF in a frame (a deposit slip, an expense's
+  // document): helmet's SAMEORIGIN / frame-ancestors 'self' would leave the frame blank.
   setHeaders: (res) => {
     res.header("Cross-Origin-Resource-Policy", "cross-origin");
+    res.removeHeader("X-Frame-Options");
+    res.header("Content-Security-Policy", `default-src 'self'; script-src 'none'; object-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self' ${config.CORS_ORIGIN.split(",").map((v) => v.trim()).join(" ")}`);
   },
 });
   app.setErrorHandler(globalErrorHandler);

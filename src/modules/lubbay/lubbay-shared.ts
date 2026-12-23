@@ -99,7 +99,7 @@ export async function resolveLines<T extends { itemId: string; itemUnitId: strin
     where: { id: { in: [...new Set(lines.map((line) => line.itemUnitId))] } },
     select: {
       id: true, itemId: true, status: true, factorialValue: true, unit: { select: { code: true } },
-      item: { select: { name: true, status: true, parentId: true, _count: { select: { items: true } } } },
+      item: { select: { name: true, status: true, parentId: true, baseUnit: { select: { code: true } }, _count: { select: { items: true } } } },
     },
   });
   return lines.map((line, index) => {
@@ -113,10 +113,11 @@ export async function resolveLines<T extends { itemId: string; itemUnitId: strin
     if (unit.status !== "active" || unit.item.status !== "active") {
       throw new BusinessError("LUBBAY_INACTIVE", `Line ${index + 1}: ${unit.item.name} per ${unit.unit.code} is switched off`);
     }
-    const quantity = D(line.quantity);
+    // Since 2026-12-23 quantities and prices are recorded as typed (litres, pieces, kg); the pack (12X1L) is only a label: no factor.
+    const quantity = D(line.quantity).toDecimalPlaces(2);
     return {
-      ...line, quantity, factor: unit.factorialValue, baseQuantity: quantity.mul(unit.factorialValue),
-      name: unit.item.name, unitCode: unit.unit.code,
+      ...line, quantity, factor: 1, baseQuantity: quantity,
+      name: unit.item.name, unitCode: unit.unit.code, baseCode: unit.item.baseUnit?.code ?? "L",
     };
   });
 }

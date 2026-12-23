@@ -98,9 +98,8 @@ export class LubBayReports {
 
   /**
    * Transfer report(s): what was sent (approved) or received, per line, in a period.
-   * Quantities as stored on the line, in the pack it was typed in (12 of 3X5L).
-   * Lines brought from the old system were recorded in litres and read as
-   * packs (22 L of 12X1L is 1.83).
+   * Quantities as they were transferred, in the item's own measure (litres, pieces):
+   * never converted to packs (22 L of a 12×1 L pack is 22, not 1.83).
    */
   async transfers(query: TransferReportQuery, actor: AuthUser) {
     const siteId = this.siteOf(actor, query.siteId);
@@ -115,19 +114,19 @@ export class LubBayReports {
         },
       },
       select: {
-        id: true, quantity: true, factor: true, receivedQuantity: true, item: itemRef, itemUnit: unitRef,
+        id: true, baseQuantity: true, factor: true, receivedQuantity: true, item: itemRef, itemUnit: unitRef,
         picks: { select: { received: true } },
         transfer: { select: { id: true, transferNo: true, status: true, approvedAt: true, receivedAt: true, site: { select: { id: true, name: true } } } },
       },
       orderBy: [{ transfer: received ? { receivedAt: "desc" } : { approvedAt: "desc" } }, { id: "asc" }],
       take: 5000,
     });
-    const lines = rows.map(({ item, quantity, factor, receivedQuantity, picks, transfer, ...row }) => {
-      // In the pack the line was typed in, as stored on it (12 of 3X5L, not 180 L).
-      const sent = Number(quantity);
+    const lines = rows.map(({ item, baseQuantity, factor, receivedQuantity, picks, transfer, ...row }) => {
+      const sent = Number(baseQuantity);
+      // Received as the picks took it in (exact); a line with no picks from what was typed on it.
       const picked = picks.filter((p) => p.received !== null);
-      const got = receivedQuantity !== null ? Number(receivedQuantity)
-        : picked.length ? round(picked.reduce((n, p) => n + Number(p.received), 0) / (factor || 1)) : null;
+      const got = receivedQuantity === null ? null
+        : picked.length ? round(picked.reduce((n, p) => n + Number(p.received), 0)) : round(Number(receivedQuantity) * factor);
       return {
         ...row, item: presentItem(item), transfer: { id: transfer.id, transferNo: transfer.transferNo, status: transfer.status },
         site: transfer.site, date: (received ? transfer.receivedAt : transfer.approvedAt)?.toISOString() ?? null,
@@ -174,7 +173,8 @@ export class LubBayReports {
   }
 
   /**
-   * Monthly Product Receipt, per unit, month by month, in the packs the lines were typed in: with no site, what P.Os delivered
+   * Monthly Product Receipt, per unit, month by month, in litres/pieces as recorded (never
+   * packs): with no site, what P.Os delivered
    * into central; with a site, what that site received from central (transfers taken in,
    * valued at the batches' cost). Narrowed to a Class or an Item like the Items page.
    */
@@ -192,18 +192,18 @@ export class LubBayReports {
       });
       return this.monthly(lines.map((line) => ({
         item: line.item, itemUnit: line.itemUnit, month: line.transfer.receivedAt!.getUTCMonth(),
-        // In the pack it was sent in, as stored on the line.
-        quantity: Number(line.receivedQuantity),
+        quantity: line.picks.some((p) => p.received !== null)
+          ? line.picks.reduce((n, p) => n + Number(p.received ?? 0), 0) : Number(line.receivedQuantity) * line.factor,
         amount: line.picks.reduce((n, p) => n + Number(p.received ?? 0) * Number(p.batch.unitCost ?? 0), 0),
       })), query.year);
     }
     const lines = await this.db.lubBayReceiptLine.findMany({
       where: { ...item, receipt: { type: "supplier", status: "delivered", receivedDate: year } },
-      select: { quantity: true, unitPrice: true, item: itemRef, itemUnit: unitRef, receipt: { select: { receivedDate: true } } },
+      select: { quantity: true, baseQuantity: true, unitPrice: true, item: itemRef, itemUnit: unitRef, receipt: { select: { receivedDate: true } } },
     });
     return this.monthly(lines.map((line) => ({
       item: line.item, itemUnit: line.itemUnit, month: line.receipt.receivedDate!.getUTCMonth(),
-      quantity: Number(line.quantity), amount: line.unitPrice === null ? 0 : Number(line.quantity.mul(line.unitPrice)),
+      quantity: Number(line.baseQuantity), amount: line.unitPrice === null ? 0 : Number(line.quantity.mul(line.unitPrice)),
     })), query.year);
   }
 
@@ -335,7 +335,7 @@ export class LubBayReports {
       const key = `${line.itemUnit.id}|${unitPrice}|${line.isService}`;
       const row = rows.get(key) ?? {
         item: presentItem(line.item),
-        unit: { ...line.itemUnit.unit, factor: line.itemUnit.factorialValue },
+        unit: { ...line.itemUnit.unit, factor: 1 }, // the pack is a label only
         unitPrice, isService: line.isService, quantity: 0, amount: 0, sales: new Set<string>(),
       };
       row.quantity += Number(line.quantity); row.amount += Number(line.total); row.sales.add(line.saleId);

@@ -83,8 +83,8 @@ export async function migrateClients(tx: Tx, ids: IdMap, report: Report) {
   const clients = await readOld<{
     clientId: number; client_name: string | null; phone_no: string | null; email: string | null; id_tino: string | null;
     pvnce: string | null; distr: string | null; sect: string | null; pin: string | null; client_code: string | null;
-    status: number; subsidy_allowed: number | null;
-  }>(tx, "SELECT clientId, client_name, phone_no, email, id_tino, pvnce, distr, sect, pin, client_code, status, subsidy_allowed FROM {old}.tbl_clients ORDER BY clientId");
+    status: number; subsidy_allowed: number | null; allow_bayselling: number | null;
+  }>(tx, "SELECT clientId, client_name, phone_no, email, id_tino, pvnce, distr, sect, pin, client_code, status, subsidy_allowed, allow_bayselling FROM {old}.tbl_clients ORDER BY clientId");
   const codeUses = new Map<string, number>();
   for (const c of clients) { const code = clean(c.client_code); if (code) codeUses.set(code, (codeUses.get(code) ?? 0) + 1); }
   // Only clients the new system had before the migration are matched: two old clients with one name stay two.
@@ -103,7 +103,7 @@ export async function migrateClients(tx: Tx, ids: IdMap, report: Report) {
       data: {
         clientCode: code, name, phone: clean(c.phone_no), email: email.success ? email.data : null, idTino: clean(c.id_tino),
         province: places.province.get(String(c.pvnce)) ?? null, district: places.district.get(String(c.distr)) ?? null, sector: places.sector.get(String(c.sect)) ?? null,
-        status: c.status === 1 || c.status === 2, subsidyAllowed: Number(c.subsidy_allowed) === 1,
+        status: c.status === 1 || c.status === 2, subsidyAllowed: Number(c.subsidy_allowed) === 1, bayCreditAllowed: Number(c.allow_bayselling) === 1,
         pinHash: pin ? hashClientPin(pin, pinSecret) : null,
       },
       select: { id: true },

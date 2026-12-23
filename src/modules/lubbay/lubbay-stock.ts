@@ -43,11 +43,11 @@ export class LubBayStock {
           classId: item.itemClass?.parentId ?? parentId!,
           groupId: item.itemClass?.parentId ? parentId! : item.id,
           // `orderPrice`: the Order Pricing U.P in force, which a P.O line copies.
-          // `centralOnHand`: what central holds on that pack, in packs (what a transfer line is typed in);
-          // `centralOnHandBase`: the same in the base measure, as it is held.
+          // `centralOnHand`: what central holds on that pack, in litres (pieces) — what lines are typed in
+          // since 2026-12-23; `centralOnHandBase`: the same (kept for older pages).
           units: itemUnits.map(({ lubBayOrderPrices, ...unit }) => ({
             ...unit, orderPrice: lubBayOrderPrices[0] ? Number(lubBayOrderPrices[0].price) : null,
-            centralOnHand: Math.round(((onHand.get(unit.id) ?? 0) / (unit.factorialValue || 1)) * 100) / 100,
+            centralOnHand: Math.round((onHand.get(unit.id) ?? 0) * 100) / 100,
             centralOnHandBase: onHand.get(unit.id) ?? 0,
           })),
         })),

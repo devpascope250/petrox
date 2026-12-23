@@ -52,7 +52,7 @@ export function presentSale({ lines, payments, saleDate, discount, total, ...row
       picks: picks.map(({ quantity: q, batch: { itemUnit, ...batch }, ...pick }) => ({
         ...pick, quantity: Number(q),
         // The same, in the pack the batch is held in (a sale may draw on a sister pack).
-        packs: Math.round((Number(q) / (itemUnit.factorialValue || 1)) * 100) / 100, packCode: itemUnit.unit.code,
+        packs: Number(q), packCode: itemUnit.unit.code, // as recorded: the pack is a label only
         batch: { ...batch, expirationDate: day(batch.expirationDate) },
       })),
     })),
@@ -116,8 +116,9 @@ export class LubBaySales {
         ...presentItem(item), isService, itemCode,
         units: itemUnits.map((unit) => {
           const price = prices.get(unit.id);
-          // Held in the base measure; shown in this unit's terms. Any pack of the item can fill a sale.
-          const per = unit.factorialValue || 1;
+          // Held and shown as recorded; any pack of the item can fill a sale.
+          // Since 2026-12-23 quantities and prices are recorded as typed (litres, pieces, kg); the pack (12X1L) is only a label: no factor.
+          const per = 1;
           const itemHeld = itemUnits.reduce((sum, pack) => sum + (heldBy.get(pack.id) ?? 0), 0);
           return {
             ...unit,
@@ -138,8 +139,9 @@ export class LubBaySales {
   clients(search?: string) {
     return this.db.client.findMany({
       where: { status: true, ...(search ? { OR: [{ name: { contains: search } }, { clientCode: { contains: search } }, { phone: { contains: search } }] } : {}) },
-      select: { id: true, clientCode: true, name: true, phone: true },
-      orderBy: { name: "asc" }, take: 30,
+      // Allowed credit first: they are the ones a credit sale can name.
+      select: { id: true, clientCode: true, name: true, phone: true, bayCreditAllowed: true },
+      orderBy: [{ bayCreditAllowed: "desc" }, { name: "asc" }], take: 30,
     });
   }
 
@@ -163,7 +165,7 @@ export class LubBaySales {
       if (!price) throw new BusinessError("LUBBAY_NO_SELLING_PRICE", `Line ${index + 1}: ${unit.item.name} per ${unit.unit.code} has no selling price — set its U/S.Price on Order Pricing (shared by every site) or on Site Pricing for this site`);
       const quantity = D(line.quantity);
       return {
-        itemId: unit.itemId, itemUnitId: unit.id, quantity, factor: unit.factorialValue,
+        itemId: unit.itemId, itemUnitId: unit.id, quantity, factor: 1, // the pack is a label only
         unitPrice: price.price, priceFrom: price.from, total: quantity.mul(price.price).toDecimalPlaces(2),
         isService: unit.item.isService, name: unit.item.name, unitCode: unit.unit.code,
       };
@@ -191,8 +193,14 @@ export class LubBaySales {
     if (paid.lessThan(net) && !body.clientId) {
       throw new BusinessError("LUBBAY_CREDIT_NEEDS_CLIENT", `${net.sub(paid).toString()} is unpaid — choose the client it is on credit to`);
     }
-    // Any active registered client may buy at a site, as in the old system (its "allow bay selling" switch was never enforced).
-    if (body.clientId && !(await this.db.client.findFirst({ where: { id: body.clientId, status: true }, select: { id: true } }))) throw new NotFoundError("Active client");
+    // Any active client may buy; only one allowed LubBay credit (old allow_bayselling) may leave anything unpaid.
+    if (body.clientId) {
+      const client = await this.db.client.findFirst({ where: { id: body.clientId, status: true }, select: { name: true, bayCreditAllowed: true } });
+      if (!client) throw new NotFoundError("Active client");
+      if (paid.lessThan(net) && !client.bayCreditAllowed) {
+        throw new BusinessError("LUBBAY_CREDIT_NOT_ALLOWED", `${client.name} is not allowed LubBay credit — take the ${net.sub(paid).toString()} in payment, or allow it on the client`);
+      }
+    }
     return { lines, total, discount, payments: body.payments };
   }
 

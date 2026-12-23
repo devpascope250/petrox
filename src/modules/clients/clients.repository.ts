@@ -26,7 +26,7 @@ const publicUserSelect = {
 
 const organizationSelect = {
   id: true, clientCode: true, name: true, phone: true, email: true, idTino: true,
-  province: true, district: true, sector: true, status: true, subsidyAllowed: true,
+  province: true, district: true, sector: true, status: true, subsidyAllowed: true, bayCreditAllowed: true,
   pinHash: true,
   users: {
     orderBy: [{ position: "asc" }, { createdAt: "asc" }],

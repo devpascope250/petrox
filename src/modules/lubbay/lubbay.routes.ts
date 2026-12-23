@@ -57,7 +57,7 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
 
   // Opening / In / Out / Sold / Closing / Valuation for a period, off the ledger.
   app.get("/stock/status", { preHandler: [app.authenticate, app.authorize("lubbay.stock.read", "lubbay.stock.manage")] }, async (request) =>
-    success(await status.report(parseInput(stockStatusQuerySchema, request.query), request.contextUser!, { inPacks: true })));
+    success(await status.report(parseInput(stockStatusQuerySchema, request.query), request.contextUser!, { litrePrices: true })));
   app.get("/options", {
     preHandler: [app.authenticate, app.authorize("lubbay.receipts.create", "lubbay.receipts.edit", "lubbay.receipts.manage", "lubbay.transfers.create", "lubbay.transfers.edit", "lubbay.transfers.manage", "lubbay.stock.adjust")],
   }, async () => success(await stock.options()));
@@ -297,6 +297,8 @@ export const lubBayRoutes: FastifyPluginAsync = async (app) => {
   const returnRead = app.authorize("lubbay.transfer.returns.read", "lubbay.transfer.returns.create", "lubbay.transfer.returns.receive", "lubbay.transfer.returns.manage");
   const returnWrite = app.authorize("lubbay.transfer.returns.create", "lubbay.transfer.returns.manage");
   const returnEdit = app.authorize("lubbay.transfer.returns.edit", "lubbay.transfer.returns.manage");
+  // The site filter on Transfer Returns, for whoever reads returns (not only transfers).
+  app.get("/transfer-returns/sites", { preHandler: [app.authenticate, returnRead] }, async () => success(await sitePrices.sites()));
   app.get("/transfer-returns", { preHandler: [app.authenticate, returnRead] }, async (request) =>
     success(await returns.list(parseInput(listQuerySchema, request.query), request.contextUser!)));
   app.get("/transfer-returns/:id", { preHandler: [app.authenticate, returnRead] }, async (request) =>

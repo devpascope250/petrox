@@ -20,6 +20,8 @@ const clientDetailsSchema = z.object({
   district: uuidSchema.optional(),
   sector: uuidSchema.optional(),
   subsidyAllowed: z.boolean().default(false),
+  /** May take LubBay products and services on credit. */
+  bayCreditAllowed: z.boolean().default(false),
   /** The client's PIN (4–8 digits), entered at the pump to pay with its coupons. */
   pin: pinSchema.optional()
 });
@@ -102,6 +104,7 @@ const updateClientDetailsSchema = z.object({
   district: uuidSchema.optional(),
   sector: uuidSchema.optional(),
   subsidyAllowed: z.boolean().optional(),
+  bayCreditAllowed: z.boolean().optional(),
   status: z.boolean().optional(),
   /** A new client PIN; `null` removes it, so its coupons can no longer pay at the pump. */
   pin: pinSchema.nullable().optional()

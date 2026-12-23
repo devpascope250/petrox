@@ -129,9 +129,8 @@ export class LubBayTransfers {
       const have = stock.get(itemUnitId) ?? D(0);
       if (have.lessThan(wanted)) {
         const line = lines.find((row) => row.itemUnitId === itemUnitId)!;
-        const per = D(line.factor);
         throw new BusinessError("LUBBAY_SHORT",
-          `Central holds ${have.div(per).toDecimalPlaces(2).toString()} ${line.unitCode} of ${line.name} (${have.toString()} in the base unit), not ${wanted.div(per).toDecimalPlaces(2).toString()}`);
+          `Central holds ${have.toDecimalPlaces(2).toString()} ${line.baseCode} of ${line.name} (${line.unitCode}), not ${wanted.toDecimalPlaces(2).toString()} ${line.baseCode}`);
       }
     }
     return lines.map((line) => ({
@@ -205,7 +204,7 @@ export class LubBayTransfers {
         ],
       });
       const lines = await tx.lubBayTransferLine.findMany({
-        where: { transferId: id }, include: { item: { select: { name: true } }, itemUnit: { select: { unit: { select: { code: true } } } } },
+        where: { transferId: id }, include: { item: { select: { name: true, baseUnit: { select: { code: true } } } }, itemUnit: { select: { unit: { select: { code: true } } } } },
       });
       for (const line of lines) {
         const batches = (await tx.lubBayBatch.findMany({
@@ -233,7 +232,7 @@ export class LubBayTransfers {
         }
         if (left.greaterThan(0)) {
           throw new BusinessError("LUBBAY_SHORT",
-            `Central no longer holds enough ${line.item.name} (${line.itemUnit.unit.code}): ${left.toString()} short. Change the transfer or receive more stock first.`);
+            `Central no longer holds enough ${line.item.name} (${line.itemUnit.unit.code}): ${left.toDecimalPlaces(2).toString()} ${line.item.baseUnit?.code ?? "L"} short. Change the transfer or receive more stock first.`);
         }
       }
     });
@@ -254,12 +253,13 @@ export class LubBayTransfers {
       for (const line of transfer.lines) {
         const typed = body.lines.find((row) => row.lineId === line.id);
         if (!typed) throw new BusinessError("LUBBAY_RECEIVE_INCOMPLETE", `Say what arrived of ${line.item.name}`);
-        if (typed.receivedQuantity > line.quantity) {
-          throw new BusinessError("LUBBAY_RECEIVE_TOO_MUCH", `${line.item.name}: ${line.quantity} were sent, so no more than that can arrive`);
+        // Typed in litres (pieces), sent as litres ÷ factor; compared and moved in litres.
+        const got = D(typed.receivedQuantity).mul(line.factor).toDecimalPlaces(2);
+        if (got.greaterThan(line.baseQuantity)) {
+          throw new BusinessError("LUBBAY_RECEIVE_TOO_MUCH", `${line.item.name}: ${line.baseQuantity.toString()} ${line.item.baseUnit?.code ?? "L"} were sent, so no more than that can arrive`);
         }
-        // Typed in the line's pack, as sent; the picks are in the base measure.
-        await tx.lubBayTransferLine.update({ where: { id: line.id }, data: { receivedQuantity: D(typed.receivedQuantity) } });
-        let left = D(typed.receivedQuantity).mul(line.factor);
+        await tx.lubBayTransferLine.update({ where: { id: line.id }, data: { receivedQuantity: got.equals(line.baseQuantity) ? line.quantity : D(typed.receivedQuantity).toDecimalPlaces(6) } });
+        let left = got;
         // What arrived fills the batches in the order they were picked — soonest expiry first.
         for (const pick of line.picks) {
           const got = minOf(left, D(pick.quantity));

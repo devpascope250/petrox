@@ -49,12 +49,11 @@ export class LubBayStockStatus {
   constructor(private db: PrismaClient) {}
 
   /**
-   * `inPacks` (the Stock status page): every quantity in the pack it is held
-   * in, as documents are typed — 180 L on 3X5L reads 12 — and a batch's cost
-   * per pack; prices are per pack as Order Pricing stores them anyway. Without
-   * it (the printed day sheets), quantities stay in the base measure.
+   * `litrePrices` (the Stock status page): every quantity in litres (pieces) as the
+   * stock is held, and P.Price / U/S.Price per litre (piece) — Order Pricing's
+   * per-pack price ÷ the pack's size — so a row reads Balance × P.Price = Stock value.
    */
-  async report(query: StockStatusQuery, actor: AuthUser, { inPacks = false }: { inPacks?: boolean } = {}) {
+  async report(query: StockStatusQuery, actor: AuthUser, { litrePrices = false }: { litrePrices?: boolean } = {}) {
     const siteId = isSiteBound(actor) ? actor.siteId : query.siteId;
     if (isSiteBound(actor) && !siteId) throw new NotFoundError("Your site");
     const site = siteId ? await this.db.tblSite.findUnique({ where: { id: siteId }, select: { id: true, name: true } }) : null;
@@ -120,7 +119,7 @@ export class LubBayStockStatus {
       // Held in the base measure already (12 L on a 12X1L carton); `size` lets a page show packs too.
       const key = batch.itemUnit.id;
       const entry = items.get(key) ?? {
-        item: presentItem(batch.item), unit: { ...batch.itemUnit.unit, itemUnitId: batch.itemUnit.id }, size: Number(batch.itemUnit.factorialValue), opening: 0, in: 0, out: 0, sold: 0, adjust: 0, returned: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
+        item: presentItem(batch.item), unit: { ...batch.itemUnit.unit, itemUnitId: batch.itemUnit.id }, size: 1 /* the pack is a label only */, opening: 0, in: 0, out: 0, sold: 0, adjust: 0, returned: 0, closing: 0, valuation: 0, hasCost: true, batches: [],
       };
       entry.opening += c.opening; entry.in += c.in; entry.out += c.out; entry.sold += c.sold;
       entry.adjust += c.adjust; entry.returned += c.returned; entry.closing += closing;
@@ -159,25 +158,18 @@ export class LubBayStockStatus {
         ? sellingPricesOf(this.db, siteId, unitIds).then((map) => new Map([...map].map(([id, row]) => [id, Number(row.price)])))
         : orderSellingPricesOf(this.db, unitIds),
     ]);
-    const pack = (n: number, size: number) => (inPacks ? round(n / (size || 1)) : n);
-    const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...base }) => {
-      const size = base.size || 1;
-      // Valuation is worked out in the base measure below; only what is shown changes.
-      const row = !inPacks ? base : {
-        ...base,
-        opening: pack(base.opening, size), in: pack(base.in, size), out: pack(base.out, size), sold: pack(base.sold, size),
-        adjust: pack(base.adjust, size), returned: pack(base.returned, size), closing: pack(base.closing, size),
-        batches: base.batches.map((b) => ({ ...b, closing: pack(b.closing, size), unitCost: b.unitCost === null ? null : Math.round(b.unitCost * size * 10000) / 10000 })),
-      };
+    const priced = rows.map(({ unit: { itemUnitId, ...unit }, ...row }) => {
+      const size = row.size || 1;
+      const perLitre = (price: number | null) => (price === null || !litrePrices ? price : Math.round((price / size) * 10000) / 10000);
       const purchasePrice = purchase.get(itemUnitId) ?? null;
       // Valued at the P.Price (Order Pricing, or the site's own), per litre / piece as the balance is held;
       // the batches' own cost only where no P.Price is set (old batches carried a placeholder cost).
-      const valuation = purchasePrice === null ? base.valuation : round(Math.max(base.closing, 0) * (purchasePrice / size));
+      const valuation = purchasePrice === null ? row.valuation : round(Math.max(row.closing, 0) * (purchasePrice / size));
       return {
         // The pack's own id goes with it: the drawer asks for its movements by it.
         ...row, unit: { ...unit, itemUnitId }, valuation, hasCost: purchasePrice !== null || row.hasCost,
-        purchasePrice,
-        sellingPrice: selling.get(itemUnitId) ?? null,
+        purchasePrice: perLitre(purchasePrice),
+        sellingPrice: perLitre(selling.get(itemUnitId) ?? null),
         // Every movement in two columns, so a row reads Opening + In − Out = Balance: returns go
         // into central and off a site; a count's net difference is an in when up, an out when down.
         totalIn: round(row.in + (siteId ? 0 : row.returned) + Math.max(row.adjust, 0)),

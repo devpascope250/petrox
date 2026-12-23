@@ -267,6 +267,9 @@ model Client {
   /// Whether this client may earn a subsidy at all. The car at the pump must
   /// be allowed one too, so both flags have to be on.
   subsidyAllowed      Boolean                @default(false)
+  /// May take LubBay products and services on credit (old allow_bayselling): a bay
+  /// sale that leaves anything unpaid must name a client with this on.
+  bayCreditAllowed    Boolean                @default(false)
   /// Postpay terms: how far its Postpay cards may spend before they lock (old limitation_amount).
   creditLimit         Decimal?               @db.Decimal(18, 2)
   /// An approved invoice is due this many days after it is issued (old payment_days).
@@ -3801,7 +3804,7 @@ model LubBayReceiptLine {
   /// The unit it was counted in (a carton, a bottle) and its factor then.
   itemUnitId     String
   itemUnit       ItemUnit      @relation("LubBayReceiptLineUnit", fields: [itemUnitId], references: [id])
-  quantity       Decimal       @db.Decimal(18, 2)
+  quantity       Decimal       @db.Decimal(18, 6)
   factor         Int
   /// `quantity × factor`: what the batch holds, in the base measure, on
   /// `itemUnit` (the pack typed).
@@ -3932,12 +3935,12 @@ model LubBayTransferLine {
   item             Item                       @relation("LubBayTransferLineItem", fields: [itemId], references: [id])
   itemUnitId       String
   itemUnit         ItemUnit                   @relation("LubBayTransferLineUnit", fields: [itemUnitId], references: [id])
-  quantity         Decimal                    @db.Decimal(18, 2)
+  quantity         Decimal                    @db.Decimal(18, 6)
   factor           Int
   /// `quantity × factor`: what is picked and moved, in the base measure, on `itemUnit`.
   baseQuantity     Decimal                    @db.Decimal(18, 2)
   /// What arrived, in `itemUnit` (packs, as typed). Empty until received.
-  receivedQuantity Decimal?                   @db.Decimal(18, 2)
+  receivedQuantity Decimal?                   @db.Decimal(18, 6)
   picks            LubBayTransferPick[]
   returnLines      LubBayTransferReturnLine[]
 
@@ -4110,7 +4113,7 @@ model LubBayAdjustment {
   itemUnit       ItemUnit              @relation("LubBayAdjustmentUnit", fields: [itemUnitId], references: [id])
   direction      LubBayAdjustDirection
   /// In packs, as typed.
-  quantity       Decimal               @db.Decimal(18, 2)
+  quantity       Decimal               @db.Decimal(18, 6)
   factor         Int
   /// quantity × factor: the base measure the ledger holds.
   baseQuantity   Decimal               @db.Decimal(18, 2)
@@ -4460,14 +4463,14 @@ model LubBayTransferReturnLine {
   itemUnitId       String
   itemUnit         ItemUnit                   @relation("LubBayReturnLineUnit", fields: [itemUnitId], references: [id])
   /// In `itemUnit` (packs), as typed.
-  quantity         Decimal                    @db.Decimal(18, 2)
+  quantity         Decimal                    @db.Decimal(18, 6)
   factor           Int
   /// `quantity × factor`: what leaves the site, in the base measure.
   baseQuantity     Decimal                    @db.Decimal(18, 2)
   /// This line's own reason, when it differs from the return's.
   reason           String?                    @db.Text
   /// What reached central, in packs. Empty until received.
-  receivedQuantity Decimal?                   @db.Decimal(18, 2)
+  receivedQuantity Decimal?                   @db.Decimal(18, 6)
   picks            LubBayTransferReturnPick[]
 
   @@index([returnId])
@@ -4545,10 +4548,10 @@ model LubBayRequisitionLine {
   itemUnitId       String
   itemUnit         ItemUnit          @relation("LubBayRequisitionLineUnit", fields: [itemUnitId], references: [id])
   /// What the site asked for, in packs.
-  quantity         Decimal           @db.Decimal(18, 2)
+  quantity         Decimal           @db.Decimal(18, 6)
   factor           Int
   /// What the approver approved, in packs: what the transfer sends. 0 drops the line. Empty until decided.
-  approvedQuantity Decimal?          @db.Decimal(18, 2)
+  approvedQuantity Decimal?          @db.Decimal(18, 6)
   /// Why the approved quantity differs from the asked one. Required when it does.
   changeReason     String?           @db.Text
 

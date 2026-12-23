@@ -90,11 +90,12 @@ export class LubBayAdjustments {
     const place = await this.placeFor(actor, body.siteId, true);
     const unit = await this.db.itemUnit.findUnique({
       where: { id: body.itemUnitId },
-      select: { id: true, itemId: true, factorialValue: true, unit: { select: { code: true } }, item: { select: { name: true, isService: true } } },
+      select: { id: true, itemId: true, factorialValue: true, unit: { select: { code: true } }, item: { select: { name: true, isService: true, baseUnit: { select: { code: true } } } } },
     });
     if (!unit) throw new NotFoundError("Item unit");
     if (unit.item.isService) throw new BusinessError("LUBBAY_ADJUST_SERVICE", "A service holds no stock");
-    const factor = Number(unit.factorialValue) || 1;
+    // Since 2026-12-23 quantities and prices are recorded as typed (litres, pieces, kg); the pack (12X1L) is only a label: no factor.
+    const factor = 1;
     const base = D(body.quantity).mul(factor).toDecimalPlaces(2);
     if (base.lte(0)) throw new BusinessError("LUBBAY_ADJUST_ZERO", "The quantity is too small");
     if (body.direction === "out" && (body.unitCost !== null || body.expirationDate || body.lotNumber)) {
@@ -113,7 +114,7 @@ export class LubBayAdjustments {
         }
         const made = await tx.lubBayAdjustment.create({
           data: {
-            adjustmentNo, siteId: place.siteId, itemId: unit.itemId, itemUnitId: unit.id, direction: "in", quantity: D(body.quantity), factor, baseQuantity: base,
+            adjustmentNo, siteId: place.siteId, itemId: unit.itemId, itemUnitId: unit.id, direction: "in", quantity: D(body.quantity).toDecimalPlaces(6), factor, baseQuantity: base,
             unitCost: perBase === null ? null : perBase.mul(factor).toDecimalPlaces(2), expirationDate: body.expirationDate, lotNumber: body.lotNumber,
             reason: body.reason, createdBy: actor.userId,
           },
@@ -133,8 +134,8 @@ export class LubBayAdjustments {
       }
       const { picks, left } = await takeUnit(tx, place, unit.id, base);
       if (left.gt(0)) {
-        const held = base.sub(left).div(factor);
-        throw new BusinessError("LUBBAY_ADJUST_SHORT", `${place.name} holds only ${round(Number(held))} ${unit.unit.code} of ${unit.item.name}: take off no more than that`);
+        const held = base.sub(left);
+        throw new BusinessError("LUBBAY_ADJUST_SHORT", `${place.name} holds only ${round(Number(held))} ${unit.item.baseUnit?.code ?? "L"} of ${unit.item.name} (${unit.unit.code}): take off no more than that`);
       }
       const costs = await tx.lubBayBatch.findMany({ where: { id: { in: picks.map((p) => p.batchId) } }, select: { id: true, unitCost: true } });
       const costOf = new Map(costs.map((c) => [c.id, c.unitCost]));
@@ -142,7 +143,7 @@ export class LubBayAdjustments {
       const worth = picks.reduce((t, p) => t.add(p.quantity.mul(costOf.get(p.batchId) ?? 0)), D(0));
       const made = await tx.lubBayAdjustment.create({
         data: {
-          adjustmentNo, siteId: place.siteId, itemId: unit.itemId, itemUnitId: unit.id, direction: "out", quantity: D(body.quantity), factor, baseQuantity: base,
+          adjustmentNo, siteId: place.siteId, itemId: unit.itemId, itemUnitId: unit.id, direction: "out", quantity: D(body.quantity).toDecimalPlaces(6), factor, baseQuantity: base,
           unitCost: known ? worth.div(body.quantity).toDecimalPlaces(2) : null, reason: body.reason, createdBy: actor.userId,
         },
         select: { id: true },
@@ -184,9 +185,10 @@ export class LubBayAdjustments {
    */
   async movements(query: z.infer<typeof movementsQuerySchema>, actor: AuthUser) {
     const place = await this.placeFor(actor, query.siteId, false);
-    const unit = await this.db.itemUnit.findUnique({ where: { id: query.itemUnitId }, select: { id: true, factorialValue: true, unit: { select: { code: true } }, item: { select: { name: true } } } });
+    const unit = await this.db.itemUnit.findUnique({ where: { id: query.itemUnitId }, select: { id: true, factorialValue: true, unit: { select: { code: true } }, item: { select: { name: true, baseUnit: { select: { code: true } } } } } });
     if (!unit) throw new NotFoundError("Item unit");
-    const size = Number(unit.factorialValue) || 1;
+    // Since 2026-12-23 quantities and prices are recorded as typed (litres, pieces, kg); the pack (12X1L) is only a label: no factor.
+    const size = 1;
     const where: Prisma.LubBayStockMoveWhereInput = {
       ...(place.siteId ? { level: "site", siteId: place.siteId } : { level: "central" }),
       batch: { itemUnitId: unit.id },
@@ -206,7 +208,8 @@ export class LubBayAdjustments {
       }),
     ]);
     if (moves.length > 5000) throw new BusinessError("LUBBAY_MOVES_TOO_MANY", "More than 5,000 movements in these days: choose a shorter period");
-    const packs = (n: number) => round(n / size);
+    // In litres (pieces), as the ledger holds it.
+    const packs = (n: number) => round(n);
     const opening = packs(Number(before._sum.quantity ?? 0));
     let balance = Number(before._sum.quantity ?? 0);
     const rows = moves.map((m) => {
@@ -229,7 +232,7 @@ export class LubBayAdjustments {
       };
     });
     return {
-      place: { siteId: place.siteId, name: place.name }, unit: { code: unit.unit.code, size, item: unit.item.name },
+      place: { siteId: place.siteId, name: place.name }, unit: { code: unit.unit.code, size, item: unit.item.name, baseCode: unit.item.baseUnit?.code ?? "L" },
       opening, in: round(rows.reduce((t, r) => t + r.in, 0)), out: round(rows.reduce((t, r) => t + r.out, 0)), closing: packs(balance), moves: rows,
     };
   }

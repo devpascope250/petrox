@@ -47,6 +47,9 @@ const NOTICE = "lubbay.requisition";
  *
  * Nothing is held for it: central's stock is checked again when the transfer is made and approved.
  */
+/** Litres (pieces) to 2 decimals, for messages. */
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 export class LubBayRequisitions {
   constructor(private db: PrismaClient) {}
 
@@ -95,7 +98,7 @@ export class LubBayRequisitions {
     const rows = [];
     for (const { itemUnits, ...item } of items) {
       const units = itemUnits
-        .map((unit) => ({ ...unit, centralOnHand: Math.round(((onHand.get(unit.id) ?? 0) / (unit.factorialValue || 1)) * 100) / 100 }))
+        .map((unit) => ({ ...unit, centralOnHand: Math.round((onHand.get(unit.id) ?? 0) * 100) / 100 })) // in litres (pieces)
         .filter((unit) => unit.centralOnHand > 0);
       if (units.length && (await siteSells(this.db, siteId, item.id))) rows.push({ ...presentItem(item), units });
     }
@@ -124,7 +127,7 @@ export class LubBayRequisitions {
       const have = D(held.find((row) => row.itemUnitId === line.itemUnitId)?._sum.onHand ?? 0);
       if (have.lessThan(line.baseQuantity)) {
         throw new BusinessError("LUBBAY_SHORT",
-          `Central holds ${have.div(line.factor).toDecimalPlaces(2).toString()} ${line.unitCode} of ${line.name}; ${line.quantity.toString()} was asked`);
+          `Central holds ${have.toDecimalPlaces(2).toString()} ${line.baseCode} of ${line.name} (${line.unitCode}); ${line.baseQuantity.toString()} ${line.baseCode} was asked`);
       }
     }
     return { site, lines: lines.map((line) => ({ itemId: line.itemId, itemUnitId: line.itemUnitId, quantity: line.quantity, factor: line.factor })) };
@@ -178,7 +181,7 @@ export class LubBayRequisitions {
         if (!typed) throw new BusinessError("LUBBAY_REQUISITION_INCOMPLETE", `Decide ${line.item.name} (${line.itemUnit.unit.code})`);
         const changed = typed.approvedQuantity !== line.quantity;
         if (changed && !typed.changeReason) {
-          throw new BusinessError("LUBBAY_REQUISITION_REASON", `${line.item.name}: ${line.quantity} was asked; say why ${typed.approvedQuantity} is approved`);
+          throw new BusinessError("LUBBAY_REQUISITION_REASON", `${line.item.name}: ${round2(Number(line.quantity) * line.factor)} ${line.item.baseUnit?.code ?? "L"} was asked; say why ${round2(typed.approvedQuantity * line.factor)} is approved`);
         }
         if (typed.approvedQuantity > 0) any = true;
         await tx.lubBayRequisitionLine.update({
