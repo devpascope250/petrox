@@ -25,6 +25,7 @@ import {
   stockTransactionSchema,
 } from "./central-stock.schema.js";
 import { storeUpload } from "../../utils/upload-store.js";
+import { BusinessError, NotFoundError } from "../../utils/errors.js";
 const routes: FastifyPluginAsync = async (app) => {
   const service = new CentralStockService(new CentralStockRepository(app.prisma), app.config);
   // The client raises a clearance here rather than on `/stock-clearances`, so
@@ -163,6 +164,46 @@ const routes: FastifyPluginAsync = async (app) => {
           createdBy: request.contextUser?.userId,
         })),
       );
+    },
+  );
+  /*
+   * Adds the supporting document to a receipt recorded without one. Only
+   * while it has none: a document already on file stays as it was, so this
+   * can fill a gap but never swap the paper a receipt was accepted on.
+   */
+  app.post(
+    "/:id/document",
+    {
+      preHandler: [
+        app.authenticate,
+        app.authorize("central.stock.edit", "central.stock.manage"),
+      ],
+    },
+    async (request, reply) => {
+      const { id } = parseInput(idParamsSchema, request.params);
+      const stock = await app.prisma.centralStock.findUnique({
+        where: { id },
+        select: { id: true, supportingDocUrl: true },
+      });
+      if (!stock) throw new NotFoundError("Central stock receipt");
+      if (stock.supportingDocUrl) {
+        throw new BusinessError("DOCUMENT_ALREADY_ATTACHED", "This receipt already has its supporting document");
+      }
+      if (!request.isMultipart()) {
+        throw new BusinessError("DOCUMENT_REQUIRED", "Choose the supporting document to upload");
+      }
+      const fields = await parseReconciliationMultipart(request);
+      const url = typeof fields.supportingDocUrl === "string" ? fields.supportingDocUrl : "";
+      if (!url) throw new BusinessError("DOCUMENT_REQUIRED", "Choose the supporting document to upload");
+      // Conditional, so two uploads at once cannot both land on one receipt.
+      const updated = await app.prisma.centralStock.updateMany({
+        where: { id, OR: [{ supportingDocUrl: null }, { supportingDocUrl: "" }] },
+        data: { supportingDocUrl: url },
+      });
+      if (updated.count === 0) {
+        throw new BusinessError("DOCUMENT_ALREADY_ATTACHED", "This receipt already has its supporting document");
+      }
+      return created(reply, { id, supportingDocUrl: url });
     },
   );
 };
