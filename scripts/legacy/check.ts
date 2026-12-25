@@ -16,9 +16,13 @@
  * 2b. Payments and services (phase 9): per site and day, the takings per payment mode, the
  *    services, and how the migrated bay sales were paid, against the old rows.
  * 3. What was not carried: every step report's rejected rows, by reason.
+ * 4. Supply chain trips: every nomination and loading order carries its own copy of the
+ *    rig and driver (`rig*` columns, filled by `pnpm trips:rig-snapshot --apply`, which
+ *    legacy:all and legacy:topup run last). One without it would change when a truck or
+ *    driver is edited.
  *
  * Prints a summary and writes scripts/legacy/reports/check.json with every
- * difference. Exits 1 when stock or a card balance does not match.
+ * difference. Exits 1 when stock or a card balance does not match, or a trip has no rig copy.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -219,6 +223,17 @@ let failed = false;
     for (const [reason, n] of Object.entries(x.reasons).sort((a, b) => b[1] - a[1]).slice(0, 3)) console.log(`      ${n} × ${reason}`);
   }
   report.rejected = steps;
+}
+
+// ── 4. Supply chain trips keep the rig they were raised with ──
+{
+  const [n, l] = await Promise.all([
+    db.nomination.count({ where: { rigPlate: null } }),
+    db.loadingOrder.count({ where: { rigPlate: null } }),
+  ]);
+  console.log(`Trips without their rig copy: ${n} nomination(s), ${l} loading order(s)${n + l ? " — run pnpm trips:rig-snapshot --apply" : " — none"}`);
+  report.tripsWithoutRig = { nominations: n, loadingOrders: l };
+  if (n + l) failed = true;
 }
 
 fs.writeFileSync(path.join(import.meta.dirname, "reports", "check.json"), JSON.stringify(report, null, 1));
