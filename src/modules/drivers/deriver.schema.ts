@@ -26,6 +26,8 @@ export const driverListQuerySchema = paginationQuerySchema.extend({
   search: z.string().trim().max(80).optional(),
   /** Active, inactive, or — left out — both. Also a page's filter, for the same reason. */
   status: z.enum(["active", "inactive"]).optional(),
+  /** Only the drivers of this transporter. */
+  transporterId: uuidSchema.optional(),
 });
 
 export type DriverListQuery = z.infer<typeof driverListQuerySchema>;

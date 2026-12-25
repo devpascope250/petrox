@@ -13,7 +13,7 @@ export class DriverRepository {
    * nominations enforce — so a form can show the space left before submitting.
    */
   async list(query: DriverListQuery) {
-    const where = this.matching(query.search, query.status);
+    const where = this.matching(query.search, query.status, query.transporterId);
     const [drivers, total] = await this.db.$transaction([
       this.db.driver.findMany({
       where,
@@ -136,10 +136,11 @@ export class DriverRepository {
    * MySQL compares these columns case-insensitively by its own collation, so
    * no `mode` is needed (and Prisma's MySQL connector does not take one).
    */
-  private matching(search?: string, status?: "active" | "inactive"): Prisma.DriverWhereInput {
+  private matching(search?: string, status?: "active" | "inactive", transporterId?: string): Prisma.DriverWhereInput {
     const term = search?.trim();
     return {
       ...(status ? { status } : {}),
+      ...(transporterId ? { transporterId } : {}),
       ...(term
         ? {
             OR: [
