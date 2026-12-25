@@ -1,4 +1,5 @@
 import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
+import { RIG_SNAPSHOT_SELECT, copiedRigSearch } from "../../shared/trips/rig-snapshot.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -32,6 +33,8 @@ const locationSelect = {
   nomination: {
     select: {
       id: true,
+      // The trip's own copy of the rig, laid over `driverVehicle` above.
+      ...RIG_SNAPSHOT_SELECT,
       destination: true,
       ambQuantity: true,
       expectedLoadingDate: true,
@@ -62,6 +65,7 @@ export class VehicleLocationRepository {
         ? {
             OR: [
               ...rigSearch(search, (vechile) => ({ driverVehicle: { vechile } })),
+              ...copiedRigSearch(search).map((nomination) => ({ nomination })),
               { driverVehicle: { driver: { names: { contains: search } } } },
               { parking: { name: { contains: search } } },
             ],

@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, overlayRig } from "../../shared/trips/rig-snapshot.js";
 import { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { NotFoundError } from "../../utils/errors.js";
 
@@ -145,7 +146,7 @@ export class OrderReportRepository {
                         ambQuantity: true,
                         expectedLoadingDate: true,
                         createdAt: true,
-                        driverVehicle: {
+                        ...RIG_SNAPSHOT_SELECT, driverVehicle: {
                           select: {
                             driver: {
                               select: { id: true, names: true, phone: true, passport: true, lisence: true },
@@ -211,6 +212,8 @@ export class OrderReportRepository {
         },
       },
     });
+    // Each trip as it was raised, not today's truck — see rig-snapshot.ts.
+    overlayRig(order);
     // A missing order is a 404, not a successful answer carrying nothing: a
     // caller handed `{ success: true, data: null }` can only sit and wait.
     if (!order) throw new NotFoundError("Order");

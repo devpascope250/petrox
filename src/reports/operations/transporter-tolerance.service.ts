@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, copiedTransporterWhere, overlayRig } from "../../shared/trips/rig-snapshot.js";
 import { sortedBy, sortRowsBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/index.js";
@@ -45,7 +46,7 @@ const tripSelect = {
       nomination: {
         select: {
           id: true, destination: true, expectedLoadingDate: true,
-          driverVehicle: {
+          ...RIG_SNAPSHOT_SELECT, driverVehicle: {
             select: {
               driver: { select: { id: true, names: true } },
               vechile: {
@@ -99,10 +100,13 @@ export class TransporterToleranceService {
   constructor(private db: PrismaClient) {}
 
   private where(query: TransporterToleranceReportSchema): Prisma.CentralStockWhereInput {
-    const vehicle = {
-      ...(query.transporterId ? { transporterId: query.transporterId } : {}),
-      ...(query.vehicleId ? { id: query.vehicleId } : {}),
-    };
+    // The transporter the trip ran for as copied when it was raised, not the
+    // truck's transporter today; the truck itself is the pairing's, which an
+    // edit never moves.
+    const trip: Prisma.NominationWhereInput[] = [
+      ...(query.transporterId ? [copiedTransporterWhere(query.transporterId)] : []),
+      ...(query.vehicleId ? [{ driverVehicle: { vehicleId: query.vehicleId } }] : []),
+    ];
     return {
       ...(query.itemId ? { itemId: query.itemId } : {}),
       ...(query.deportId ? { deportId: query.deportId } : {}),
@@ -121,14 +125,14 @@ export class TransporterToleranceService {
       // see `receiptWindow`. A statement sent to a transporter has to cover
       // the trips they actually ran in those weeks.
       ...receiptWindow(query.startDate, query.endDate),
-      ...(Object.keys(vehicle).length
-        ? { t1Validation: { nomination: { driverVehicle: { vechile: vehicle } } } }
-        : {}),
+      ...(trip.length ? { t1Validation: { nomination: { AND: trip } } } : {}),
     };
   }
 
   /** One trip's figures, judged by the allowance it carried that day. */
   private present(trip: ImportedTrip) {
+    // The trip's own copy of rig, driver and transporter — see rig-snapshot.ts.
+    overlayRig(trip);
     const vehicle = trip.t1Validation.nomination.driverVehicle.vechile;
     const driver = trip.t1Validation.nomination.driverVehicle.driver;
     /*

@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, overlayRig } from "../../shared/trips/rig-snapshot.js";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginatedData, paginationArgs } from "../../shared/pagination/pagination.js";
@@ -48,7 +49,7 @@ const rowSelect = {
           loadingOrder: {
             select: {
               id: true,
-              dVehicle: { select: { vechile: { select: { platNumber: true, trailerNumber: true } }, driver: { select: { names: true, phone: true } } } },
+              ...RIG_SNAPSHOT_SELECT, dVehicle: { select: { vechile: { select: { platNumber: true, trailerNumber: true } }, driver: { select: { names: true, phone: true } } } },
             },
           },
         },
@@ -105,6 +106,7 @@ export class CentralStockSales {
           { client: { name: { contains: s } } }, { supplier: { name: { contains: s } } },
         ] } } } } } },
         { draw: { is: { loadedOrders: { some: { loadingOrder: { dVehicle: { vechile: { platNumber: { contains: s } } } } } } } } },
+        { draw: { is: { loadedOrders: { some: { loadingOrder: { rigPlate: { contains: s } } } } } } },
       ] });
     }
     return { AND: and };
@@ -152,6 +154,8 @@ export class CentralStockSales {
       // Totals over everything filtered, not just the page.
       this.db.stockTransaction.findMany({ where, select: { type: true, quantity: true, draw: movementContextSelect.draw, centralStock: { select: { ...movementContextSelect.centralStock.select, item: { select: { id: true, name: true } } } } } }),
     ]);
+    // Each trip as it was raised, not today's truck — see rig-snapshot.ts.
+    overlayRig(rows);
     const byItem = new Map<string, { item: string; quantity: number; count: number }>();
     const byAction = new Map<string, { action: string; label: string; quantity: number; count: number }>();
     for (const r of all) {

@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, copiedRigSearch } from "../../shared/trips/rig-snapshot.js";
 import { tripWhere } from "../nominations/trip-filters.js";
 import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
@@ -51,7 +52,7 @@ export class T1ValidationRepository {
              * product and a quantity do not say which lorry — a plate and
              * trailer do (`rigName`).
              */
-            driverVehicle: {
+            ...RIG_SNAPSHOT_SELECT, driverVehicle: {
               select: {
                 vechile: {
                   select: { id: true, platNumber: true, trailerNumber: true, truckNumber: true },
@@ -124,6 +125,7 @@ export class T1ValidationRepository {
               // The rig, by either half or by the written pair.
               ...rigSearch(term, (vechile) => ({
                 nomination: { driverVehicle: { vechile } } })),
+              ...copiedRigSearch(term).map((nomination) => ({ nomination })),
               // The ship it came off, and its bill of lading — two relations
               // down, through the batches the trip loaded from.
               { nomination: { nominationVessels: { some: {
@@ -196,7 +198,7 @@ export class T1ValidationRepository {
              * the list carries them rather than making the page fetch a
              * nomination for each of its rows.
              */
-            driverVehicle: {
+            ...RIG_SNAPSHOT_SELECT, driverVehicle: {
               select: {
                 id: true,
                 driver: {
@@ -616,6 +618,7 @@ export class T1RaiseRepository {
               { destination: { contains: term } },
               { driverVehicle: { driver: { names: { contains: term } } } },
               ...rigSearch(term, (vechile) => ({ driverVehicle: { vechile } })),
+              ...copiedRigSearch(term),
               { nominationVessels: { some: { stock: { cargo: { vesselName: { contains: term } } } } } },
               { nominationVessels: { some: { stock: { cargo: { blRef: { contains: term } } } } } },
               { nominationVessels: { some: { stock: { cargo: { order: { orderCode: { contains: term } } } } } } },
@@ -634,7 +637,7 @@ export class T1RaiseRepository {
           destination: true,
           expectedLoadingDate: true,
           createdAt: true,
-          driverVehicle: {
+          ...RIG_SNAPSHOT_SELECT, driverVehicle: {
             select: {
               id: true,
               driver: { select: { id: true, names: true, phone: true, lisence: true, passport: true } },

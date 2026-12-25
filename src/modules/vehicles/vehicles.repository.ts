@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
-import { ConflictError, NotFoundError } from "../../utils/errors.js";
+import { BusinessError, ConflictError, NotFoundError } from "../../utils/errors.js";
 import { CreateVehicleSchema, VehicleListQuery } from "./vehicles.schema.js";
 import { rigName, rigSearch } from "../../shared/search/index.js";
 
@@ -96,13 +96,32 @@ export class VehicleRepository {
   }
 
   async update(id: string, data: CreateVehicleSchema) {
-    if (!(await this.find(id))) throw new NotFoundError();
+    const vehicle = await this.find(id);
+    if (!vehicle) throw new NotFoundError();
+    // The truck and its driver work for one transporter. Moving the truck
+    // ends its pairing with the old transporter's driver — past trips keep
+    // it, with their own copy of the rig — unless it is out on a loading order.
+    const split = vehicle.transporterId === data.transporterId ? [] : await this.db.driverVehicles.findMany({
+      where: { vehicleId: id, status: { not: "inactive" }, driver: { transporterId: { not: data.transporterId } } },
+      select: { id: true, status: true, driver: { select: { names: true } } },
+    });
+    const busy = split.find((pairing) => pairing.status === "occupied");
+    if (busy) {
+      throw new BusinessError("VEHICLE_ON_LOADING_ORDER",
+        `This truck is on a pending loading order with ${busy.driver.names}; finish or cancel it before moving the truck to another transporter.`);
+    }
     await this.assertRigFree(data, id);
-    return await this.db.vehicle.update({
-      where: { id: id },
-      data: {
-        ...data
-      },
+    // One step: a refused edit must not leave the pairing ended.
+    return await this.db.$transaction(async (tx) => {
+      if (split.length) {
+        await tx.driverVehicles.updateMany({ where: { id: { in: split.map((p) => p.id) } }, data: { status: "inactive" } });
+      }
+      return await tx.vehicle.update({
+        where: { id: id },
+        data: {
+          ...data
+        },
+      });
     });
   }
 

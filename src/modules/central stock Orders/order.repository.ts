@@ -1,4 +1,5 @@
 import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
+import { RIG_SNAPSHOT_SELECT, copiedRigSearch, rigSnapshotOf } from "../../shared/trips/rig-snapshot.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { CentralOrderStatus, Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
@@ -126,7 +127,7 @@ export class CentralStockOrderRepository {
           loadingOrder: { select: {
             id: true, totalQuantity: true, authoriserCount: true, status: true, authorizationStatus: true,
             createdAt: true, updatedAt: true,
-            dVehicle: { select: {
+            ...RIG_SNAPSHOT_SELECT, dVehicle: { select: {
               id: true, status: true,
               driver: { select: { id: true, names: true, phone: true, lisence: true, passport: true } },
               vechile: { select: { id: true, platNumber: true, truckNumber: true, trailerNumber: true,
@@ -280,6 +281,7 @@ export class CentralStockOrderRepository {
     if (term) {
       and.push({ OR: [
         ...rigSearch(term, (vechile) => ({ dVehicle: { vechile } })),
+        ...copiedRigSearch(term),
         { dVehicle: { driver: { names: { contains: term } } } },
         { loadedOrders: { some: { order: { centralStock: { item: { name: { contains: term } } } } } } },
         { loadedOrders: { some: { order: { site: { name: { contains: term } } } } } },
@@ -398,7 +400,7 @@ export class CentralStockOrderRepository {
               } },
             } },
           } },
-          dVehicle: { select: {
+          ...RIG_SNAPSHOT_SELECT, dVehicle: { select: {
             id: true,
             driver: { select: { id: true, names: true, phone: true } },
             vechile: { select: { id: true, platNumber: true, truckNumber: true, trailerNumber: true } },
@@ -695,6 +697,8 @@ export class CentralStockOrderRepository {
         data: {
           ...stamped(at),
           driverVehicleId: input.driverVehicleId,
+          // The rig and driver as they are now, kept with the load and its paper.
+          ...(await rigSnapshotOf(tx, input.driverVehicleId)),
           totalQuantity: requestedLoad,
           authoriserCount,
           loadedOrders: { create: carried.map((order) => ({

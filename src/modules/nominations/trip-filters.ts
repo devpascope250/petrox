@@ -1,3 +1,4 @@
+import { copiedTransporterWhere } from "../../shared/trips/rig-snapshot.js";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { uuidSchema } from "../../shared/validation/primitives.js";
@@ -32,7 +33,8 @@ export function tripWhere(f: TripFilter): Prisma.NominationWhereInput[] {
   };
   // One `some`, so product, vessel and depot must hold on the same batch.
   if (Object.keys(batch).length) and.push({ nominationVessels: { some: { stock: batch } } });
-  if (f.transporterId) and.push({ driverVehicle: { vechile: { transporterId: f.transporterId } } });
+  // The transporter the trip ran for, as copied when it was raised.
+  if (f.transporterId) and.push(copiedTransporterWhere(f.transporterId));
   if (f.vehicleId) and.push({ driverVehicle: { vehicleId: f.vehicleId } });
   if (f.driverId) and.push({ driverVehicle: { driverId: f.driverId } });
   if (f.destination) and.push({ destination: f.destination });
@@ -45,7 +47,11 @@ export async function tripFilterOptions(db: PrismaClient) {
     db.item.findMany({ where: { stock: { some: { nominationVessels: { some: {} } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.cargo.findMany({ where: { stocks: { some: { nominationVessels: { some: {} } } } }, select: { id: true, vesselName: true, blRef: true }, orderBy: { createdAt: "desc" } }),
     db.deport.findMany({ where: { stocks: { some: { nominationVessels: { some: {} } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
-    db.transporter.findMany({ where: { vehicles: { some: { drivers: { some: { nominations: { some: {} } } } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    // Transporters trips ran for as copied, plus those behind trips not yet copied.
+    db.transporter.findMany({ where: { OR: [
+      { id: { in: (await db.nomination.findMany({ where: { rigTransporterId: { not: null } }, distinct: ["rigTransporterId"], select: { rigTransporterId: true } })).map((n) => n.rigTransporterId!) } },
+      { vehicles: { some: { drivers: { some: { nominations: { some: { rigTransporterId: null } } } } } } },
+    ] }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.vehicle.findMany({ where: { drivers: { some: { nominations: { some: {} } } } }, select: { id: true, platNumber: true, trailerNumber: true }, orderBy: { platNumber: "asc" } }),
     db.driver.findMany({ where: { vehicles: { some: { nominations: { some: {} } } } }, select: { id: true, names: true }, orderBy: { names: "asc" } }),
     db.nomination.findMany({ distinct: ["destination"], select: { destination: true }, orderBy: { destination: "asc" } }),

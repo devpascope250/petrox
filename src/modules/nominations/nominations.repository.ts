@@ -2,6 +2,7 @@ import { tripWhere } from "./trip-filters.js";
 import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import { RIG_SNAPSHOT_SELECT, copiedRigSearch, rigSnapshotOf } from "../../shared/trips/rig-snapshot.js";
 import { paginationArgs } from "../../shared/pagination/index.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { furthestStage, recordStage } from "./nomination-stage.js";
@@ -76,6 +77,8 @@ const nominationSelect = {
   createdAt: true,
   updatedAt: true,
   nominationVessels: vesselsSelect,
+  // Laid over `driverVehicle` on the way out — see rig-snapshot.ts.
+  ...RIG_SNAPSHOT_SELECT,
   driverVehicle: driverVehicleSelect,
   // Whether customs validation has been raised. A PFI invoices the cargo, not
   // the trip, so there is no PFI count here any more.
@@ -173,6 +176,8 @@ export class NominationRepository {
                 // Plate, trailer, body number — and `RAB123F/TR-884` as the
                 // one rig it names, which is how a loading list writes it.
                 ...rigSearch(term, (vechile) => ({ driverVehicle: { vechile } })),
+                // …and as the trip ran, under the copy taken when it was raised.
+                ...copiedRigSearch(term),
                 // The ship it came in on, through the batch it loads from.
                 { nominationVessels: { some: { stock: { cargo: { vesselName: { contains: term } } } } } },
                 { nominationVessels: { some: { stock: { cargo: { blRef: { contains: term } } } } } },
@@ -447,6 +452,8 @@ export class NominationRepository {
           ambQuantity: this.totalQuantity(data.vessels),
           expectedLoadingDate: data.expectedLoadingedDate,
           driverVehicleId: data.driverVehicleId,
+          // The rig and driver as they are now, kept with the trip.
+          ...(await rigSnapshotOf(tx, data.driverVehicleId)),
           nominationVessels: {
             create: data.vessels.map((vessel) => ({
               stockId: vessel.stockId,
@@ -470,8 +477,14 @@ export class NominationRepository {
   }
 
   async update(id: string, data: CreateNominationsSchema) {
-    if (!(await this.find(id))) throw new NotFoundError();
+    const existing = await this.find(id);
+    if (!existing) throw new NotFoundError();
     return await this.db.$transaction(async (tx) => {
+      // Copied again only when the trip moves to another truck or driver; the
+      // same pairing keeps the rig it was raised with.
+      const rig = existing.driverVehicleId === data.driverVehicleId && existing.rigPlate !== null
+        ? {}
+        : await rigSnapshotOf(tx, data.driverVehicleId);
       await this.assertSingleItem(tx, data.vessels);
       await this.assertStockLoadable(tx, data.vessels);
       // Its own current load is being replaced, so it is left out of the total.
@@ -486,6 +499,7 @@ export class NominationRepository {
           ambQuantity: this.totalQuantity(data.vessels),
           expectedLoadingDate: data.expectedLoadingedDate,
           driverVehicleId: data.driverVehicleId,
+          ...rig,
           nominationVessels: {
             create: data.vessels.map((vessel) => ({
               stockId: vessel.stockId,

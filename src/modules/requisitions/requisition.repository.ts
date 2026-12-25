@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT } from "../../shared/trips/rig-snapshot.js";
 import { backdatedAt, stamped } from "../../shared/dates/backdate.js";
 import { sortedBy } from "../../shared/pagination/sorting.js";
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
@@ -324,7 +325,7 @@ export class RequisitionRepository {
       select: {
         id: true, totalQuantity: true, status: true, authorizationStatus: true,
         authoriserCount: true, createdAt: true,
-        dVehicle: { select: {
+        ...RIG_SNAPSHOT_SELECT, dVehicle: { select: {
           vechile: { select: { platNumber: true, truckNumber: true } },
           driver: { select: { names: true, phone: true } },
         } },

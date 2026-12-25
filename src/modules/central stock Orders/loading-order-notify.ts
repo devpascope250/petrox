@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, overlayRig } from "../../shared/trips/rig-snapshot.js";
 import type { PrismaClient } from "../../../prisma/generated/prisma/client.js";
 import { emailService } from "../../utils/emailService.js";
 import { stepApprovers, stepCount, stepName } from "../approvals/approvals.js";
@@ -27,7 +28,7 @@ export async function notifyLoadingOrderAuthorizers(
       authorizationStatus: true,
       status: true,
       authorizers: { select: { id: true } },
-      dVehicle: {
+      ...RIG_SNAPSHOT_SELECT, dVehicle: {
         select: {
           driver: { select: { names: true } },
           vechile: { select: { platNumber: true } },
@@ -35,6 +36,8 @@ export async function notifyLoadingOrderAuthorizers(
       },
     },
   });
+  // Each trip as it was raised, not today's truck — see rig-snapshot.ts.
+  overlayRig(order);
   if (!order || order.status !== "pending" || order.authorizationStatus === "approved") return [];
   const required = stepCount(TYPE);
   const step = order.authorizers.length + 1;

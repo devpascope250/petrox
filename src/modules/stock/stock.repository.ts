@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, overlayRig } from "../../shared/trips/rig-snapshot.js";
 import type { PrismaClient, StockStatus } from "../../../prisma/generated/prisma/client.js";
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { CreateStockSchema, StockReportQuerySchema } from "./stock.schema.js";
@@ -90,7 +91,7 @@ export class StockRepository {
                 nominationVessels: {
                   select: { ambQuantity: true, stock: { select: { cargoId: true } } },
                 },
-                driverVehicle: {
+                ...RIG_SNAPSHOT_SELECT, driverVehicle: {
                   select: {
                     driver: {
                       select: {
@@ -118,6 +119,8 @@ export class StockRepository {
         },
       },
     });
+    // Each trip as it was raised, not today's truck — see rig-snapshot.ts.
+    overlayRig(stocks);
 
     const report = new Map<string, {
       item: typeof stocks[number]["item"];

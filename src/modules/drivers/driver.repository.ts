@@ -175,16 +175,35 @@ export class DriverRepository {
   }
 
   async update(id: string, data: CreateDriverSchema) {
-    if (!(await this.find(id))) throw new NotFoundError();
-    return await this.db.driver.update({
-      where: { id: id },
-      data: {
-        lisence: data.lisence,
-        passport: data.paassport,
-        names: data.names,
-        phone: data.phone,
-        transporterId: data.transporterId
-      },
+    const driver = await this.find(id);
+    if (!driver) throw new NotFoundError();
+    // A driver only drives his transporter's trucks. Moving him to another
+    // ends his pairing with this one's truck — his past trips keep it, with
+    // their own copy of the rig — unless that truck is out on a loading order.
+    const split = driver.transporterId === data.transporterId ? [] : await this.db.driverVehicles.findMany({
+      where: { driverId: id, status: { not: "inactive" }, vechile: { transporterId: { not: data.transporterId } } },
+      select: { id: true, status: true, vechile: { select: { platNumber: true, trailerNumber: true } } },
+    });
+    const busy = split.find((pairing) => pairing.status === "occupied");
+    if (busy) {
+      throw new BusinessError("DRIVER_ON_LOADING_ORDER",
+        `This driver is on a pending loading order with ${busy.vechile.platNumber}/${busy.vechile.trailerNumber}; finish or cancel it before moving the driver to another transporter.`);
+    }
+    // One step: a refused edit must not leave the pairing ended.
+    return await this.db.$transaction(async (tx) => {
+      if (split.length) {
+        await tx.driverVehicles.updateMany({ where: { id: { in: split.map((p) => p.id) } }, data: { status: "inactive" } });
+      }
+      return await tx.driver.update({
+        where: { id: id },
+        data: {
+          lisence: data.lisence,
+          passport: data.paassport,
+          names: data.names,
+          phone: data.phone,
+          transporterId: data.transporterId
+        },
+      });
     });
   }
 

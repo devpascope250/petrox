@@ -47,6 +47,7 @@ import PfiRoutes from "./modules/pfi/pfi.routes.js";
 import T1ValidationRoutes from "./modules/t1 validation/t1-validation.routes.js";
 import CentralStockRoutes from "./modules/central-stock/central-stock.routes.js";
 import CentralStockSalesRoutes from "./modules/central-stock/central-stock-sales.routes.js";
+import { overlayRig } from "./shared/trips/rig-snapshot.js";
 import StockClearanceRoutes from "./modules/stock clearance/clearance.routes.js";
 import ClearanceAgentRoutes from "./modules/stock clearance/agents/agent.routes.js";
 import ClearanceTaxRoutes from "./modules/stock clearance/taxes/tax.routes.js";
@@ -142,6 +143,8 @@ export async function buildApp(config: AppConfig, options: FastifyServerOptions 
   },
 });
   app.setErrorHandler(globalErrorHandler);
+  // A trip shows the rig and driver it was raised with, not today's — see rig-snapshot.ts.
+  app.addHook("preSerialization", async (_request, _reply, payload) => overlayRig(payload));
   app.get("/health", async () => success({ status: "ok" }));
   await app.register(authRoutes, { prefix: "/api/v1/auth" });
   await app.register(userRoutes, { prefix: "/api/v1/users" });

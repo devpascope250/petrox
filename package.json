@@ -35,7 +35,8 @@
     "legacy:topup": "tsx scripts/modules-sync.ts --apply && tsx --env-file=.env scripts/legacy/run.ts topup --apply",
     "legacy:check": "tsx --env-file=.env scripts/legacy/check.ts",
     "legacy:picture-links": "tsx scripts/legacy-picture-links.ts",
-    "cards:main-rows": "tsx scripts/card-main-rows.ts"
+    "cards:main-rows": "tsx scripts/card-main-rows.ts",
+    "trips:rig-snapshot": "tsx scripts/trips-rig-snapshot.ts"
   },
   "engines": {
     "node": ">=22"

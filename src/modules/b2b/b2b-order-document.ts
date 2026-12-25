@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, overlayRig } from "../../shared/trips/rig-snapshot.js";
 import PDFDocument from "pdfkit";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -57,7 +58,7 @@ export async function b2bOrderForDocument(db: PrismaClient, id: string) {
                   receiptNumber: true, sdReference: true, truckNumber: true,
                   deport: { select: { name: true } },
                   // The truck the fuel came in on, as nominated.
-                  t1Validation: { select: { nomination: { select: { driverVehicle: { select: {
+                  t1Validation: { select: { nomination: { select: { ...RIG_SNAPSHOT_SELECT, driverVehicle: { select: {
                     vechile: { select: { truckNumber: true, trailerNumber: true } },
                   } } } } } },
                 },
@@ -68,6 +69,8 @@ export async function b2bOrderForDocument(db: PrismaClient, id: string) {
       },
     },
   });
+  // Each trip as it was raised, not today's truck — see rig-snapshot.ts.
+  overlayRig(order);
   if (!order) throw new NotFoundError("B2B order");
   if (!(SIGNED_TYPES as readonly string[]).includes(order.type)) {
     throw new BusinessError("NO_DOCUMENT", "Only Transfer and Re-Export orders have a printed document");

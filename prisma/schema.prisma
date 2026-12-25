@@ -732,6 +732,21 @@ model LoadingOrder {
   status              LoadingOrderStatus              @default(pending)
   authorizationStatus LoadingOrderAuthorizationStatus @default(pending)
   dVehicle            DriverVehicles                  @relation(fields: [driverVehicleId], references: [id])
+  /// The rig and its driver **as they were when this was raised**: plate,
+  /// trailer, truck number, model, tank capacity, driver and transporter.
+  /// Copied rather than read through the pairing, so correcting a vehicle or
+  /// a driver later changes new trips only — see `src/shared/trips/rig-snapshot.ts`.
+  /// Null until copied (rows from before this existed until `pnpm trips:rig-snapshot`).
+  rigPlate            String?
+  rigTrailer          String?
+  rigTruckNumber      String?
+  rigModel            String?
+  rigCapacity         Decimal?                        @db.Decimal(18, 2)
+  rigDriverName       String?
+  rigDriverLicence    String?
+  rigDriverPassport   String?
+  rigTransporterId    String?
+  rigTransporterName  String?
   authorizers         LoadingOrderAuthorizer[]
   shares              LoadingOrderShare[]
   createdAt           DateTime                        @default(now())
@@ -742,6 +757,7 @@ model LoadingOrder {
   loadedOrders        LoadedOrder[]
 
   @@index([driverVehicleId])
+  @@index([rigTransporterId])
 }
 
 /// A loading order sent out by email, kept so it is known who received the
@@ -1015,6 +1031,21 @@ model Nomination {
   id                  String               @id @default(uuid())
   driverVehicleId     String
   driverVehicle       DriverVehicles       @relation(fields: [driverVehicleId], references: [id])
+  /// The rig and its driver **as they were when this was raised**: plate,
+  /// trailer, truck number, model, tank capacity, driver and transporter.
+  /// Copied rather than read through the pairing, so correcting a vehicle or
+  /// a driver later changes new trips only — see `src/shared/trips/rig-snapshot.ts`.
+  /// Null until copied (rows from before this existed until `pnpm trips:rig-snapshot`).
+  rigPlate            String?
+  rigTrailer          String?
+  rigTruckNumber      String?
+  rigModel            String?
+  rigCapacity         Decimal?             @db.Decimal(18, 2)
+  rigDriverName       String?
+  rigDriverLicence    String?
+  rigDriverPassport   String?
+  rigTransporterId    String?
+  rigTransporterName  String?
   ambQuantity         Decimal              @default(0.0) @db.Decimal(18, 2)
   destination         String
   expectedLoadingDate DateTime
@@ -1028,6 +1059,8 @@ model Nomination {
   vehicleLocations    VehicleLocation[]
 
   @@index([driverVehicleId])
+  @@index([rigTransporterId])
+  @@index([rigPlate])
 }
 
 model NominationVessel {

@@ -1,3 +1,4 @@
+import { RIG_SNAPSHOT_SELECT, overlayRig } from "../../shared/trips/rig-snapshot.js";
 import PDFDocument from "pdfkit";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -80,7 +81,7 @@ export async function loadingOrderForDocument(db: PrismaClient, id: string) {
       authorizationStatus: true,
       authoriserCount: true,
       createdAt: true,
-      dVehicle: {
+      ...RIG_SNAPSHOT_SELECT, dVehicle: {
         select: {
           driver: { select: { names: true, phone: true, lisence: true, passport: true } },
           vechile: {
@@ -133,6 +134,8 @@ export async function loadingOrderForDocument(db: PrismaClient, id: string) {
       },
     },
   });
+  // Each trip as it was raised, not today's truck — see rig-snapshot.ts.
+  overlayRig(order);
   if (!order) throw new NotFoundError("Loading order");
   return order;
 }
