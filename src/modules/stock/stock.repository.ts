@@ -3,6 +3,16 @@ import type { PrismaClient, StockStatus } from "../../../prisma/generated/prisma
 import { BusinessError, NotFoundError } from "../../utils/errors.js";
 import { CreateStockSchema, StockReportQuerySchema } from "./stock.schema.js";
 import { asVesselUsage, takenByVessel, usageOf } from "./stock-taken.js";
+/**
+ * A batch is done with when it was closed or withdrawn, or when it was
+ * received and its T1s have taken all of it. Awaiting stock has not even
+ * arrived, so it is never finished.
+ */
+export function isBatchFinished(status: StockStatus, available: number): boolean {
+  if (status === "closed" || status === "cancelled" || status === "returned") return true;
+  return status === "received" && available <= 0;
+}
+
 export class StockRepository {
   constructor(private db: PrismaClient) {}
 
@@ -122,6 +132,24 @@ export class StockRepository {
     // Each trip as it was raised, not today's truck — see rig-snapshot.ts.
     overlayRig(stocks);
 
+    /*
+     * Finished or not is decided per cargo, from every batch of it listed: a
+     * shipment split over two depots is unfinished while either still holds
+     * fuel. Worked out from the same T1 figures as the report below.
+     */
+    const progress = query.progress ?? "all";
+    const unfinishedCargo = new Set<string>();
+    if (progress !== "all") {
+      for (const stock of stocks) {
+        if (!isBatchFinished(stock.status, usageOf(stock.quantity, stock.nominationVessels.map(asVesselUsage)).available)) {
+          unfinishedCargo.add(stock.cargo.id);
+        }
+      }
+    }
+    const listed = progress === "all"
+      ? stocks
+      : stocks.filter((stock) => unfinishedCargo.has(stock.cargo.id) === (progress === "unfinished"));
+
     const report = new Map<string, {
       item: typeof stocks[number]["item"];
       summary: {
@@ -175,7 +203,7 @@ export class StockRepository {
       }>;
     }>();
 
-    for (const stock of stocks) {
+    for (const stock of listed) {
       let itemReport = report.get(stock.item.id);
 
       if (!itemReport) {

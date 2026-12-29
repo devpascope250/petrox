@@ -9,6 +9,13 @@ export const stockReportQuerySchema = z.object({
     depotId: uuidSchema.optional(),
     // Keep this alias while the database and older clients use `deport`.
     deportId: uuidSchema.optional(),
+    /*
+     * Which cargoes to list. A cargo is finished once every batch of it is:
+     * closed, withdrawn (cancelled or returned), or received with nothing left
+     * after its T1s. Anything else (awaiting, or fuel still to load) is
+     * unfinished. Absent means all, as before.
+     */
+    progress: z.enum(["unfinished", "finished", "all"]).optional(),
 }).refine(
     ({ depotId, deportId }) => !depotId || !deportId || depotId === deportId,
     { message: "depotId and deportId must refer to the same depot", path: ["depotId"] },
