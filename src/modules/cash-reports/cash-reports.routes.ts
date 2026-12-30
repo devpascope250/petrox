@@ -2,6 +2,7 @@ import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { created, success } from "../../shared/http/index.js";
 import { idParamsSchema, parseInput, uuidSchema } from "../../shared/validation/index.js";
+import { registerApprovalHandler } from "../approvals/approvals.js";
 import { readMobileForm } from "../mobile/transactions/transaction-form.js";
 import { CashReports, bankSchema, cashBodySchema, cashListSchema, decideManySchema, decideSchema, missingSchema, skipSchema } from "./cash-reports.js";
 
@@ -14,6 +15,7 @@ import { CashReports, bankSchema, cashBodySchema, cashListSchema, decideManySche
  */
 export const cashReportRoutes: FastifyPluginAsync = async (app) => {
   const reports = new CashReports(app.prisma);
+  registerApprovalHandler("CASH_REPORT", reports.handler());
   const read = app.authorizeOrApprover("CASH_REPORT", "cash.reports.read", "cash.reports.create", "cash.reports.edit", "cash.reports.manage");
   const make = app.authorize("cash.reports.create", "cash.reports.manage");
   const edit = app.authorize("cash.reports.edit", "cash.reports.manage");

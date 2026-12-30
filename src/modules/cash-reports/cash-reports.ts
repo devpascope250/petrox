@@ -5,7 +5,7 @@ import { paginatedData, paginationArgs, orderByOf, sortQuerySchema } from "../..
 import { pagedDatesQuerySchema, uuidSchema } from "../../shared/validation/index.js";
 import { BusinessError, NotFoundError, forbidden } from "../../utils/errors.js";
 import { testedAmounts } from "../pump-tests/pump-tests.js";
-import { announceStep, assertSignsStep, emailStepApprovers, recordDecision, stepName } from "../approvals/approvals.js";
+import { announceStep, assertSignsStep, emailStepApprovers, recordDecision, stepName, type ApprovalHandler } from "../approvals/approvals.js";
 import { notify } from "../notices/notices.js";
 
 const TYPE = "CASH_REPORT" as const;
@@ -179,20 +179,57 @@ export class CashReports {
 
   /** One report, by its approver (Approvals page, "Cash reports"). */
   async decide(id: string, decision: "approved" | "rejected", note: string | null, actor: AuthUser) {
-    await assertSignsStep(this.db, actor.userId, TYPE, 1);
+    await this.decideAs(id, decision, note, actor.userId, this.scope(actor), false);
+    return this.find(id, actor);
+  }
+
+  /**
+   * The decision itself, by an approver of the step: from the page (limited to
+   * the stations the person sees) or from an emailed link (no login: the link
+   * is the proof, and its owner signs this step wherever the station is).
+   */
+  private async decideAs(id: string, decision: "approved" | "rejected", note: string | null, userId: string, scope: { siteId?: string }, viaEmail: boolean) {
+    await assertSignsStep(this.db, userId, TYPE, 1);
     await this.db.$transaction(async (tx) => {
-      const done = await tx.cashReport.updateMany({ where: { id, status: "pending", ...this.scope(actor) },
-        data: { status: decision, decidedBy: actor.userId, decidedAt: new Date(), decisionNote: note } });
+      const done = await tx.cashReport.updateMany({ where: { id, status: "pending", ...scope },
+        data: { status: decision, decidedBy: userId, decidedAt: new Date(), decisionNote: note } });
       if (done.count !== 1) throw new BusinessError("CASH_DECIDED", "Only a report waiting for a decision can be approved or rejected");
-      await recordDecision(tx, { type: TYPE, documentId: id, step: 1, userId: actor.userId, decision, comment: note });
+      await recordDecision(tx, { type: TYPE, documentId: id, step: 1, userId, decision, comment: note, viaEmail });
       const report = await tx.cashReport.findUniqueOrThrow({ where: { id }, select: { reportedBy: true, salesDate: true, site: { select: { name: true } } } });
       await notify(tx, {
         type: TYPE, title: `Cash report of ${report.site.name}, ${report.salesDate.toISOString().slice(0, 10)}, ${decision}`,
-        description: note ?? (decision === "approved" ? "Approved." : "Rejected."), link: link(id), createdBy: actor.userId,
+        description: note ?? (decision === "approved" ? "Approved." : "Rejected."), link: link(id), createdBy: userId,
         userIds: [report.reportedBy],
       });
     });
-    return this.find(id, actor);
+  }
+
+  /**
+   * What an emailed link shows and does (approvals-link routes): the report,
+   * the cash the station should have banked that day and the gap, then the
+   * decision. A pending report waits for step 1; a decided one for nothing.
+   */
+  handler(): ApprovalHandler {
+    return {
+      describe: async (documentId) => {
+        const row = await this.db.cashReport.findUnique({ where: { id: documentId }, select: reportSelect });
+        if (!row) return null;
+        const r = (await this.withCash([row]))[0]!;
+        const person = (p: { firstName: string; lastName: string } | null) => (p ? `${p.firstName} ${p.lastName}` : "");
+        return {
+          title: `Cash report of ${r.site.name}, ${r.salesDate}`, link: link(r.id), waitingStep: r.status === "pending" ? 1 : null,
+          facts: [
+            ["Station", r.site.name], ["Sales day", r.salesDate ?? ""], ["Banked", money(r.amount)],
+            ["Expected cash", money(r.cashSold.total)], ["Gap", money(r.gap)],
+            ["Bank", r.bank ? r.bank.shortName ?? r.bank.name : ""], ["Deposit day", r.depositDate ?? ""], ["Slip", r.reference ?? ""],
+            ...(r.shift?.name ? [["Shift", r.shift.name] as [string, string]] : []),
+            ["Reported by", person(r.reporter)],
+          ],
+        };
+      },
+      // Step 1 is the only step; a rejection says why, as on the page.
+      decide: (documentId, _step, userId, decision, comment, viaEmail) => this.decideAs(documentId, decision, comment, userId, {}, viaEmail),
+    };
   }
 
   /**
