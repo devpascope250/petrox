@@ -25,8 +25,13 @@
  * and go across as they are (52 L of the old 1×4L QUARTZ 5000 is 52 on 3X4L).
  * Nothing is split into whole packs and loose litres, nothing is ever put on
  * the base unit, and no pack is opened: an old pack has its own ledger, so its
- * sales take from it alone, never from a sister carton. Documents show packs
- * (base ÷ factor) with the exact base quantity beside them.
+ * sales take from it alone, never from a sister carton.
+ *
+ * Documents are AS RECORDED (the user's rule of 2026-12-23, migration
+ * 20261223150000_lubbay_recorded_as_typed): every line holds the litres /
+ * pieces / kg themselves with factor 1, and every price is per that measure —
+ * the old system's own per-litre figures. The pack is only a label; nothing
+ * here multiplies or divides a document line by its size.
  *
  * When stock is not there for an old out (the old system allowed it), a count
  * adjustment "found" puts it there first — listed. At the end every pack, at
@@ -322,13 +327,15 @@ async function replay(tx: Tx, ids: IdMap, report: Report, after: After | null) {
   /** An old quantity of an old pack, as it is, on its new pack in the base measure: q old units × (base per pack ÷ old units per pack). */
   const baseOf = (a: number, q: number) => { const p = packs.get(a)!; return cq(q * p.unit.fac / p.oldPerPack); };
   const split = (a: number, q: number) => [{ unit: packs.get(a)!.unit, c: baseOf(a, q) }].filter((x) => x.c);
-  /** Old price per old quantity → per new pack (the U.P a document shows). */
-  const packPrice = (a: number, oldPrice: number | null) => {
+  /**
+   * Old price per old quantity → per unit of the base measure (the U.P a document shows, as
+   * recorded). The same figure as the old one whenever the new pack holds what the old one did.
+   */
+  const basePrice = (a: number, oldPrice: number | null) => {
     if (oldPrice === null || !(oldPrice > 0)) return null;
-    return Math.round(oldPrice * packs.get(a)!.oldPerPack * 10000) / 10000;
+    const p = packs.get(a)!;
+    return Math.round((oldPrice * p.oldPerPack / p.unit.fac) * 10000) / 10000;
   };
-  /** Packs on a document: base ÷ factor, to the hundredth. */
-  const packsOf = (c: number, unit: Unit) => (c / 100 / unit.fac).toFixed(2);
 
   /** A supplier receipt at central (P.O delivered), or the opening one. Returns the batch per unit. */
   const receive = (lines: Array<{ a: number; q: number; price: number | null }>, when: Date, by: string, opts: { opening?: boolean; reference: string; supplier?: string | null; note?: string }) => {
@@ -341,14 +348,13 @@ async function replay(tx: Tx, ids: IdMap, report: Report, after: After | null) {
     });
     const made: Array<{ batch: Batch; c: number }> = [];
     for (const l of lines) for (const part of split(l.a, l.q)) {
-      const price = packPrice(l.a, l.price);
+      const cost = basePrice(l.a, l.price);
       const lineId = randomUUID();
       out.receiptLines.push({
-        id: lineId, receiptId, itemId: part.unit.itemId, itemUnitId: part.unit.id, quantity: packsOf(part.c, part.unit), factor: part.unit.fac,
-        baseQuantity: dq(part.c), unitPrice: price === null ? null : price.toFixed(2), unitCost: price === null ? null : price.toFixed(4),
+        id: lineId, receiptId, itemId: part.unit.itemId, itemUnitId: part.unit.id, quantity: dq(part.c), factor: 1,
+        baseQuantity: dq(part.c), unitPrice: cost === null ? null : cost.toFixed(2), unitCost: cost === null ? null : cost.toFixed(4),
       });
       // The batch is valued per base unit, as the app values it.
-      const cost = price === null ? null : Math.round(price / part.unit.fac * 10000) / 10000;
       const b = newBatch(part.unit.id, { reference: receiptNo, cost, receivedC: part.c, receiptLineId: lineId }, when);
       put(CENTRAL, b, part.c);
       move(CENTRAL, b, "receipt", part.c, { receiptId }, by, when);
@@ -386,8 +392,8 @@ async function replay(tx: Tx, ids: IdMap, report: Report, after: After | null) {
     for (const { unit, c, gotC } of perUnit.values()) {
       const lineId = randomUUID();
       out.transferLines.push({
-        id: lineId, transferId, itemId: unit.itemId, itemUnitId: unit.id, quantity: packsOf(c, unit), factor: unit.fac, baseQuantity: dq(c),
-        receivedQuantity: status === "received" ? packsOf(Math.min(gotC, c), unit) : null,
+        id: lineId, transferId, itemId: unit.itemId, itemUnitId: unit.id, quantity: dq(c), factor: 1, baseQuantity: dq(c),
+        receivedQuantity: status === "received" ? dq(Math.min(gotC, c)) : null,
       });
       if (status === "pending") continue;
       const picks = take(CENTRAL, unit.id, c, by, sentAt);
@@ -591,10 +597,11 @@ async function replay(tx: Tx, ids: IdMap, report: Report, after: After | null) {
         const unit = p.small;
         const c = baseOf(r.a, r.q);
         if (c <= 0) continue;
-        const qty = c / 100 / unit.fac;
+        // As recorded: the litres / pieces sold, at the price per litre / piece.
+        const qty = c / 100;
         const lineId = randomUUID();
         out.saleLines.push({
-          id: lineId, saleId, itemId: unit.itemId, itemUnitId: unit.id, quantity: qty.toFixed(2), factor: unit.fac,
+          id: lineId, saleId, itemId: unit.itemId, itemUnitId: unit.id, quantity: qty.toFixed(2), factor: 1,
           unitPrice: (Number(r.amount) / qty).toFixed(2), priceFrom: ownPrice.has(`${r.s}|${r.a}`) ? "site" : "default", total: Number(r.amount).toFixed(2), isService: p.isService,
         });
         if (p.isService) continue;

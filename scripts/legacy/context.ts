@@ -171,6 +171,13 @@ export class IdMap {
     (await this.load(oldTable)).set(String(oldId), newId);
   }
 
+  /** Forget every old row of a table: the next run carries it over again (see lubbay-reset). Returns how many. */
+  async forget(oldTable: string) {
+    const n = await this.tx.$executeRawUnsafe(`DELETE FROM \`${LEGACY_DB}\`.legacy_id_map WHERE old_table = ?`, oldTable);
+    this.cache.delete(oldTable);
+    return Number(n);
+  }
+
   /** Point an old row at another new row (a reviewed mapping changed). */
   async remap(oldTable: string, oldId: string | number, newId: string, action: "created" | "matched", factor?: number) {
     await this.tx.$executeRawUnsafe(

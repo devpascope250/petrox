@@ -73,6 +73,7 @@ import { migrateDaySignoff } from "./steps/day-signoff.js";
 import { migrateStockEvaluations } from "./steps/stock-evaluations.js";
 import { migratePumpTests } from "./steps/pump-tests.js";
 import { migrateBalancesTopup, migrateOldEdits } from "./steps/topup.js";
+import { resetLubBay } from "./steps/lubbay-reset.js";
 import { fixUnitFactors } from "./steps/unit-factors.js";
 import { linkInvoiceBaySales } from "./steps/invoice-bay-links.js";
 import { migrateUnits } from "./steps/units.js";
@@ -130,6 +131,7 @@ const STEPS: Array<{ name: string; run: (tx: Tx, ids: IdMap, report: Report) => 
   { name: "invoice-bay-links", run: linkInvoiceBaySales },
   { name: "rota-topup", run: migrateRotaTopup },
   { name: "lubbay-topup", run: migrateLubBayTopup },
+  { name: "lubbay-reset", run: resetLubBay },
   { name: "old-edits", run: migrateOldEdits },
   { name: "balances-topup", run: migrateBalancesTopup },
 ];
@@ -156,9 +158,17 @@ const PHASES: Array<{ name: string; title: string; steps: string[] }> = [
  * over), then this one; balances last. Not part of `all`.
  */
 const TOPUP = { name: "phase-11", title: "top-up since the last run", steps: ["old-edits", "balances-topup"] };
-/** In a top-up the rota and the bay ledger read on where they stopped, in their own phase: sales name the rota, payments name the bay sales. */
-const TOPUP_IN: Record<string, string> = { "phase-3": "rota-topup", "phase-4": "lubbay-topup" };
-for (const phase of [...PHASES, TOPUP, { name: "top-up", steps: Object.values(TOPUP_IN) }]) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
+/**
+ * In a top-up the rota reads on where it stopped, in its own phase (sales name the rota).
+ * LubBay is REPLACED, not topped up (the user's rule of 2026-12-30): lubbay-reset empties it
+ * first, so lubbay-history replays the whole of it, and phases 9–10 build on it again.
+ * `lubbay-topup` is kept as a step of its own but no longer runs in a top-up.
+ */
+const TOPUP_STEPS: Record<string, (steps: string[]) => string[]> = {
+  "phase-3": (steps) => [...steps, "rota-topup"],
+  "phase-4": (steps) => steps.flatMap((name) => (name === "lubbay-history" ? ["lubbay-reset", name] : [name])),
+};
+for (const phase of [...PHASES, TOPUP, ...PHASES.filter((p) => TOPUP_STEPS[p.name]).map((p) => ({ name: p.name, steps: TOPUP_STEPS[p.name](p.steps) }))]) for (const name of phase.steps) if (!STEPS.some((s) => s.name === name)) throw new Error(`${phase.name}: no step "${name}"`);
 
 class DryRun extends Error {}
 
@@ -166,7 +176,7 @@ const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const wanted = args.find((a) => !a.startsWith("--"));
 const phases = wanted === "all" ? PHASES
-  : wanted === "topup" ? [...PHASES.map((p) => (TOPUP_IN[p.name] ? { ...p, steps: [...p.steps, TOPUP_IN[p.name]] } : p)), TOPUP]
+  : wanted === "topup" ? [...PHASES.map((p) => (TOPUP_STEPS[p.name] ? { ...p, steps: TOPUP_STEPS[p.name](p.steps) } : p)), TOPUP]
   : PHASES.filter((p) => p.name === wanted);
 const single = STEPS.filter((s) => s.name === wanted);
 if (wanted !== "status" && !phases.length && !single.length) {

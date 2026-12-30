@@ -1,7 +1,10 @@
 /**
- * Old prices → new, per pack: an old price is per old quantity (a litre of
- * oil, a piece, a cylinder), so the new unit's price is old ÷ factor — the
- * 1 L order price of RUBIA XT × 15 for a 3X5L carton.
+ * Old prices → new, AS RECORDED (the user's rule of 2026-12-23): an old price
+ * is per old quantity (a litre of oil, a piece, a cylinder) and LubBay keeps
+ * every price per litre / piece, so it goes across as it is — RUBIA XT 12X1L
+ * at 6,504.37 a litre stays 6,504.37. Only where a new pack measures in a
+ * different quantity from the old one (see oldPerPack) is it scaled, by the
+ * same ratio the quantities are.
  *
  *   tbl_item_price (p_status 1): order_price → LubBayOrderPrice.price (P.Price, shared by every site)
  *                                price       → LubBayOrderPrice.sellingPrice (U/S.Price, shared by every site)
@@ -38,8 +41,6 @@ import { migrationActor, oldPerPack, readOld, type IdMap, type Report, type Tx }
 import { CENTRAL } from "./sites.js";
 
 const money = (n: number) => Math.round(n * 100) / 100;
-/** Old units per new pack, put back to the whole number it was (see oldPerPack): 7,500 a litre makes a carton 90,000, not 90,000.36. */
-const perPack = oldPerPack;
 
 /** The price in force is the old price per litre (or per piece) on a pack: it must be per pack. */
 const perOldUnit = (existing: number, converted: number, oldPrice: number) =>
@@ -50,13 +51,17 @@ function keep(report: Report, table: string, oldId: string, label: string, exist
   report.skips.push({ table, oldId, reason: `${label}: KEPT ${existing}; the old system says ${converted}` });
 }
 const corrected = (report: Report, table: string, oldId: string, label: string, existing: number, converted: number) =>
-  report.skips.push({ table, oldId, reason: `${label}: CORRECTED ${existing} → ${converted} per pack, the old system's price` });
+  report.skips.push({ table, oldId, reason: `${label}: CORRECTED ${existing} → ${converted}, the old system's price` });
 
 export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
   const actor = await migrationActor(tx);
   const packs = await ids.all("tbl_item_assign");
   const labels = new Map((await tx.itemUnit.findMany({ where: { id: { in: [...new Set([...packs.values()].map((p) => p.newId))] } },
     select: { id: true, item: { select: { name: true } }, unit: { select: { code: true } } } })).map((u) => [u.id, `${u.item.name} ${u.unit.code}`]));
+  const sizes = new Map((await tx.itemUnit.findMany({ where: { id: { in: [...new Set([...packs.values()].map((p) => p.newId))] } },
+    select: { id: true, factorialValue: true } })).map((u) => [u.id, Number(u.factorialValue) || 1]));
+  /** Old price → per unit of the new pack's base measure: 1 wherever both measure the same thing. */
+  const perPack = (pack: { newId: string; factor: number }) => oldPerPack(pack.factor) / (sizes.get(pack.newId) ?? 1);
 
   // ── Order prices ──
   // order_price is the purchase price (P.Price); price is the unit selling price (U/S.Price).
@@ -67,13 +72,13 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
     const table = "tbl_item_price";
     const pack = packs.get(String(row.assign_id));
     // Done on an earlier run: still the newest price for its unit, so older ones stay skipped.
-    const selling = pack && Number(row.price) > 0 ? new Prisma.Decimal(money(Number(row.price) * perPack(pack.factor))) : null;
+    const selling = pack && Number(row.price) > 0 ? new Prisma.Decimal(money(Number(row.price) * perPack(pack))) : null;
     if (await ids.has(table, row.price_id)) {
       if (pack) orderSeen.add(pack.newId);
       // Carried over before the selling price was: fill it in, but only beside the purchase price it
       // came with: once P.Price was changed here, the old selling price no longer goes with it.
       const newId = await ids.get(table, row.price_id);
-      const bought = pack ? new Prisma.Decimal(money(Number(row.order_price) * perPack(pack.factor))) : null;
+      const bought = pack ? new Prisma.Decimal(money(Number(row.order_price) * perPack(pack))) : null;
       if (newId && selling && bought) await tx.lubBayOrderPrice.updateMany({ where: { id: newId, sellingPrice: null, price: bought }, data: { sellingPrice: selling } });
       report.existing();
       continue;
@@ -81,7 +86,7 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
     if (!pack) { report.skip(table, row.price_id, "its product was not carried over"); continue; }
     if (orderSeen.has(pack.newId)) { report.skip(table, row.price_id, "an older price for the same new unit"); continue; }
     orderSeen.add(pack.newId);
-    const price = money(Number(row.order_price) * perPack(pack.factor));
+    const price = money(Number(row.order_price) * perPack(pack));
     const current = await tx.lubBayOrderPrice.findFirst({ where: { itemUnitId: pack.newId, status: "active" }, orderBy: { createdAt: "desc" }, select: { id: true, price: true } });
     const label = `order price ${labels.get(pack.newId)}`;
     if (current && perOldUnit(Number(current.price), price, Number(row.order_price))) {
@@ -119,7 +124,7 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
     // Its own purchase price, when one was typed and it is not the shared one.
     const ownPurchase = (unitId: string) => {
       if (!pack || !(Number(row.p_price) > 0)) return null;
-      const value = money(Number(row.p_price) * perPack(pack.factor));
+      const value = money(Number(row.p_price) * perPack(pack));
       const base = shared.get(unitId)?.purchase;
       return base !== undefined && Math.abs(base - value) < 0.01 ? null : value;
     };
@@ -133,7 +138,7 @@ export async function migratePrices(tx: Tx, ids: IdMap, report: Report) {
       continue;
     }
     siteSeen.add(key);
-    const price = money(Number(row.s_price) * perPack(pack.factor));
+    const price = money(Number(row.s_price) * perPack(pack));
     const purchase = ownPurchase(pack.newId);
     const current = await tx.siteItemPrice.findFirst({ where: { siteId, itemUnitId: pack.newId, status: "active" }, orderBy: { createdAt: "desc" }, select: { id: true, price: true, purchasePrice: true } });
     const sharedSelling = shared.get(pack.newId)?.selling;

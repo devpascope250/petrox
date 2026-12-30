@@ -113,6 +113,8 @@ let failed = false;
   const shared = new Map((await db.lubBayOrderPrice.findMany({ where: { status: "active", sellingPrice: { not: null } }, orderBy: { createdAt: "asc" }, select: { itemUnitId: true, sellingPrice: true } }))
     .map((r) => [r.itemUnitId, Number(r.sellingPrice)]));
   const units = new Map((await db.itemUnit.findMany({ select: { id: true, item: { select: { name: true } }, unit: { select: { code: true } } } })).map((u) => [u.id, `${u.item.name} (${u.unit.code})`]));
+  // Prices are per litre / piece, as recorded (2026-12-23): the old figure itself, scaled only where the new pack measures differently.
+  const sizes = new Map((await db.itemUnit.findMany({ select: { id: true, factorialValue: true } })).map((u) => [u.id, Number(u.factorialValue) || 1]));
   const siteNames = new Map((await db.tblSite.findMany({ select: { id: true, name: true } })).map((s) => [s.id, s.name]));
   const fuel = new Set((await db.itemUnit.findMany({ where: { item: { cuves: { some: {} } } }, select: { id: true } })).map((u) => u.id));
   const seen = new Set<string>();
@@ -124,7 +126,7 @@ let failed = false;
     const k = `${site}|${pack.newId}`;
     if (seen.has(k)) continue;
     seen.add(k);
-    const want = c(Number(r.p) * perPack(pack.factor)), mine = own.get(k);
+    const want = c(Number(r.p) * perPack(pack.factor) / (sizes.get(pack.newId) ?? 1)), mine = own.get(k);
     const now = mine ? Number(mine.price) : (shared.get(pack.newId) ?? null);
     if (now !== null && Math.abs(c(now) - want) <= 1) continue;
     const row = { product: units.get(pack.newId), site: siteNames.get(site), old: want / 100, now };
