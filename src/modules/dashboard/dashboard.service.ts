@@ -209,7 +209,10 @@ export class DashboardService {
     const startDate = query.startDate ?? `${yesterday.slice(0, 4)}-01-01`;
     // Business days, so the boundaries are Rwandan midnights, not UTC ones.
     const at = (day: string) => new Date(`${day}T00:00:00.000${BUSINESS_UTC_OFFSET}`);
-    const figures = await this.repo.supplyChain(at(startDate), at(addDays(yesterday, 1)));
+    const [figures, current] = await Promise.all([
+      this.repo.supplyChain(at(startDate), at(addDays(yesterday, 1))),
+      this.repo.supplyChainNow(),
+    ]);
 
     const number = (value: Prisma.Decimal | number | null | undefined) => round2(Number(value ?? 0));
     const loss = number(figures.receipts._sum.lossQty);
@@ -240,6 +243,8 @@ export class DashboardService {
         unclearedQuantity: number(figures.held._sum.quantity),
       },
       network: figures.network,
+      /** As it stands now, not over the period: see `DashboardRepository.supplyChainNow`. */
+      now: current,
     };
   }
 

@@ -16,6 +16,21 @@ import {
   StockTransactionSchema,
 } from "./central-stock.schema.js";
 
+/**
+ * What is left on one receipt: received and reconciled in, less what was sold
+ * and reconciled out — the same figure the report shows as `remainingQuantity`.
+ * Rounded to the hundredth, so float dust never keeps a receipt "available".
+ */
+export function remainingOnReceipt(transactions: Array<{ type: string; quantity: unknown }>): number {
+  let left = 0;
+  for (const t of transactions) {
+    const q = Number(t.quantity);
+    if (t.type === "received" || t.type === "reconcilliationIn") left += q;
+    else if (t.type === "saleOut" || t.type === "reconcilliationOut") left -= q;
+  }
+  return Math.round(left * 100) / 100 || 0; // never -0
+}
+
 export class CentralStockRepository {
   constructor(private db: PrismaClient) {}
 
@@ -204,7 +219,16 @@ export class CentralStockRepository {
       }>;
     }>();
 
-    for (const stock of centralStocks) {
+    /*
+     * Filtered by what is left on each receipt before anything is added up, so
+     * an item's totals and its drawer cover the same receipts as the list.
+     */
+    const availability = query.availability ?? "all";
+    const listed = availability === "all"
+      ? centralStocks
+      : centralStocks.filter((stock) => (remainingOnReceipt(stock.transactions) > 0) === (availability === "available"));
+
+    for (const stock of listed) {
       let itemReport = report.get(stock.item.id);
       if (!itemReport) {
         itemReport = {

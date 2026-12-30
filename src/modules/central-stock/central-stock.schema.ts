@@ -13,6 +13,13 @@ export const centralStockReportQuerySchema = z.object({
   depotId: uuidSchema.optional(),
   // Keep this alias while the database and older clients use `deport`.
   deportId: uuidSchema.optional(),
+  /*
+   * Which receipts, by what is left on each: `available` still holds stock
+   * (received + reconciled in − sold − reconciled out > 0), `finished` holds
+   * none. The receipt's own `status` is not used: it is not kept up to date.
+   * Absent means all of them, as before.
+   */
+  availability: z.enum(["available", "finished", "all"]).optional(),
 }).refine(
   ({ depotId, deportId }) => !depotId || !deportId || depotId === deportId,
   { message: "depotId and deportId must refer to the same depot", path: ["depotId"] },

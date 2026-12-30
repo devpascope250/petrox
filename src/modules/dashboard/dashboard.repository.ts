@@ -1,4 +1,6 @@
 import { Prisma, type PrismaClient } from "../../../prisma/generated/prisma/client.js";
+import { StockRepository } from "../stock/stock.repository.js";
+import { CentralStockRepository } from "../central-stock/central-stock.repository.js";
 
 /** One day's sales of one product at one site, both sources added together. */
 export interface DailySales {
@@ -150,6 +152,57 @@ export class DashboardRepository {
     ]);
     const [suppliers, transporters, drivers, vehicles, deports] = network;
     return { orders, cargo, receipts, trips, awaiting, held, network: { suppliers, transporters, drivers, vehicles, deports } };
+  }
+
+  /**
+   * The supply chain as it stands now, whatever the period: stock abroad,
+   * stock at central, receipts still holding stock, trips not finished and
+   * trucks on the road. Read through the Stock and Central stock reports
+   * themselves, so the dashboard cannot disagree with those pages.
+   */
+  async supplyChainNow() {
+    const [foreign, central, stages, t1s] = await Promise.all([
+      // Unfinished cargo, every date: the Stock page with no dates and its default filter.
+      new StockRepository(this.db).list({ startDate: new Date("2000-01-01T00:00:00Z"), endDate: new Date(), progress: "unfinished" }),
+      new CentralStockRepository(this.db).list({ availability: "available" }),
+      // Each trip's furthest stage reached.
+      this.db.$queryRaw<Array<{ status: string | null; n: bigint }>>`
+        SELECT s.status, COUNT(*) AS n FROM (
+          SELECT n.id, MAX(st.level) AS lvl FROM Nomination n
+          LEFT JOIN NominationTimeLine t ON t.nominationId = n.id
+          LEFT JOIN NominationTimeLineStatus st ON st.id = t.timeLineStatusId
+          GROUP BY n.id) f
+        LEFT JOIN NominationTimeLineStatus s ON s.level = f.lvl
+        GROUP BY s.status`,
+      // T1s still standing (no cancelled customs check) that no central receipt names yet.
+      this.db.t1Validation.findMany({
+        where: { centralStocks: { none: {} }, extraValidations: { none: { status: "cancelled" } } },
+        select: { nominationId: true, quantityAt20C: true },
+      }),
+    ]);
+    const byItem = <T extends { item: { name: string } }>(groups: T[], value: (g: T) => number) =>
+      groups.map((g) => ({ item: g.item.name, quantity: Math.round(value(g) * 100) / 100 })).filter((r) => r.quantity > 0);
+    const sum = (rows: Array<{ quantity: number }>) => Math.round(rows.reduce((t, r) => t + r.quantity, 0) * 100) / 100;
+
+    const foreignItems = byItem(foreign, (g) => g.summary.remainingQuantity);
+    const batches = foreign.reduce((n, g) => n + g.stocks.filter((s) => s.status !== "closed" && s.status !== "cancelled" && s.status !== "returned" && s.remainingQuantity > 0).length, 0);
+    const centralItems = byItem(central, (g) => g.summary.remainingQuantity);
+
+    const stageCount = Object.fromEntries(stages.map((r) => [r.status ?? "none", Number(r.n)]));
+    const unfinished = Object.entries(stageCount).filter(([s]) => s !== "stockReceived").reduce((n, [, c]) => n + c, 0);
+    const trips = new Set(t1s.map((t) => t.nominationId));
+
+    return {
+      foreignStock: { quantity: sum(foreignItems), byItem: foreignItems, batches },
+      centralStock: {
+        quantity: sum(centralItems), byItem: centralItems,
+        cleared: Math.round(central.reduce((t, g) => t + g.summary.clearedQuantity, 0) * 100) / 100,
+        uncleared: Math.round(central.reduce((t, g) => t + g.summary.unclearedQuantity, 0) * 100) / 100,
+        receipts: central.reduce((n, g) => n + g.stocks.length, 0),
+      },
+      nominations: { unfinished, byStage: stageCount },
+      inTransit: { trips: trips.size, t1s: t1s.length, quantityAt20C: Math.round(t1s.reduce((t, v) => t + Number(v.quantityAt20C ?? 0), 0) * 100) / 100 },
+    };
   }
 
   items(ids: string[]) {
